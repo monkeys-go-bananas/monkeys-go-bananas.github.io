@@ -5552,11 +5552,11 @@ socjersey:()=>shB('#2f86ff','#2f86ff',`<path d="M0 15q-21 0-22 12v12q11 4.5 22 4
  /* LOOT BOXES (user 2026-12-14): the shop sells two boxes instead of single items. Only items that were sold in the shop can drop (user).
     No duplicates, open box shows its odds and contents, opening animation: my choices (offered to the user as defaults). */
  window.BOXON=true;
- const BOXK={n:{nm:'תיבת בננות',pr:300,cur:'coins',odds:[['c',55],['r',30],['e',11],['l',3.5],['m',.5]]},g:{nm:'תיבת בננות זהובות',pr:35,cur:'gold',odds:[['e',62],['l',30],['m',8]]}};
+ const BOXK={n:{nm:'תיבת בננות',pr:300,cur:'coins',odds:[['c',55.3],['r',30.2],['e',11],['l',3.5]]},g:{nm:'תיבת בננות זהובות',pr:35,cur:'gold',odds:[['e',62],['l',30],['m',8]]}};
  const BXCOL={c:'#3f8cf0',r:'#ff8a2a',e:'#9a5cf0',l:'#ffc21a',m:'#ff3b4e'};
  /* user 23:38: old gold-shop items only from the gold box, old banana-shop items only from the banana box */const bxPool=k=>{const G=k==='g';return[...ITEMS.filter(o=>!o.spec&&!o.locked&&!o.secret&&!o.medal&&!o.scepter&&!o.bp&&!o.rew&&(o.slot==='set'?true:o.set?false:(o.gp||o.p>0))&&!!o.gp===G&&rarOf(o.id)).map(o=>({id:o.id,o})),...EMOTES.filter(e=>(e.p||e.gp)&&!e.ach&&!e.bp&&!!e.gp===G&&rarOf('emo:'+e.id)).map(e=>({id:'emo:'+e.id,e}))]};
  const bxOwn=x=>x.e?emoHas(x.e):state.owned.includes(x.id);
- const bxAvail=(k,t)=>bxPool(k).filter(x=>rarOf(x.id)===t);/* user 23:36: duplicates allowed, paid back by rarity */const BXDUP={n:{c:150,r:250,e:450,l:900,m:2000},g:{e:20,l:40,m:80}};
+ const bxAvail=(k,t)=>bxPool(k).filter(x=>rarOf(x.id)===t);/* user 23:36: duplicates allowed, paid back by rarity */const BXDUP={n:{c:150,r:250,e:450,l:900},g:{e:20,l:40,m:80}};
  const bxLeft=k=>BOXK[k].odds.reduce((n,[t])=>n+bxAvail(k,t).length,0);
  const bxRoll=k=>{const O=BOXK[k].odds,T=O.map(x=>x[0]);let r=Math.random()*100,t=O[O.length-1][0];for(const[q,w]of O){if((r-=w)<0){t=q;break}}
   const i=T.indexOf(t),pk=L=>L[Math.floor(Math.random()*L.length)];if(bxAvail(k,t).length)return pk(bxAvail(k,t));for(let d=1;d<T.length;d++)for(const j of[i+d,i-d])if(j>=0&&j<T.length&&bxAvail(k,T[j]).length)return pk(bxAvail(k,T[j]));return null};
