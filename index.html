@@ -5490,11 +5490,11 @@ window.DRAFTS=[
    <div class="setR"><b>📳 רטט בטלפון</b>${tg('vib',S.vib)}</div>
    <div class="setR"><b>✨ אפקטים ורעידות מסך</b>${tg('fx',S.fx)}</div>
    ${(()=>{const ps=window.pushState?pushState():'no';return ps==='no'?'':`<button type="button" class="setBtnL" id="setPush">🔔 התראות: ${ps==='on'?'פעילות · לחצו לכיבוי':ps==='denied'?'חסומות (אפשר להפעיל בהגדרות הטלפון)':'כבויות · לחצו להפעלה'}</button>`})()}
-   <button type="button" class="setBtnL" id="setName">✏️ שינוי שם · 400 🍌</button>
+   <button type="button" class="setBtnL" id="setName">✏️ שינוי שם · 400 🍌</button>${window.xferOpen&&!inClaude()?'<button type="button" class="setBtnL" id="setXf">📦 העברת התקדמות</button>':''}
    <button type="button" class="setBtnL setX" id="setClose">סגירה</button></div>`;ov.hidden=false;
   ov.onclick=e=>{if(e.target===ov){ov.hidden=true;return}const t=e.target.closest('.setT');if(!t)return;const k=t.dataset.k;if(k==='mus'){state.mute=!state.mute;musicOk=true}else S[k]=S[k]?0:1;save();setApply();if(k==='vib'&&S.vib&&navigator.vibrate)try{navigator.vibrate(60)}catch(e){}if(k==='sm'&&!S.sm)SFX.pop&&SFX.pop();setOpen()};
   ov.querySelectorAll('input[data-r]').forEach(r=>{r.oninput=()=>{S[r.dataset.r]=+r.value;$(r.dataset.r+'V').textContent=r.value+'%';setApply()};r.onchange=()=>{save();if(r.dataset.r==='sv')SFX.pop&&SFX.pop()}});
-  $('setClose').onclick=()=>{ov.hidden=true};{const sp=$('setPush');if(sp)sp.onclick=async()=>{sp.disabled=true;const st=window.pushState();if(st==='on')await window.pushOff();else if(st==='off')await window.pushOn();setOpen()}}$('setName').onclick=()=>{ov.hidden=true;askName(true)}};
+  $('setClose').onclick=()=>{ov.hidden=true};{const sp=$('setPush');if(sp)sp.onclick=async()=>{sp.disabled=true;const st=window.pushState();if(st==='on')await window.pushOff();else if(st==='off')await window.pushOn();setOpen()}}$('setName').onclick=()=>{ov.hidden=true;askName(true)};{const xb=$('setXf');if(xb)xb.onclick=()=>{save();ov.hidden=true;window.xferOpen()}}};
  /* ---- full SETS (user 2026-12-10): ONE wearable (slot 'set') that covers the whole body; wearing it takes off every other worn item (hat, eyes, shirt, neck, shoes, gloves, hand) and puts on only the set's own parts, incl. hand items (hand = right, hand2 = left hand, back = cape). Sold for golden bananas. Sets beyond astronaut/pirate/ninja, looks, prices, effects mine ---- */
  const SETS=[
   {id:'astro',name:'סט אסטרונאוט',gp:60,fx:'stars',items:[
@@ -6620,5 +6620,45 @@ socjersey:()=>shB('#2f86ff','#2f86ff',`<path d="M0 15q-21 0-22 12v12q11 4.5 22 4
 })();
 </script>
 <div class="rotP" aria-live="polite"><div class="rph"></div><div>סובבו את הטלפון לאורך</div></div><div class="rotL" aria-live="polite"><div class="rph"></div><div>סובבו את הטלפון לרוחב</div></div>
+<script>
+/* PROGRESS TRANSFER (user 2026-12-14): the app moved from kofim-bahalal.netlify.app to monkeys-go-bananas.github.io; progress lives in localStorage per site.
+   Settings -> "📦 העברת התקדמות": old app makes a one-time 8-letter code (Supabase rpc kofim_xfer_put, valid 24 h); new app types it (kofim_xfer_take, deletes it), replaces this device's saved data and reloads.
+   Carries minigames.* and kofim* keys (incl. kofimFr = friends identity), not push settings. Only outside Claude. */
+(()=>{
+ const U='https://rmzhpuvgrgcurljlvpuz.supabase.co/rest/v1/rpc/',K='sb_publishable_tCq7fhdNweqe8zl-DQsLfQ_xSfnNR_k';
+ const rpc=(fn,b)=>fetch(U+fn,{method:'POST',headers:{apikey:K,Authorization:'Bearer '+K,'Content-Type':'application/json'},body:JSON.stringify(b)}).then(r=>{if(!r.ok)throw new Error('x'+r.status);return r.json()});
+ const SKIP=/^kofimPush/;
+ const pack=()=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if((/^minigames\./.test(k)||/^kofim/.test(k))&&!SKIP.test(k))o[k]=localStorage.getItem(k)}return{v:1,at:Date.now(),from:location.host,ls:o}};
+ const css=document.createElement('style');css.textContent=`#xfOv{position:fixed;inset:0;z-index:9999;background:rgba(10,8,30,.72);display:flex;align-items:center;justify-content:center;direction:rtl;font-family:system-ui}
+ #xfOv .xc{background:#2a1f66;color:#fff;border-radius:20px;padding:18px;width:min(92vw,360px);box-shadow:0 10px 40px #0008;text-align:center}
+ #xfOv h3{margin:0 0 8px;font-size:20px}#xfOv p{margin:6px 0;font-size:14px;opacity:.9;line-height:1.4}
+ #xfOv button{display:block;width:100%;margin-top:10px;padding:10px;border-radius:14px;border:0;background:#ffd23f;font:700 16px system-ui;color:#1d2340;cursor:pointer}
+ #xfOv button.g{background:#5b4fa8;color:#fff}#xfOv .cd{font:800 34px ui-monospace,monospace;letter-spacing:4px;background:#fff;color:#1d2340;border-radius:12px;padding:8px;margin:8px 0;direction:ltr;user-select:all}
+ #xfOv input{width:100%;box-sizing:border-box;font:800 26px ui-monospace,monospace;letter-spacing:3px;text-align:center;text-transform:uppercase;padding:8px;border-radius:12px;border:0;direction:ltr}
+ #xfOv .er{color:#ff8a8a;font-weight:700}`;document.head.appendChild(css);
+ const open=()=>{let ov=document.getElementById('xfOv');if(!ov){ov=document.createElement('div');ov.id='xfOv';document.body.appendChild(ov)}
+  const home=()=>{ov.innerHTML=`<div class="xc"><h3>📦 העברת התקדמות</h3><p>מעבירים את כל מה שאספתם (גביעים, בננות, פריטים, הישגים וחברים) לאפליקציה בקישור אחר.</p>
+   <button id="xfMk">📤 קבלת קוד מהמכשיר הזה</button><button id="xfIn">📥 הזנת קוד שקיבלתי</button><button class="g" id="xfX">סגירה</button></div>`;
+   ov.querySelector('#xfX').onclick=()=>ov.remove();ov.querySelector('#xfMk').onclick=mk;ov.querySelector('#xfIn').onclick=inp};
+  const mk=async()=>{ov.innerHTML=`<div class="xc"><h3>📤 יוצרים קוד…</h3></div>`;
+   try{const c=await rpc('kofim_xfer_put',{p_data:pack()});
+    ov.innerHTML=`<div class="xc"><h3>📤 הקוד שלכם</h3><div class="cd">${String(c).slice(0,4)} ${String(c).slice(4)}</div><p>פותחים את האפליקציה החדשה, נכנסים להגדרות ⚙️ ← העברת התקדמות ← הזנת קוד.</p><p>הקוד עובד פעם אחת, במשך 24 שעות.</p><button class="g" id="xfX">סגירה</button></div>`;
+    ov.querySelector('#xfX').onclick=()=>ov.remove()}
+   catch(e){ov.innerHTML=`<div class="xc"><h3>📤 קבלת קוד</h3><p class="er">לא הצלחנו ליצור קוד. בדקו שיש אינטרנט ונסו שוב.</p><button class="g" id="xfB">חזרה</button></div>`;ov.querySelector('#xfB').onclick=home}};
+  const inp=()=>{ov.innerHTML=`<div class="xc"><h3>📥 הזנת קוד</h3><p>שימו לב: ההתקדמות שכבר יש במכשיר הזה תוחלף בזו שמגיעה עם הקוד.</p><input id="xfC" maxlength="9" autocomplete="off" autocapitalize="characters" placeholder="XXXX XXXX"><p class="er" id="xfE"></p>
+   <button id="xfGo">העברה</button><button class="g" id="xfB">חזרה</button></div>`;
+   ov.querySelector('#xfB').onclick=home;const go=ov.querySelector('#xfGo');
+   go.onclick=async()=>{const c=ov.querySelector('#xfC').value.toUpperCase().replace(/[^A-Z0-9]/g,'');const E=ov.querySelector('#xfE');
+    if(c.length!==8){E.textContent='הקוד צריך להיות 8 תווים';return}go.disabled=true;E.textContent='';
+    try{const d=await rpc('kofim_xfer_take',{p_code:c});if(!d||!d.ls){E.textContent='הקוד לא נמצא או שפג תוקפו';go.disabled=false;return}
+     const keep={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(SKIP.test(k))keep[k]=localStorage.getItem(k)}
+     localStorage.clear();for(const k in keep)localStorage.setItem(k,keep[k]);for(const k in d.ls)localStorage.setItem(k,d.ls[k]);
+     Storage.prototype.setItem=function(){};/* stop the running game from saving its old state over the new one */
+     ov.innerHTML=`<div class="xc"><h3>✅ ההתקדמות הועברה!</h3><p>המשחק נטען מחדש…</p></div>`;setTimeout(()=>location.reload(),900)}
+    catch(e){E.textContent='לא הצלחנו להתחבר. בדקו שיש אינטרנט ונסו שוב.';go.disabled=false}}};
+  home()};
+ window.xferOpen=open;
+})();
+</script>
 </body>
 </html>
