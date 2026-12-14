@@ -933,7 +933,7 @@ addEventListener('load',()=>set(100));const tick=()=>{const el=Date.now()-t0;if(
  const KEY='minigames.v1';
  const state={trophies:0,coins:0};
  try{Object.assign(state,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
- const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}};
+ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}};window.__saveNow=save;
  /* FRESH START (user 2026-12-10 20:54): one time per device, every saved thing is wiped and the player starts from 0 (trophies, bananas, items, achievements). The test gifts were removed. To wipe again later, change wipe1 to a new name. */
  if(!state.wipe1){for(const k of Object.keys(state))delete state[k];Object.assign(state,{trophies:0,coins:0,wipe1:1});save()}
  const $=id=>document.getElementById(id);
@@ -6627,8 +6627,17 @@ socjersey:()=>shB('#2f86ff','#2f86ff',`<path d="M0 15q-21 0-22 12v12q11 4.5 22 4
 (()=>{
  const U='https://rmzhpuvgrgcurljlvpuz.supabase.co/rest/v1/rpc/',K='sb_publishable_tCq7fhdNweqe8zl-DQsLfQ_xSfnNR_k';
  const rpc=(fn,b)=>fetch(U+fn,{method:'POST',headers:{apikey:K,Authorization:'Bearer '+K,'Content-Type':'application/json'},body:JSON.stringify(b)}).then(r=>{if(!r.ok)throw new Error('x'+r.status);return r.json()});
- const SKIP=/^kofimPush/;
- const pack=()=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if((/^minigames\./.test(k)||/^kofim/.test(k))&&!SKIP.test(k))o[k]=localStorage.getItem(k)}return{v:1,at:Date.now(),from:location.host,ls:o}};
+ const SKIP=/^kofimPush/,OK=k=>(/^minigames\.[A-Za-z0-9_.]{1,30}$/.test(k)||/^kofim[A-Za-z0-9_]{1,30}$/.test(k))&&!SKIP.test(k);
+ /* never trust what comes back: only known key names, string values, size caps, main save must be a JSON object, friend id must look right */
+ const clean=d=>{if(!d||typeof d!=='object'||!d.ls||typeof d.ls!=='object')return null;const o={};let n=0,sz=0;
+  for(const k in d.ls){const v=d.ls[k];if(!OK(k)||typeof v!=='string'||v.length>900000)continue;if(++n>40||(sz+=v.length)>1500000)return null;o[k]=v}
+  try{const m=JSON.parse(o['minigames.v1']||'null');if(!m||typeof m!=='object'||Array.isArray(m))return null}catch(e){return null}
+  if(o.kofimFr){try{const f=JSON.parse(o.kofimFr);if(!/^p[0-9a-f]{16}$/.test(f.id)||!/^[0-9a-f]{32}$/.test(f.tok))delete o.kofimFr}catch(e){delete o.kofimFr}}
+  return o};
+ const apply=d=>{const o=clean(d);if(!o)return false;const keep={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(SKIP.test(k))keep[k]=localStorage.getItem(k)}
+  localStorage.clear();for(const k in keep)localStorage.setItem(k,keep[k]);for(const k in o)localStorage.setItem(k,o[k]);
+  Storage.prototype.setItem=function(){};/* stop the running game from saving its old state over the new one */return true};
+ const pack=()=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(OK(k))o[k]=localStorage.getItem(k)}return{v:1,at:Date.now(),from:location.host,ls:o}};
  const css=document.createElement('style');css.textContent=`#xfOv{position:fixed;inset:0;z-index:9999;background:rgba(10,8,30,.72);display:flex;align-items:center;justify-content:center;direction:rtl;font-family:system-ui}
  #xfOv .xc{background:#2a1f66;color:#fff;border-radius:20px;padding:18px;width:min(92vw,360px);box-shadow:0 10px 40px #0008;text-align:center}
  #xfOv h3{margin:0 0 8px;font-size:20px}#xfOv p{margin:6px 0;font-size:14px;opacity:.9;line-height:1.4}
@@ -6642,7 +6651,7 @@ socjersey:()=>shB('#2f86ff','#2f86ff',`<path d="M0 15q-21 0-22 12v12q11 4.5 22 4
    ov.querySelector('#xfX').onclick=()=>ov.remove();ov.querySelector('#xfMk').onclick=mk;ov.querySelector('#xfIn').onclick=inp};
   const mk=async()=>{ov.innerHTML=`<div class="xc"><h3>📤 יוצרים קוד…</h3></div>`;
    try{const c=await rpc('kofim_xfer_put',{p_data:pack()});
-    ov.innerHTML=`<div class="xc"><h3>📤 הקוד שלכם</h3><div class="cd">${String(c).slice(0,4)} ${String(c).slice(4)}</div><p>פותחים את האפליקציה החדשה, נכנסים להגדרות ⚙️ ← העברת התקדמות ← הזנת קוד.</p><p>הקוד עובד פעם אחת, במשך 24 שעות.</p><button class="g" id="xfX">סגירה</button></div>`;
+    ov.innerHTML=`<div class="xc"><h3>📤 הקוד שלכם</h3><div class="cd">${String(c).slice(0,4)} ${String(c).slice(4)}</div><p>פותחים את האפליקציה החדשה, נכנסים להגדרות ⚙️ ← העברת התקדמות ← הזנת קוד.</p><p>הקוד עובד פעם אחת, במשך 6 שעות.</p><button class="g" id="xfX">סגירה</button></div>`;
     ov.querySelector('#xfX').onclick=()=>ov.remove()}
    catch(e){ov.innerHTML=`<div class="xc"><h3>📤 קבלת קוד</h3><p class="er">לא הצלחנו ליצור קוד. בדקו שיש אינטרנט ונסו שוב.</p><button class="g" id="xfB">חזרה</button></div>`;ov.querySelector('#xfB').onclick=home}};
   const inp=()=>{ov.innerHTML=`<div class="xc"><h3>📥 הזנת קוד</h3><p>שימו לב: ההתקדמות שכבר יש במכשיר הזה תוחלף בזו שמגיעה עם הקוד.</p><input id="xfC" maxlength="9" autocomplete="off" autocapitalize="characters" placeholder="XXXX XXXX"><p class="er" id="xfE"></p>
@@ -6650,14 +6659,27 @@ socjersey:()=>shB('#2f86ff','#2f86ff',`<path d="M0 15q-21 0-22 12v12q11 4.5 22 4
    ov.querySelector('#xfB').onclick=home;const go=ov.querySelector('#xfGo');
    go.onclick=async()=>{const c=ov.querySelector('#xfC').value.toUpperCase().replace(/[^A-Z0-9]/g,'');const E=ov.querySelector('#xfE');
     if(c.length!==8){E.textContent='הקוד צריך להיות 8 תווים';return}go.disabled=true;E.textContent='';
-    try{const d=await rpc('kofim_xfer_take',{p_code:c});if(!d||!d.ls){E.textContent='הקוד לא נמצא או שפג תוקפו';go.disabled=false;return}
-     const keep={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(SKIP.test(k))keep[k]=localStorage.getItem(k)}
-     localStorage.clear();for(const k in keep)localStorage.setItem(k,keep[k]);for(const k in d.ls)localStorage.setItem(k,d.ls[k]);
-     Storage.prototype.setItem=function(){};/* stop the running game from saving its old state over the new one */
+    try{const d=await rpc('kofim_xfer_take',{p_code:c});if(!apply(d)){E.textContent='הקוד לא נמצא או שפג תוקפו';go.disabled=false;return}
      ov.innerHTML=`<div class="xc"><h3>✅ ההתקדמות הועברה!</h3><p>המשחק נטען מחדש…</p></div>`;setTimeout(()=>location.reload(),900)}
     catch(e){E.textContent='לא הצלחנו להתחבר. בדקו שיש אינטרנט ונסו שוב.';go.disabled=false}}};
   home()};
  window.xferOpen=open;
+ /* MOVE POPUP (user 2026-12-14): on the old Netlify site every open shows "המשחק עבר לכתובת חדשה" + one button: make a code and open the new site with it in the #hash (never sent to any server). */
+ const NEW='https://monkeys-go-bananas.github.io/';
+ const msg=(h,p,btns)=>{let ov=document.getElementById('xfOv');if(!ov){ov=document.createElement('div');ov.id='xfOv';document.body.appendChild(ov)}ov.innerHTML=`<div class="xc"><h3>${h}</h3>${p}${btns||''}</div>`;return ov};
+ if(location.hostname==='kofim-bahalal.netlify.app'){const show=()=>{const ov=msg('🚀 המשחק עבר לכתובת חדשה!','<p>לוחצים על הכפתור, וכל ההתקדמות שלכם (גביעים, בננות, פריטים, הישגים וחברים) עוברת איתכם.</p><p>אחרי המעבר כדאי להוסיף את הכתובת החדשה למסך הבית ולמחוק את הישנה.</p>',
+   '<button id="xfGoNew">🚀 מעבר לכתובת החדשה</button><p class="er" id="xfE"></p><button class="g" id="xfLater">לא עכשיו</button>');
+   ov.querySelector('#xfLater').onclick=()=>ov.remove();const g=ov.querySelector('#xfGoNew');
+   g.onclick=async()=>{g.disabled=true;g.textContent='מכינים…';try{try{window.__saveNow&&window.__saveNow()}catch(e){}const c=await rpc('kofim_xfer_put',{p_data:pack()});if(!/^[A-Z2-9]{8}$/.test(c))throw 0;location.href=NEW+'#xfer='+c}
+    catch(e){g.disabled=false;g.textContent='🚀 מעבר לכתובת החדשה';ov.querySelector('#xfE').textContent='לא הצלחנו. בדקו שיש אינטרנט ונסו שוב.'}}};
+  setTimeout(show,1200)}
+ /* NEW SITE: #xfer=CODE -> remove it from the address at once, then import (one-time code). iPhone Safari tab (not the home-screen app) keeps its own storage, so there we show the code to type inside the installed app instead, plus an option to import here. */
+ {const m=/^#xfer=([A-Z2-9]{8})$/.exec(location.hash);if(m){const c=m[1];history.replaceState(null,'',location.pathname+location.search);
+  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),sa=matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches||navigator.standalone;
+  const take=async()=>{msg('📥 מעבירים את ההתקדמות…','');try{const d=await rpc('kofim_xfer_take',{p_code:c});if(!apply(d)){msg('😕 הקוד לא עבד','<p>אולי כבר השתמשו בו או שפג תוקפו. פתחו שוב את האפליקציה הישנה ונסו שוב.</p>','<button class="g" onclick="this.closest(\'#xfOv\').remove()">סגירה</button>');return}
+    msg('✅ ההתקדמות הועברה!','<p>המשחק נטען מחדש…</p>');setTimeout(()=>location.reload(),900)}catch(e){msg('😕 אין חיבור','<p>הקוד: <b dir="ltr">'+c.slice(0,4)+' '+c.slice(4)+'</b></p><p>אפשר להזין אותו בהגדרות ⚙️ ← העברת התקדמות.</p>','<button class="g" onclick="this.closest(\'#xfOv\').remove()">סגירה</button>')}};
+  setTimeout(()=>{if(ios&&!sa){const ov=msg('📲 עוד צעד אחד','<p>באייפון, האפליקציה במסך הבית שומרת התקדמות בנפרד מהדפדפן. לכן:</p><p>1. לוחצים על כפתור השיתוף ⬆️ ובוחרים "הוספה למסך הבית".<br>2. פותחים את האפליקציה החדשה מהמסך.<br>3. בהגדרות ⚙️ ← העברת התקדמות ← הזנת קוד, ומקלידים:</p><div class="cd">'+c.slice(0,4)+' '+c.slice(4)+'</div><p>הקוד עובד פעם אחת, במשך 6 שעות.</p>',
+    '<button class="g" id="xfHere">לשחק דווקא כאן בדפדפן (משתמש בקוד)</button><button class="g" id="xfOk">הבנתי</button>');ov.querySelector('#xfOk').onclick=()=>ov.remove();ov.querySelector('#xfHere').onclick=take}else take()},600)}}
 })();
 </script>
 </body>
