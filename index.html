@@ -932,7 +932,7 @@ addEventListener('load',()=>set(100));const tick=()=>{const el=Date.now()-t0;if(
 <script>
 {
 /* SPLIT LOADER (2026-12-14, checklist 17): mini-games listed in GSPLIT keep only their metadata here; their play() lives in games/<id>.js and is loaded on demand (preloaded during the match intro). */
-window.__GP=window.__GP||{};const GSPLIT=/*GS*/{"cats":"2add31c4","dash":"5e34c07e"}/*GS*/,GLP={};
+window.__GP=window.__GP||{};const GSPLIT=/*GS*/{"cats":"2add31c4","dash":"830f9b47"}/*GS*/,GLP={};
 const GLOAD=id=>{if(!GSPLIT[id]||window.__GP[id])return Promise.resolve();return GLP[id]||(GLP[id]=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='games/'+id+'.js?v='+GSPLIT[id];sc.onload=()=>window.__GP[id]?res():(delete GLP[id],rej(new Error('bad '+id)));sc.onerror=()=>{delete GLP[id];sc.remove();rej(new Error('load '+id))};document.head.appendChild(sc)}))};
  // ---------- state (saved on this device) ----------
  const KEY='minigames.v1';
@@ -4900,10 +4900,11 @@ window.DRAFTS=[
   {id:'golf_sun_ace',game:'golf',sun:true,name:'חור בחבטה אחת בשמש',desc:'בגרסת השמש של מיני גולף: להכניס את הכדור לחור בחבטה הראשונה'},
   {id:'golf_all',game:'golf',name:'כל המסלולים',desc:'במיני גולף (רגיל): להכניס את הכדור לחור בכל אחד מ־5 המסלולים (אפשר לאורך כמה משחקים)',need:5,prog:()=>((state.golfC||{}).n||[]).length},
   {id:'golf_sun_all',game:'golf',sun:true,name:'אלוף מסלולי השמש',desc:'בגרסת השמש של מיני גולף: להכניס את הכדור לחור בכל אחד מ־5 מסלולי השמש (אפשר לאורך כמה משחקים)',need:5,prog:()=>((state.golfC||{}).s||[]).length},
-{id:'dash_all',game:'dash',name:'רץ כל המפות',desc:'במרוץ הקופים (רגיל): לסיים את כל 3 המפות (אפשר לאורך כמה משחקים)',need:3,prog:()=>((state.dashC||{}).n||[]).length},
-{id:'dash_sun_all',game:'dash',sun:true,name:'אלוף מפות השמש',desc:'בגרסת השמש של מרוץ הקופים: לסיים את כל 5 המפות (אפשר לאורך כמה משחקים)',need:5,prog:()=>((state.dashC||{}).s||[]).length},
-{id:'dash_clean',game:'dash',name:'בלי פסילה',desc:'במרוץ הקופים (רגיל): לסיים מפה בלי להיפסל אף פעם'},
-{id:'dash_sun_clean',game:'dash',sun:true,name:'ריצה מושלמת בשמש',desc:'בגרסת השמש של מרוץ הקופים: לסיים מפה בלי להיפסל אף פעם'},
+{id:'dash_first_all',game:'dash',name:'מלך המרוץ',desc:'במרוץ הקופים (רגיל): לסיים במקום הראשון בכל 3 המפות (אפשר לאורך כמה משחקים)',need:3,prog:()=>((state.dashF||{}).n||[]).length},
+{id:'dash_sun_first_all',game:'dash',sun:true,name:'אלוף השמש הבלתי מנוצח',desc:'בגרסת השמש של מרוץ הקופים: לסיים במקום הראשון בכל 5 המפות (אפשר לאורך כמה משחקים)',need:5,prog:()=>((state.dashF||{}).s||[]).length},
+{id:'dash_van_clean',game:'dash',sun:true,name:'צעד בטוח',desc:'בגרסת השמש של מרוץ הקופים: לסיים את מפת הפלטפורמות הנעלמות בלי להיפסל אף פעם'},
+{id:'dash_dragon_clean',game:'dash',sun:true,name:'אמיץ מול הדרקון',desc:'בגרסת השמש של מרוץ הקופים: לסיים את מערת הדרקון בלי להיפסל אף פעם'},
+{id:'dash_jungle_clean',game:'dash',name:'מלך הג׳ונגל',desc:'במרוץ הקופים (רגיל): לסיים את מפת ג׳ונגל הבננות בלי להיפסל אף פעם'},
   {id:'reef_all',game:'reef',name:'כל הבננות',desc:'בריצה בשונית (רגיל): אספו 8 בננות מתוך 8 בריצה אחת'},
   {id:'reef_sun_all',game:'reef',sun:true,name:'כל הבננות בשמש',desc:'בגרסת השמש של ריצה בשונית: אספו 12 בננות מתוך 12 בריצה אחת'},
   {id:'race_overtake',game:'race',name:'המהיר מכולם',desc:'במרוץ מכוניות (רגיל): לעקוף את כולם בסיבוב אחד, ממקום אחרון לראשון'},
@@ -4962,7 +4963,7 @@ window.DRAFTS=[
   {id:'cannon_v450',game:'cannon',name:'קוף סילון',desc:'בתותח הקופים (רגיל): לעוף במהירות 340 קמ״ש'},
   {id:'cannon_sun_v400',game:'cannon',sun:true,name:'שובר שיאים',desc:'בגרסת השמש של תותח הקופים: לעוף במהירות 350 קמ״ש'},
   {id:'cannon_sun_v550',game:'cannon',sun:true,name:'כוכב שביט',desc:'בגרסת השמש של תותח הקופים: לעוף במהירות 400 קמ״ש'},
-  {id:'cannon_sun_v650',game:'cannon',sun:true,name:'מהיר כמו האור',desc:'בגרסת השמש של תותח הקופים: לעוף במהירות 450 קמ״ש'}];
+  {id:'cannon_sun_v650',game:'cannon',sun:true,name:'מהיר כמו האור',desc:'בגרסת השמש של תותח הקופים: לעוף במהירות 450 קמ״ש'}];/* user 2026-12-14: old runner achievements removed; drop them from saves so the counts stay right */if(state.ach)for(const k of['dash_all','dash_sun_all','dash_clean','dash_sun_clean'])delete state.ach[k];
  const MEDAL=(got)=>got?`<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 2h8l4 14h-8z" fill="#ff3b3b"/><path d="M34 2h-8l-4 14h8z" fill="#3b7bff"/><circle cx="24" cy="30" r="15" fill="#e0a800"/><circle cx="24" cy="30" r="12" fill="#ffd23f"/><path d="M24 21l2.8 5.8 6.2.8-4.6 4.3 1.2 6.2-5.6-3.1-5.6 3.1 1.2-6.2-4.6-4.3 6.2-.8z" fill="#fff6c2" stroke="#c98400" stroke-width="1"/></svg>`:`<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 2h8l4 14h-8z" fill="#6b6f86"/><path d="M34 2h-8l-4 14h8z" fill="#55596e"/><circle cx="24" cy="30" r="15" fill="#3a3d55"/><circle cx="24" cy="30" r="12" fill="#4a4e6a"/><rect x="18" y="28" width="12" height="9" rx="2" fill="#9aa0bd"/><path d="M20.5 28v-3a3.5 3.5 0 0 1 7 0v3" stroke="#9aa0bd" stroke-width="2.2" fill="none"/></svg>`;
  const achCount=()=>ACH.filter(a=>state.ach&&state.ach[a.id]).length;
  // special items on top of each game's achievement list (user 2026-12-09): picture + how many achievements are still missing
@@ -6086,8 +6087,12 @@ socjersey:()=>shB('#2f86ff','#2f86ff',`<path d="M0 15q-21 0-22 12v12q11 4.5 22 4
  window.mmOpen=mmOpen;
  /* PRESENCE (user 21:22): every 40 s while the page is visible; ak = my arena key on the home screen, 'busy' during a match; friends seen in the last 100 s are online */
  window.ONL={fr:new Set(),n:0};
- window.onlineTick=async()=>{if(inClaude()||!state.name||document.hidden)return window.ONL;const home=document.body.classList.contains('onHome');try{const r=await mmCall('kofim_seen',{p_ak:home?mmAk():'busy'});if(r&&r.fr){window.ONL={fr:new Set(r.fr),n:r.n|0};document.querySelectorAll('.fdR[data-id]').forEach(b=>b.classList.toggle('on',window.ONL.fr.has(b.dataset.id)))}}catch(e){}return window.ONL};
- setTimeout(()=>{window.onlineTick();setInterval(window.onlineTick,40000)},5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)window.onlineTick()});
+ let onAct=Date.now(),onOff=false;const onIdle=()=>Date.now()-onAct>180000;
+ const goOff=()=>{if(inClaude()||!state.name||onOff)return;onOff=true;try{const me=sbId();sbF('rpc/kofim_off',{method:'POST',keepalive:true,body:JSON.stringify({p_id:me.id,p_tok:me.tok})}).catch(()=>{})}catch(e){}};
+ ['pointerdown','keydown','touchstart','wheel'].forEach(ev=>addEventListener(ev,()=>{const was=onIdle()||onOff;onAct=Date.now();if(was&&!document.hidden)window.onlineTick()},{passive:true,capture:true}));
+ addEventListener('pagehide',goOff);
+ window.onlineTick=async()=>{if(inClaude()||!state.name||document.hidden)return window.ONL;if(onIdle()){goOff();return window.ONL}onOff=false;const home=document.body.classList.contains('onHome');try{const r=await mmCall('kofim_seen',{p_ak:home?mmAk():'busy'});if(r&&r.fr){window.ONL={fr:new Set(r.fr),n:r.n|0};document.querySelectorAll('.fdR[data-id]').forEach(b=>b.classList.toggle('on',window.ONL.fr.has(b.dataset.id)))}}catch(e){}return window.ONL};
+ /* user: status must change right away: every 5 s while the friends list is open, else every 20 s */let onLast=0;setTimeout(()=>{window.onlineTick();onLast=Date.now();setInterval(()=>{const fl=!!document.querySelector('.fdR[data-id]');if(fl||Date.now()-onLast>19000){onLast=Date.now();window.onlineTick()}},5000)},5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){onAct=Date.now();window.onlineTick()}else goOff()});
  $('startBtn').addEventListener('click',e=>{if(inClaude()||ptOn()||needTrain()||!state.name||(navigator.onLine===false))return;e.stopImmediatePropagation();e.preventDefault();mmOpen()},true);
  /* PLAY WITH A FRIEND = PARTY WITH A CODE (user 2026-12-11 item 23): outside Claude, "צרו חדר חדש" gives my party's 7-digit code; whoever types it joins my party (or invite from "החברים שלי"). Inside Claude the old 2-player room stays. */
  const frOpenP=()=>{SFX.click&&SFX.click();const d=dBox();const card=h=>{d.innerHTML=`<div class="card dlyC frC"><button type="button" class="dlyX" aria-label="סגירה">✕</button><h2>👫 משחק עם חבר</h2>${h}</div>`};
