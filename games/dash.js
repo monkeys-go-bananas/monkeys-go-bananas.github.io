@@ -122,12 +122,13 @@ window.__GP['dash']=function(c){
     let ltT=2,lt=0;const DK=document.createElement('canvas'),dk=DK.getContext('2d');
     /* wind schedule is seeded, so every player has the same wind at the same moment */
     const WS=[];if(KD==='wind'){let tt=4;while(tt<LIMIT+10){const d=R()<.5?-1:1,L=rr(5,9);WS.push({a:tt,d,b:tt+1+L});tt+=1+L+rr(1.5,3)}}
+    /* gravity schedule (user 2026-12-15): fixed in advance like the wind, so it changes at the same moment for every player and bot */const GSC=[];if(KD==='grav'){let tt=8,g0=0;while(tt<LIMIT+10){g0=(g0+1+Math.floor(R()*2))%3;GSC.push({a:tt,g:g0});tt+=rr(7,10)}}
     const wind=()=>{for(const w of WS){if(t>=w.a&&t<w.a+1)return{d:w.d,arrow:1};if(t>=w.a+1&&t<w.b)return{d:w.d,arrow:0}}return null};const WL=Array.from({length:26},(_,i)=>({x:Math.random(),y:Math.random(),l:.5+Math.random()}));
     let btT=8;
     const fxP=(wx,wy)=>[(wx-camX)*S,wy*S];
     const jump=()=>{if(ended||intro<IN||p.out>0)return;jb=.15};
     const down=()=>{if(ended||intro<IN||p.out>0)return;p.cr=.3;if(p.gr&&p.on==='plat'){p.drop=.25;p.gr=false;p.vy=200}else if(!p.gr)p.vy=Math.max(p.vy,950)};
-    const useIt=()=>{if(ended||intro<IN||p.out>0||p.it!=='trap')return;const y=p.gr?p.y:segY(p.x);if(y==null)return;traps.push({x:p.x-24,y,own:true,hit:{}});p.it=null;SFX.click()};
+    const useIt=()=>{if(ended||intro<IN||p.out>0||p.it!=='trap')return;const y=p.gr?p.y:segY(p.x);if(y==null)return;const id=LV?LV.seat(0)*1000+(++trN):0;traps.push({x:p.x-24,y,own:true,hit:{},id});if(LV)LV.msg('tp',{id,x:Math.round(p.x-24),y:Math.round(y),b:LV.seat(0)});p.it=null;SFX.click()};
     const PC=matchMedia('(pointer:coarse)').matches;let jp=null,dp=null;
     const IB=()=>[W-54,H-140];
     const SW={};cv.onpointerdown=e=>{e.preventDefault();const r=cv.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top,[bx,by]=IB();
@@ -166,7 +167,7 @@ window.__GP['dash']=function(c){
       if(k==='ban'){p.fart=2.5;FX.text&&FX.text(fx,fy-30,'בוסט!',{c:'#b9ff7a',sz:22})}else if(k==='sh'){p.sh=6;FX.text&&FX.text(fx,fy-30,'מגן!',{c:'#8fe0ff',sz:22})}else{p.it='trap';FX.text&&FX.text(fx,fy-30,'מלכודת!',{c:'#ff9a9a',sz:22})}}
      for(const s of N.spk)if(p.x+HW*.6>s.x0&&p.x-HW*.6<s.x1&&p.y>s.y-16&&p.y<=s.y+2){knock('קוצים!');if(p.out>0)return}
      for(const s of N.saws){const sy=s.y0+Math.sin(t*2.2+s.ph)*s.a;if(Math.hypot(p.x-s.x,p.y-22-sy)<s.r+13){knock('מסור!');if(p.out>0)return}}
-     for(const tr of traps)if(!tr.own&&!tr.used&&Math.abs(p.x-tr.x)<34&&p.y>tr.y-12&&p.y<=tr.y+2){tr.used=t;knock('מלכודת!');if(p.out>0)return}
+     for(const tr of traps)if(!tr.own&&!tr.used&&Math.abs(p.x-tr.x)<34&&p.y>tr.y-12&&p.y<=tr.y+2){tr.used=t;if(LV&&tr.id)LV.msg('tu',{id:tr.id});knock(tr.nm?'המלכודת של '+tr.nm+'!':'מלכודת!');if(p.out>0)return}
      for(const f of fbs)if(!f.done&&Math.abs(f.x-p.x)<16+HW&&f.y+14>p.y-ph&&f.y-14<p.y){f.done=1;knock('כדור אש!');if(p.out>0)return}
      if(p.y>WH+60){knock('נפלת לבור!',1);return}
      best=Math.max(best,p.x);if(p.x>=FIN)finish(true)};
@@ -176,16 +177,22 @@ window.__GP['dash']=function(c){
      if(fin){/* achievements (user 2026-12-12): finish every map, kept across games, regular matches only */if(!__K.M||realM()){const gk=SUN?'s':'n';state.dashC=state.dashC||{n:[],s:[]};const GL=state.dashC[gk]=state.dashC[gk]||[];if(!GL.includes(TH.nm)){GL.push(TH.nm);save()}/* user 2026-12-14: 1st place on every map (kept across games), and no-knock runs on the vanishing, dragon and jungle maps */if(!RIVS.some(r=>(r.rx!=null?r.rx:r.x)>=FIN-1)){state.dashF=state.dashF||{n:[],s:[]};const FL=state.dashF[gk]=state.dashF[gk]||[];if(!FL.includes(TH.nm)){FL.push(TH.nm);save()}if(FL.length>=THEMES.length)ua(SUN?'dash_sun_first_all':'dash_first_all')}if(!p.knock){if(KD==='van')ua('dash_van_clean');if(KD==='dragon')ua('dash_dragon_clean');if(TH.nm==='ג׳ונגל הבננות')ua('dash_jungle_clean')}
       if(KD==='dragon'){drHit=1;SFX.boom&&SFX.boom();if(!state.drMx6){state.drMx6=1;if(state.drHP!=null)state.drHP=Math.min(6,state.drHP+1)}const h=(state.drHP==null?6:state.drHP)-1;hpT=Math.max(0,h);if(h<=0){state.drHP=6;drKO=1;state.drKO=(state.drKO||0)+1;if(!state.owned.includes('dr_wings')){state.owned.push('dr_wings');window.achToast&&achToast({head:'🔥 הדרקון הובס!',name:'כנפי הדרקון',desc:'פריט מיוחד חדש בארון'})}}else state.drHP=h;save()}}const[fx,fy]=fxP(p.x,p.y-30);FX.confetti(fx,fy,{n:34});SFX.monkey&&SFX.monkey();c.info(`הגעת לקו הסיום! ${sec(t)}`)}else c.info(`הזמן נגמר · ${d}% מהדרך`);
      c.after(drKO?2600:1500,()=>{off();c.done(fin?{fin:true,time:t,d:100}:{fin:false,d})})};
+    /* LEVEL 3 (user 2026-12-15): in a room the traps are shared live: a trap I drop is on every phone, whoever steps on it is knocked back and the owner is told; the host decides when a bot steps on a trap. Choices mine. */
+    const LV=c.room||null;let trN=0,tmT=0,tmS='';
+    const trapMsg=nm=>{tmS=`🪤 ${nm} נפל במלכודת שלך!`;tmT=2.2;SFX.pop&&SFX.pop()};
+    if(LV)LV.onMsg((j,ty,d)=>{if(!d)return;
+     if(ty==='tp'){const bl=d.b!=null?LV.loc(d.b):j;if(bl>0&&!traps.some(q=>q.id===d.id))traps.push({x:+d.x,y:+d.y,own:false,hit:{},id:d.id,by:bl,nm:RIVS[bl-1]?RIVS[bl-1].nm:''})}
+     else if(ty==='tu'||ty==='bh'){const tr=traps.find(q=>q.id===d.id);if(ty==='bh'){const bi=LV.loc(d.b);if(RIVS[bi-1]&&!LV.host)RIVS[bi-1].del+=1}if(tr&&!tr.used){tr.used=t||.01;if(tr.own)trapMsg(ty==='bh'?(RIVS[LV.loc(d.b)-1]||{}).nm||'':(RIVS[j-1]||{}).nm||'')}}});
     const RIVS=[1,2,3].map(i=>{const b=(c.bots||[])[i]||{fin:true,time:LEN/RUN*1.3};return{time:b.fin?b.time:LIMIT*1.2,col:(c.cols||[])[i]||'#888',nm:PLAYERS[i].name,eq:pinfo(i).eq,del:0,x:START}});
     const pathY=X=>{for(const g of gears)if(Math.abs(X-g.x)<g.r*.95)return g.y-Math.sqrt(g.r*g.r-(X-g.x)**2);for(const b of blocks)if(X>b.x0-6&&X<b.x1+6)return b.top;const y=segY(X);if(y!=null)return y;for(const q of plats)if(X>=q.x0&&X<=q.x1)return q.y;
-     let a=null,b=null;for(const s of segs){if(s.x1<X&&(!a||s.x1>a.x1))a=s;if(s.x0>X&&(!b||s.x0<b.x0))b=s}if(!a||!b)return GY;const u=(X-a.x1)/(b.x0-a.x1),h=Math.min(120,(b.x0-a.x1)*.45);return a.y1+(b.y0-a.y1)*u-4*h*u*(1-u)};
+     let a=null,b=null;for(const s of segs){if(s.x1<X&&(!a||s.x1>a.x1))a=s;if(s.x0>X&&(!b||s.x0<b.x0))b=s}if(!a||!b)return GY;const u=(X-a.x1)/(b.x0-a.x1),h=Math.min(120,(b.x0-a.x1)*.45)/Math.sqrt(gm());/* bots jump higher on the moon, lower on the sun (user 2026-12-15) */return a.y1+(b.y0-a.y1)*u-4*h*u*(1-u)};
     /* events of the sun maps */
-    const world=dt=>{if(KD==='grav'){gT-=dt;if(gT<=0){gi=(gi+1+Math.floor(Math.random()*2))%3;gT=rr(7,10);gBan=2.2;SFX.whoosh&&SFX.whoosh()}gBan=Math.max(0,gBan-dt)}
+    const world=dt=>{if(KD==='grav'){let ng=0;for(const q of GSC)if(t>=q.a)ng=q.g;if(ng!==gi){gi=ng;gBan=2.2;SFX.whoosh&&SFX.whoosh()}gBan=Math.max(0,gBan-dt)}
      if(KD==='dark'){ltT-=dt;if(ltT<=0){lt=.4;ltT=rr(1.6,3.2);SFX.boom()}lt=Math.max(0,lt-dt)}
      if(KD==='dragon'){if(!drW){drT-=dt;if(drT<=0){const gy0=p.gr?p.y:(segY(p.x)||GY);drW={y:gy0-(Math.random()<.5?14:50),t:1};SFX.click()}}else{drW.t-=dt;if(drW.t<=0){fbs.push({x:Math.min(camX+VW+30,FIN+90),y:drW.y});drW=null;drT=rr(3.2,5);SFX.whoosh&&SFX.whoosh()}}
       for(const f of fbs)f.x-=720*dt;for(let i=fbs.length-1;i>=0;i--)if(fbs[i].x<camX-120)fbs.splice(i,1)}
      /* rivals ahead of you drop traps in the sun (mine) */
-     if(SUN){btT-=dt;if(btT<=0){btT=rr(9,16);const R2=RIVS.find(r=>r.x>p.x+400&&r.x<p.x+2200);if(R2){const y=segY(R2.x);if(y!=null&&!danger(R2.x))traps.push({x:R2.x,y,own:false,hit:{}})}}}};
+     if(SUN&&(!LV||LV.host)){btT-=dt;if(btT<=0){btT=rr(9,16);const R2=RIVS.find((r,i)=>!(LV&&LV.real(i+1))&&r.x>p.x+400&&r.x<p.x+2200);if(R2){const y=segY(R2.x);if(y!=null&&!danger(R2.x)){const bi=RIVS.indexOf(R2)+1,id=LV?LV.seat(bi)*1000+(++trN):0;traps.push({x:R2.x,y,own:false,hit:{},id,by:bi,nm:R2.nm});if(LV)LV.msg('tp',{id,x:Math.round(R2.x),y:Math.round(y),b:LV.seat(bi)})}}}}};
     const PKS={orangutan:.78,gelada:.86,gorilla:.88,snowmac:.9,howler:.93,proboscis:.94,chimp:.96,mandrill:.96,goldsnub:.96,uakari:.97};
     /* user: the monkey looks like the player monkey, faces right, crouches on down, stretches when jumping */
     const drawM=(eq,wx,wy,ph,st,al,nm,col,ei)=>{const sx=(wx-camX)*S,sy=wy*S;if(sx<-80||sx>W+80)return;x.save();x.globalAlpha=al;x.translate(sx,sy);
@@ -220,14 +227,19 @@ window.__GP['dash']=function(c){
     const hs=i=>{const v=Math.sin(i*127.1+311.7)*43758.5453;return v-Math.floor(v)};
     const PAL={canyon:['#ee9a62','#d4783f','#a8542a','#5e2810','#f8b884','#c46a36'],beach:['#cfc9bd','#aea89b','#86807a','#4a453f','#e2ddd2','#a29c90'],meadow:['#a89a86','#8e8270','#665c4e','#3a332a','#bcae98','#837766'],moss:['#a4a690','#8a8c76','#66684f','#3a3c2c','#b8baa2','#7e806a']};
     /* layered rock: rows of flat stones, the top row lighter with a bevel */
-    const slabs=(bx,by,bw,bh,P,sd)=>{x.save();x.lineJoin='round';x.fillStyle=P[2];x.strokeStyle=P[3];x.lineWidth=2*S;x.beginPath();x.roundRect(bx,by+2*S,bw,bh-2*S,3*S);x.fill();x.stroke();
+    const slabsRaw=(x,bx,by,bw,bh,P,sd)=>{x.save();x.lineJoin='round';x.fillStyle=P[2];x.strokeStyle=P[3];x.lineWidth=2*S;x.beginPath();x.roundRect(bx,by+2*S,bw,bh-2*S,3*S);x.fill();x.stroke();
      const nr=Math.max(1,Math.round(bh/(15*S))),rh=bh/nr;
      for(let r=0;r<nr;r++){const yy=by+r*rh,top=r===0,cw=(top?30:24)*S,o=top?3*S:0,xe=bx+bw+o;let xx=bx-o-(r%2?cw*.45:0),j=0;
       while(xx<xe){const w=cw*(.75+hs(sd+r*13+j)*.6),a=Math.max(xx,bx-o),e=Math.min(xx+w,xe);if(e-a>3*S){const jt=hs(sd+r*7+j*3)*2.5*S;x.fillStyle=top?P[0]:(hs(sd+j+r)<.5?P[1]:P[5]);x.beginPath();x.moveTo(a+1*S,yy+jt);x.lineTo(e-1*S,yy+2.5*S-jt);x.lineTo(e-2*S,yy+rh-1*S);x.lineTo(a+2*S,yy+rh-1*S);x.closePath();x.fill();x.stroke();
         if(top){x.fillStyle=P[4];x.fillRect(a+3*S,yy+3*S,Math.max(0,e-a-6*S),2.5*S)}else if(hs(sd+j*5+r)<.4){x.beginPath();x.moveTo(a+(e-a)*.3,yy+rh*.45);x.lineTo(a+(e-a)*.6,yy+rh*.55);x.stroke()}}xx+=w;j++}}
      x.restore()};
+    /* picture cache (user 2026-12-15: the wind map stuttered on a phone): a slab or grass top is drawn once at this zoom, then copied every frame */
+    const PCH=new Map();let pchS=0;
+    const cached=(key,w,h,pad,draw)=>{if(pchS!==S*dpr){PCH.clear();pchS=S*dpr}let c2=PCH.get(key);if(!c2){if(PCH.size>260)PCH.clear();c2=document.createElement('canvas');c2.width=Math.max(1,Math.ceil((w+pad*2)*dpr));c2.height=Math.max(1,Math.ceil((h+pad*2)*dpr));const g=c2.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);draw(g,pad);PCH.set(key,c2)}return c2};
+    const slabs=(bx,by,bw,bh,P,sd)=>{if(bw>2600||bh>1200){slabsRaw(x,bx,by,bw,bh,P,sd);return}const pd=8*S,c2=cached('s'+bw.toFixed(1)+'_'+bh.toFixed(1)+'_'+sd+'_'+P.join(''),bw,bh,pd,(g,o)=>slabsRaw(g,o,o,bw,bh,P,sd));x.drawImage(c2,bx-pd,by-pd,c2.width/dpr,c2.height/dpr)};
+    const grassT=(bx,by,bw)=>{if(bw>2600){grassTRaw(x,bx,by,bw);return}const pd=16*S,c2=cached('g'+bw.toFixed(1),bw,0,pd,(g,o)=>grassTRaw(g,o,o,bw));x.drawImage(c2,bx-pd,by-pd,c2.width/dpr,c2.height/dpr)};
     /* grass top with blades hanging over the edge (wind map) */
-    const grassT=(bx,by,bw)=>{x.save();x.lineJoin='round';x.fillStyle='#4caf3a';x.strokeStyle='#2f7a24';x.lineWidth=1.6*S;x.beginPath();x.moveTo(bx-4*S,by-2*S);let i=0;for(let k=0;k<=bw+8*S;k+=6*S,i++)x.lineTo(bx-4*S+k,by+(i%2?10:5)*S+(i%3)*S);x.lineTo(bx+bw+4*S,by-2*S);x.quadraticCurveTo(bx+bw/2,by-5*S,bx-4*S,by-2*S);x.closePath();x.fill();x.stroke();
+    const grassTRaw=(x,bx,by,bw)=>{x.save();x.lineJoin='round';x.fillStyle='#4caf3a';x.strokeStyle='#2f7a24';x.lineWidth=1.6*S;x.beginPath();x.moveTo(bx-4*S,by-2*S);let i=0;for(let k=0;k<=bw+8*S;k+=6*S,i++)x.lineTo(bx-4*S+k,by+(i%2?10:5)*S+(i%3)*S);x.lineTo(bx+bw+4*S,by-2*S);x.quadraticCurveTo(bx+bw/2,by-5*S,bx-4*S,by-2*S);x.closePath();x.fill();x.stroke();
      x.fillStyle='#7ad04e';x.fillRect(bx,by-2*S,bw,2.5*S);x.strokeStyle='#3f9a30';x.lineWidth=1.6*S;x.beginPath();for(let k=6*S;k<bw-4*S;k+=17*S){x.moveTo(bx+k,by-2*S);x.lineTo(bx+k-2*S,by-8*S);x.moveTo(bx+k+2*S,by-2*S);x.lineTo(bx+k+3*S,by-9*S);x.moveTo(bx+k+4*S,by-2*S);x.lineTo(bx+k+7*S,by-6*S)}x.stroke();x.restore()};
     const palmT=(px,py,k,d)=>{x.save();x.translate(px,py);x.scale(d*k*S,k*S);x.fillStyle='#3fae4a';x.strokeStyle='#1f6a2a';x.lineWidth=1.5;for(const a of[-1.9,-1.2,-.5,.2]){x.save();x.rotate(a);x.beginPath();x.ellipse(14,0,15,4,0,0,7);x.fill();x.stroke();x.restore()}x.restore()};
     /* jungle blocks: logs tied with rope under a plank top */
@@ -301,8 +313,8 @@ window.__GP['dash']=function(c){
     const frame=now=>{if(!c.alive()){off();return}V=win(camX-120,camX+VW+120);N=win(p.x-500,p.x+700);const dt=Math.min(.033,(now-last)/1000);last=now;if(A.clientWidth>0&&A.clientHeight>0&&(Math.round(A.clientWidth*dpr)!==cv.width||Math.round(A.clientHeight*dpr)!==cv.height))fit();
      drHit=Math.max(0,drHit-dt);hpD+=(hpT-hpD)*Math.min(1,dt*5);
      if(intro<IN){const n0=Math.ceil(IN-intro);intro+=dt;const n1=Math.ceil(IN-intro);if(n1!==n0&&n1<3)SFX.click();c.info(TH.nm);if(intro>=IN){SFX.hop&&SFX.hop(1)}}
-     else if(!ended){t+=dt;RIVS.forEach(R2=>{R2.x=START+(FIN-START)*Math.min(1,Math.max(0,t-R2.del)/R2.time);for(const tr of traps)if(tr.own&&!tr.used&&Math.abs(R2.x-tr.x)<34){tr.used=t;R2.del+=1}});world(dt);for(let k=0;k<3;k++){if(!ended)step(dt/3)}if(!ended){c.left(LIMIT-t);if(t>=LIMIT)finish(false)}
-      if(!ended)c.info(p.out>0?`${p.why} חוזרים אחורה…`:`${Math.round(Math.min(100,(best-START)/(FIN-START)*100))}% מהדרך · ${sec(t)}`);if(c.room)c.room.pos({x:p.x,y:p.y})}
+     else if(!ended){t+=dt;RIVS.forEach((R2,i)=>{if(KD==='wind'){const w=wind();R2.wo=(R2.wo||0)+((w&&!w.arrow?w.d*110:0)-(R2.wo||0)*.12)*dt}R2.x=Math.min(FIN+40,Math.max(START,START+(FIN-START)*Math.min(1,Math.max(0,t-R2.del)/R2.time)+(R2.wo||0)*(1-Math.min(1,Math.max(0,t-R2.del)/R2.time))));if(LV&&LV.real(i+1))return;if(LV&&!LV.host)return;for(const tr of traps)if((LV?tr.by!==i+1:tr.own)&&!tr.used&&Math.abs(R2.x-tr.x)<34){tr.used=t;R2.del+=1;if(LV)LV.msg('bh',{b:LV.seat(i+1),id:tr.id});if(tr.own)trapMsg(R2.nm)}});world(dt);for(let k=0;k<3;k++){if(!ended)step(dt/3)}if(!ended){c.left(LIMIT-t);if(t>=LIMIT)finish(false)}
+      if(!ended)c.info(p.out>0?`${p.why} חוזרים אחורה…`:`${Math.round(Math.min(100,(best-START)/(FIN-START)*100))}% מהדרך · ${sec(t)}`);if(c.room)c.room.pos({x:Math.round(p.x),y:Math.round(p.y),s:!p.gr?(p.vy<0?'up':'fall'):(dh||p.cr>0)?'cr':'run',o:p.out>0?1:0})}
      /* intro camera (user): starts at the finish line, then pans back to the start before the countdown */
      {const tg=Math.max(0,Math.min(FIN+340-VW,p.x-VW*.3));if(intro<IN){const cf=Math.max(0,FIN+340-VW),a=intro<1?0:Math.min(1,(intro-1)/2),e=a*a*(3-2*a);camX=cf+(tg-cf)*e}else camX+=(tg-camX)*Math.min(1,dt*6)}
      const X=v=>(v-camX)*S,Y=v=>v*S,GV=KD==='grav'?GRV[gi]:null,sky=GV?GV.sky:TH.sky,hill=GV?GV.hill:TH.hill;
@@ -367,9 +379,11 @@ window.__GP['dash']=function(c){
      {const fx=X(FIN),fy=Y(segY(FIN)||GY);for(let a=0;a<12;a++){x.fillStyle=a%2?'#1d2340':'#fff';x.fillRect(fx-4*S,fy-a*12*S-12*S,8*S,12*S)}}
      if(KD==='dragon'){const dx=X(FIN+150),gy=Y(segY(FIN+150)||segY(FIN)||GY);if(dx>-260*S&&dx<W+260*S){x.save();x.translate(dx,gy);drg(S*.82,drHit,drW?1:drHit>0?.7:0);x.restore();hpB(dx-40*S,Math.max(24,gy-290*S),90)}}
      RIVS.forEach((R2,i)=>{const GW=c.room&&i<c.room.n?c.room.ghost(i+1):null;let rx,ry;if(GW&&GW.age<4000){rx=GW.x;ry=Math.min(WH,GW.y)}else{rx=R2.x;ry=pathY(rx)}
-      R2.rx=rx;R2.ry=ry;drawM(R2.eq,rx,ry,(intro<IN?0:t)+i*.3,intro<IN?'idle':'run',.55,R2.nm,R2.col,i+1)});
+      R2.rx=rx;R2.ry=ry;const gst=GW&&GW.age<4000&&GW.s;if(KD==='wind'&&intro>=IN){const w=wind();if(w&&!w.arrow){const sx=X(rx),sy=Y(ry);if(sx>-60&&sx<W+60){x.save();x.strokeStyle='#ffffffb0';x.lineWidth=2*S;x.lineCap='round';for(let k=0;k<3;k++){const yy=sy-(16+k*13)*S,o=((t*260+k*37+i*53)%60)*S;x.beginPath();x.moveTo(sx-w.d*(30*S+o),yy);x.lineTo(sx-w.d*(52*S+o),yy);x.stroke()}x.restore()}}}
+      if(!(GW&&GW.o&&Math.floor(t*12)%2))drawM(R2.eq,rx,ry,(intro<IN?0:t)+i*.3,intro<IN?'idle':gst||'run',.55,R2.nm,R2.col,i+1)});
+     if(tmT>0){tmT-=1/60;x.save();x.globalAlpha=Math.min(1,tmT*2);x.font=`800 ${Math.round(15*S+4)}px Fredoka,Heebo,sans-serif`;x.textAlign='center';x.lineWidth=4;x.strokeStyle='#1d2340';x.fillStyle='#ffd23f';x.strokeText(tmS,W/2,H*.3);x.fillText(tmS,W/2,H*.3);x.restore()}
      /* off-screen players (user): a badge at the screen edge in their colour with their face, pointing at them (height too), "<metres>M"; badges never overlap */
-     if(intro>=IN){const mx=X(p.x),my=Y(Math.min(p.y,WH))-26*S,AR=[];RIVS.forEach(R2=>{const sx=X(R2.rx),sy=Y(R2.ry)-26*S;if(sx>=-10&&sx<=W+10)return;const rt=sx>W,ex=rt?W-30:30,k=(ex-mx)/((sx-mx)||1);AR.push({R2,rt,ex,ey:Math.max(70,Math.min(H-56,my+(sy-my)*k)),a:Math.atan2(sy-my,sx-mx),m:Math.round(Math.abs(R2.rx-p.x)/10)})});
+     if(intro>=IN){const mx=X(p.x),my=Y(Math.min(p.y,WH))-26*S,AR=[];RIVS.forEach(R2=>{const sx=X(R2.rx),sy=Y(R2.ry)-26*S;if(sx>=-10&&sx<=W+10)return;const rt=sx>W,ex=rt?W-30:30,k=(ex-mx)/((sx-mx)||1);AR.push({R2,rt,ex,ey:Math.max(70,Math.min(H-56,sy))/* user 2026-12-15: the badge sits at the rival's real height on screen, not pulled toward mine */,a:Math.atan2(sy-my,sx-mx),m:Math.round(Math.abs(R2.rx-p.x)/10)})});
       for(const side of[0,1]){const L=AR.filter(o=>o.rt==side).sort((a,b)=>a.ey-b.ey);for(let i=1;i<L.length;i++)if(L[i].ey-L[i-1].ey<54)L[i].ey=L[i-1].ey+54;const over=L.length?L[L.length-1].ey-(H-56):0;if(over>0)L.forEach(o=>o.ey-=over)}
       for(const o of AR){const{ex,ey,R2}=o;x.save();x.translate(ex,ey);x.save();x.rotate(o.a);x.fillStyle=R2.col;x.strokeStyle='#1d2340';x.lineWidth=2.5;x.beginPath();x.moveTo(30,0);x.lineTo(14,-10);x.lineTo(14,10);x.closePath();x.fill();x.stroke();x.restore();
        x.fillStyle=R2.col;x.beginPath();x.arc(0,0,19,0,7);x.fill();x.stroke();x.fillStyle='#ffffffdd';x.beginPath();x.arc(0,0,15,0,7);x.fill();try{mhead(x,0,1,11,R2.col,R2.eq)}catch(e){}
@@ -405,6 +419,6 @@ window.__GP['dash']=function(c){
       x.globalAlpha=IN-intro>3?0:Math.min(1,(1-f)*2.5);x.font=`700 ${110+f*50}px Fredoka,sans-serif`;x.lineWidth=10;x.fillStyle='#ffd23f';x.strokeText(n,W/2,H*.45);x.fillText(n,W/2,H*.45);/* user 2026-12-14: a warning for each sun map during 3-2-1 */const WN={dragon:'היזהרו מנשיפת האש של הדרקון',van:'היזהרו מפלטפורמות נעלמות',wind:'הרוח יכולה להאט ולהגביר את מהירותכם',grav:'השפעת הגרביטציה נמדדת על פי הכוכב',dark:'מפת החושך'}[KD];if(SUN&&WN&&IN-intro<=3){x.globalAlpha=Math.min(1,(3-(IN-intro))*4);const fs=Math.round(Math.min(26,W/22));x.font=`700 ${fs}px Fredoka,sans-serif`;const tw=x.measureText('⚠️ '+WN).width+36,yy=H*.72;x.fillStyle='rgba(180,20,20,.88)';x.strokeStyle='#ffd23f';x.lineWidth=3;x.beginPath();x.roundRect(W/2-tw/2,yy-fs*.95,tw,fs*1.9,fs*.5);x.fill();x.stroke();x.fillStyle='#fff';x.lineWidth=5;x.strokeStyle='#5a0000';x.strokeText('⚠️ '+WN,W/2,yy);x.fillText('⚠️ '+WN,W/2,yy)}x.restore()}
      x.fillStyle='#ffffff88';x.fillRect(10,H-8,W-20,4);x.fillStyle='#ffd23f';x.fillRect(10,H-8,(W-20)*Math.min(1,(best-START)/(FIN-START)),4);
      requestAnimationFrame(frame)};
-    if(window.__dashT)window.__dash={nm:TH.nm,p,segs,blocks,plats,spk,pads,saws,fbs,boxes,gears,belts,muds,FIN,get t(){return t},jump,down,setHeld:v=>held=v,setDh:v=>dh=v};
+    if(window.__dashT)window.__dash={nm:TH.nm,p,segs,blocks,plats,spk,pads,saws,fbs,boxes,gears,belts,muds,FIN,get t(){return t},jump,down,traps,useIt,RIVS,wind,setHeld:v=>held=v,setDh:v=>dh=v};
     requestAnimationFrame(frame)};
 })();

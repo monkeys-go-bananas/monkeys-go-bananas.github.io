@@ -35,6 +35,12 @@ window.__GP['tag']=function(c){
     if(SUN){for(let k=0;k<5;k++){const i=1+Math.floor(Math.random()*(NF-2)),segs=F[i].filter(q=>!q.mv&&!q.van&&q.x1-q.x0>160);if(!segs.length)continue;const q=segs[Math.floor(Math.random()*segs.length)],gx=rnd(q.x0+50,q.x1-50);if(pads.some(p=>p.lv===i&&Math.abs(p.x-gx)<90))continue;glue.push({lv:i,x:gx,w:64})}}
     const banSpot=()=>{for(let k=0;k<30;k++){const i=Math.floor(Math.random()*NF),segs=F[i].filter(q=>!q.mv&&!q.van);if(!segs.length)continue;const q=segs[Math.floor(Math.random()*segs.length)];if(q.x1-q.x0<60)continue;return{lv:i,x:rnd(q.x0+25,q.x1-25),on:1,rt:0}}return{lv:0,x:WW/2,on:1,rt:0}};
     if(SUN)for(let k=0;k<3;k++)ban.push(banSpot());
+    /* LEVEL 3 (user 2026-12-15): in a room everyone plays the same rounds live. Each phone runs its own monkey, the host runs the bots and sends them;
+       the runner's phone (the host for a bot runner) decides catches, shield hits and survive, and tells everyone; the host starts each next round. Choices mine. */
+    const LV=c.room||null,BS=Math.floor(Math.random()*1e9);
+    const gs=i=>LV?LV.seat(i):i,netP=i=>!!LV&&i!==0&&(LV.real(i)||!LV.host);
+    const auth=e=>!LV||e.pi===0||(!LV.real(e.pi)&&LV.host);
+    const banAt=(i,n)=>{const m0=Math.random;let sd=(BS^(Math.max(0,round)*977+i*131+n*7919))>>>0;Math.random=()=>{sd=(sd+0x6D2B79F5)|0;let q=Math.imul(sd^(sd>>>15),1|sd);q=(q+Math.imul(q^(q>>>7),61|q))^q;return((q^(q>>>14))>>>0)/4294967296};try{return banSpot()}finally{Math.random=m0}};
     let T=0;/* map clock for moving / vanishing planks */
     const segX=q=>q.mv?Math.sin(T*q.mv.sp+q.mv.ph)*q.mv.amp:0;
     const vanA=q=>{if(!q.van)return 1;const u=(T+q.van.ph)%6;return u<3.8?1:u<4.6?(Math.sin(T*30)>0?.35:1):0};/* visible 3.8 s, blinking .8 s, gone 1.4 s */
@@ -48,14 +54,14 @@ window.__GP['tag']=function(c){
     const tm=[null,null,null,null];
     let round=-1,phase='',pt=0,rt=0,run=null,shield=false,inv=0,fx=[],camX=0,camH=0,ended=false,last=performance.now(),keys={},btn={l:0,r:0,j:0,d:0};
     const lv=e=>Math.max(0,Math.min(NF-1,Math.round(e.h/FH)));
-    const startRound=()=>{round++;if(round>=4){finish();return}T=0;run=P[order[round]];shield=SUN;inv=0;rt=0;phase='intro';pt=0;
+    const startRound=()=>{round++;if(round>=4){finish();return}T=0;run=P[LV?LV.loc(order[round]):order[round]];if(LV&&LV.host&&round>0)LV.msg('rs',{r:round});shield=SUN;inv=0;rt=0;phase='intro';pt=0;
      let k=0;for(const e of P){e.vx=0;e.vh=0;e.sp=0;e.gl=0;e.stun=0;e.ai={t:0,gx:0,gl:0,in:{}};
       if(e===run){e.x=WW-WALL-60;e.h=(NF-1)*FH;e.face=-1}else{e.x=WALL+50+k*42;e.h=0;e.face=1;k++}
       e.on=segAt(lv(e),e.x)}
-     if(SUN){ban.length=0;for(let j=0;j<3;j++)ban.push(banSpot())}
+     if(SUN){ban.length=0;for(let j=0;j<3;j++)ban.push({...banAt(j,0),n:0})}
      liveCards()};
     const finish=()=>{if(ended)return;ended=true;phase='done';c.stop();
-     try{if(!c.room&&__K.M){const M=__K.M;M.pre=M.pre||[];for(let i=1;i<4;i++)M.pre[i]={t:tm[i]||0}}}catch(e){}
+     try{if(__K.M&&(!LV||LV.host)){const M=__K.M;M.pre=M.pre||[];for(let i=1;i<4;i++)if(!LV||!LV.real(i))M.pre[i]={t:tm[i]||0}}}catch(e){}
      const me=tm[0]||0;c.info(me>=RT?`שרדת ${RT} שניות מלאות!`:'זמן הבריחה שלך: '+sec(me));
      c.after(1200,()=>{off();c.done({t:me})})};
     window.__tag={P,F,get run(){return run},get phase(){return phase},get round(){return round},tm,order,get rt(){return rt}};
@@ -123,7 +129,7 @@ window.__GP['tag']=function(c){
       if(e.h<0){e.h=0;e.vh=0;e.on=F[0][0]}}
      /* glue + bananas (sun) */
      if(SUN){e.gl=Math.max(0,e.gl-dt);e.sp=Math.max(0,e.sp-dt);if(e.on)for(const g of glue)if(g.lv===lv(e)&&Math.abs(g.x-e.x)<g.w/2){if(e.gl<=0&&e.pi===0)SFX.click&&SFX.click();e.gl=.6}
-      for(const b of ban)if(b.on&&Math.abs(b.x-e.x)<20&&Math.abs(b.lv*FH+14-(e.h+20))<34){b.on=0;b.rt=6;e.sp=4;if(e.pi===0){SFX.pop&&SFX.pop();fx.push({txt:'⚡ מהירות!',x:e.x,h:e.h+80,vx:0,vh:30,life:1.1})}}}
+      for(const b of ban)if(b.on&&Math.abs(b.x-e.x)<20&&Math.abs(b.lv*FH+14-(e.h+20))<34){b.on=0;b.rt=6;e.sp=4;if(LV)LV.msg('bn',{r:round,i:ban.indexOf(b)});if(e.pi===0){SFX.pop&&SFX.pop();fx.push({txt:'⚡ מהירות!',x:e.x,h:e.h+80,vx:0,vh:30,life:1.1})}}}
      e.stun=Math.max(0,e.stun-dt);e.sq=Math.max(0,e.sq-dt)};
 
     /* ---------- drawing ---------- */
@@ -169,7 +175,7 @@ window.__GP['tag']=function(c){
       x.fillStyle='#ffffffcc';x.font=`700 ${11*S}px Fredoka,sans-serif`;x.textAlign='center';x.fillText('▲',px,py-(20+ex+Math.sin(T*6)*2)*S)}
      for(const gl of glue){if(gl.lv<i0||gl.lv>i1)continue;const gx=SX(gl.x),gy=SY(gl.lv*FH);x.fillStyle='#e8a21a';x.beginPath();x.ellipse(gx,gy-1*S,gl.w/2*S,4*S,0,0,7);x.fill();x.fillStyle='#ffd23f';x.beginPath();x.ellipse(gx-6*S,gy-2*S,gl.w/4*S,1.6*S,0,0,7);x.fill();
       x.fillStyle='#e8a21a';for(const dx of[-14,6,18]){x.beginPath();x.ellipse(gx+dx*S,gy+(14+Math.sin(T*2+dx)*2)*S,2*S,4*S,0,0,7);x.fill()}}
-     for(const b of ban){if(!b.on){b.rt-=dt;if(b.rt<=0)Object.assign(b,banSpot());continue}const bx=SX(b.x),by=SY(b.lv*FH)-(18+Math.sin(T*4+b.x)*3)*S;x.save();x.translate(bx,by);x.shadowColor='#ffe066';x.shadowBlur=12;x.fillStyle='#ffd23f';x.strokeStyle='#a87a10';x.lineWidth=1.2*S;x.beginPath();x.moveTo(-9*S,-3*S);x.quadraticCurveTo(0,10*S,10*S,-4*S);x.quadraticCurveTo(0,4*S,-9*S,-3*S);x.fill();x.stroke();x.shadowBlur=0;x.fillStyle='#fff';x.font=`${9*S}px system-ui`;x.textAlign='center';x.fillText('⚡',0,-7*S);x.restore()}
+     for(const b of ban){if(!b.on){b.rt-=dt;if(b.rt<=0){b.n=(b.n||0)+1;Object.assign(b,banAt(ban.indexOf(b),b.n))}continue}const bx=SX(b.x),by=SY(b.lv*FH)-(18+Math.sin(T*4+b.x)*3)*S;x.save();x.translate(bx,by);x.shadowColor='#ffe066';x.shadowBlur=12;x.fillStyle='#ffd23f';x.strokeStyle='#a87a10';x.lineWidth=1.2*S;x.beginPath();x.moveTo(-9*S,-3*S);x.quadraticCurveTo(0,10*S,10*S,-4*S);x.quadraticCurveTo(0,4*S,-9*S,-3*S);x.fill();x.stroke();x.shadowBlur=0;x.fillStyle='#fff';x.font=`${9*S}px system-ui`;x.textAlign='center';x.fillText('⚡',0,-7*S);x.restore()}
      /* players: chasers first, the runner on top, me with a marker */
      const list=[...P].sort((a,b)=>(a===run)-(b===run));
      for(const e of list){const px=SX(e.x),py=SY(e.h);if(px<-60||px>W+60||py<-80||py>H+60)continue;
@@ -202,23 +208,38 @@ window.__GP['tag']=function(c){
       x.font=`700 ${Math.min(46,H*.1)}px Fredoka,sans-serif`;x.strokeText(big,W/2,H*.43);x.fillText(big,W/2,H*.43);x.font=`700 ${Math.min(22,H*.05)}px Fredoka,sans-serif`;x.fillStyle=phase==='end'?'#ffd23f':run.pi===0?'#ffd23f':'#fff';x.strokeText(small,W/2,H*.53);x.fillText(small,W/2,H*.53)}};
     let banner='',banner2='',myC=0;/* achievements (user 00:06): survive the full time; ultimate chaser = I catch the runner myself in all 3 of my chaser rounds */
     const liveCards=()=>{if(!c.live)return;for(let i=0;i<4;i++){const v=tm[i];let h;if(v!=null)h=`<span class="shl">${v>=RT?'שרד!':'ברח'}</span><span class="shk">⏱ ${sec(v)}</span>`;else if(run&&run.pi===i)h=`<span class="shl">🏃 בורח</span><span class="shk">⏱ ${sec(rt)}</span>`;else h=`<span class="shl">תופס</span><span class="shk">—</span>`;c.live(h,i)}};
+    const survive=()=>{if(phase==='end'||phase==='done')return;if(LV&&auth(run))LV.msg('c',{r:round,by:-1,t:RT});rt=RT;tm[run.pi]=RT;phase='end';pt=0;banner=run.pi===0?`שרדת ${RT} שניות!`:`${NAMES[run.pi]} שרד!`;if(run.pi===0&&window.unlockAch)setTimeout(()=>unlockAch(SUN?'tag_sun_survive':'tag_survive'),600);banner2='3 נקודות מלאות';FX.confetti&&FX.confetti(SX(run.x),SY(run.h)-40,{n:30});liveCards()};
+    const shBreak=e=>{shield=false;inv=1.5;if(!netP(e.pi))e.stun=1;FX.ring&&FX.ring(SX(run.x),SY(run.h+28),{r:60,c:'#8fe0ff'});SFX.pop&&SFX.pop();fx.push({txt:'🛡️ המגן נשבר!',x:run.x,h:run.h+90,vx:0,vh:30,life:1.3})};
+    /* messages from the other phones */
+    if(LV){LV.onMsg((j,ty,d)=>{if(!d||ended)return;
+      if(ty==='rs'){let g=0;while(round<d.r&&round<4&&g++<4)startRound();return}
+      if(d.r!==round)return;
+      if(ty==='c'){if(phase==='end'||phase==='done')return;if(d.by<0){rt=Math.min(RT,d.t);survive()}else caught(P[LV.loc(d.by)],+d.t||0)}
+      else if(ty==='sh'){if(shield)shBreak(P[LV.loc(d.by)])}
+      else if(ty==='bn'){const b=ban[d.i];if(b&&b.on){b.on=0;b.rt=6}}})}
+    let netT=0;
+    const netSend=()=>{if(!LV)return;const st=e=>({x:Math.round(e.x),h:Math.round(e.h),vx:Math.round(e.vx),vh:Math.round(e.vh),f:e.face,o:e.on?1:0,sp:+e.sp.toFixed(1),gl:+e.gl.toFixed(1),st:+e.stun.toFixed(1)}),o=st(P[0]);
+     if(LV.host){o.B={};for(let i=1;i<4;i++)if(!LV.real(i))o.B[gs(i)]=st(P[i])}LV.pos(o)};
+    const netApply=e=>{const g=LV.ghost(e.pi);if(!g||g.age>4000)return false;e.x=g.x;e.h=g.h;e.vx=g.vx||0;e.vh=g.vh||0;e.face=g.f||1;e.sp=g.sp||0;e.gl=g.gl||0;e.stun=g.st||0;e.on=g.o?(segAt(lv(e),e.x,16)||F[Math.max(0,lv(e))][0]):null;return true};
     let lcT=0;
-    const caught=by=>{tm[run.pi]=rt;if(by.pi===0){myC++;if(myC===3&&window.unlockAch)setTimeout(()=>unlockAch(SUN?'tag_sun_ult':'tag_ult'),900)}phase='end';pt=0;banner=run.pi===0?'נתפסת!':by.pi===0?'תפסת אותו!':`${NAMES[by.pi]} תפס!`;banner2=`זמן בריחה: ${sec(rt)}`;
+    const caught=(by,t)=>{if(phase!=='play'&&phase!=='cd'&&phase!=='intro')return;if(t!=null)rt=t;if(LV&&t==null)LV.msg('c',{r:round,by:gs(by.pi),t:rt});tm[run.pi]=rt;if(by.pi===0){myC++;if(myC===3&&window.unlockAch)setTimeout(()=>unlockAch(SUN?'tag_sun_ult':'tag_ult'),900)}phase='end';pt=0;banner=run.pi===0?'נתפסת!':by.pi===0?'תפסת אותו!':`${NAMES[by.pi]} תפס!`;banner2=`זמן בריחה: ${sec(rt)}`;
      FX.shake&&FX.shake(.35);FX.burst&&FX.burst(SX(run.x),SY(run.h+28),{n:22,c:['#ffd23f','#fff',by.col],sp:240});SFX.boom&&SFX.boom();liveCards()};
     const frame=now=>{if(!c.alive()){off();return}const dt=Math.min(.033,(now-last)/1000);last=now;if(A.clientWidth>0&&A.clientHeight>0&&(Math.round(A.clientWidth*dpr)!==cv.width||Math.round(A.clientHeight*dpr)!==cv.height))fit();
      if(!ended){pt+=dt;
       if(phase==='intro'&&pt>1.8){phase='cd';pt=0}
       else if(phase==='cd'&&pt>=3){phase='play';pt=0;SFX.go&&SFX.go()}
-      else if(phase==='end'&&pt>2.2)startRound();
+      else if(phase==='end'&&pt>(LV&&!LV.host?5:2.2))startRound();/* in a room the host starts the next round for everyone; others only after 5 s without it */
       for(let sub=0;sub<(window.__tagFast||1)&&phase==='play';sub++){T+=dt;rt+=dt;inv=Math.max(0,inv-dt);
-       for(const e of P){const k=e.pi===0&&!window.__tagAuto?myInput():botThink(e,dt);step(e,k,dt)}
+       for(const e of P){if(netP(e.pi)&&(netApply(e)||LV.real(e.pi)))continue;const k=e.pi===0&&!window.__tagAuto?myInput():botThink(e,dt);step(e,k,dt)}
        for(const row of F)for(const q of row)if(q.mv)q._o=segX(q);
-       if(inv<=0)for(const e of P){if(e===run||e.stun>0)continue;if(Math.abs(e.x-run.x)<CATCH_X&&Math.abs(e.h-run.h)<CATCH_H){
-         if(shield){shield=false;inv=1.5;e.stun=1;FX.ring&&FX.ring(SX(run.x),SY(run.h+28),{r:60,c:'#8fe0ff'});SFX.pop&&SFX.pop();fx.push({txt:'🛡️ המגן נשבר!',x:run.x,h:run.h+90,vx:0,vh:30,life:1.3});break}
+       if(inv<=0&&auth(run))for(const e of P){if(e===run||e.stun>0)continue;const nb=netP(e.pi)?10:0;/* a remote chaser is seen ~0.1 s late: a bit wider reach (mine) */if(Math.abs(e.x-run.x)<CATCH_X+nb&&Math.abs(e.h-run.h)<CATCH_H+nb){
+         if(shield){if(LV)LV.msg('sh',{r:round,by:gs(e.pi)});shBreak(e);break}
          caught(e);break}}
-       if(phase==='play'&&rt>=RT){rt=RT;tm[run.pi]=RT;phase='end';pt=0;banner=run.pi===0?`שרדת ${RT} שניות!`:`${NAMES[run.pi]} שרד!`;if(run.pi===0&&window.unlockAch)setTimeout(()=>unlockAch(SUN?'tag_sun_survive':'tag_survive'),600);banner2='3 נקודות מלאות';FX.confetti&&FX.confetti(SX(run.x),SY(run.h)-40,{n:30});liveCards()}
+       if(phase==='play'&&rt>=RT&&(auth(run)||rt>=RT+3))survive();
+       if(false){banner=run.pi===0?`שרדת ${RT} שניות!`:`${NAMES[run.pi]} שרד!`;if(run.pi===0&&window.unlockAch)setTimeout(()=>unlockAch(SUN?'tag_sun_survive':'tag_survive'),600);banner2='3 נקודות מלאות';FX.confetti&&FX.confetti(SX(run.x),SY(run.h)-40,{n:30});liveCards()}
        c.left&&c.left(RT-rt);lcT-=dt;if(lcT<=0){lcT=.25;liveCards()}
        c.info(`סיבוב ${round+1}/4 · ${run.pi===0?'אתה הבורח':'בורח: '+NAMES[run.pi]}`.replace('אתה הבורח','תורך לברוח'))}}
+     if(LV&&phase!=='done'){netT-=dt;if(netT<=0){netT=.09;netSend()}}
      /* camera follows me */
      const me=P[0],tx=Math.max(-40,Math.min(WW+40-VWW,me.x-VWW/2)),th=Math.max(-20,Math.min(NF*FH+170-VWH,me.h-VWH*.4));camX+=(tx-camX)*Math.min(1,dt*6);camH+=(th-camH)*Math.min(1,dt*5);
      draw(dt);requestAnimationFrame(frame)};
