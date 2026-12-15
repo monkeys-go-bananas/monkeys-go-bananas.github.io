@@ -8,7 +8,7 @@ const CSS=`
 body.trOn .rotP,body.trOn .rotL{display:none!important}
 .trRoom{position:fixed;inset:0;z-index:9500;background:#1a0d2e;overflow:hidden;font-family:Fredoka,Heebo,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
 .trRoom canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.trTop{position:absolute;top:8px;left:50%;transform:translateX(-50%);display:flex;gap:8px;align-items:center;z-index:3;pointer-events:none;max-width:96vw}
+.trTop{position:absolute;top:max(30px,calc(env(safe-area-inset-top,0px) + 14px));left:50%;transform:translateX(-50%);display:flex;gap:8px;align-items:center;z-index:3;pointer-events:none;max-width:96vw}
 .trTop b{background:#2a1450dd;border:2px solid #d9a93a;color:#ffe9a8;border-radius:999px;padding:4px 14px;font-size:15px;white-space:nowrap}
 .trCoins{white-space:nowrap;background:#fff8;color:#3a2400;border-radius:999px;padding:3px 10px;font-weight:800;font-size:14px;background:#ffe9a8}
 .trHint{position:absolute;top:46px;left:50%;transform:translateX(-50%);background:#000a;color:#fff;border-radius:12px;padding:5px 12px;font-size:13px;z-index:3;pointer-events:none;text-align:center;max-width:92vw}
@@ -19,7 +19,7 @@ body.trOn .rotP,body.trOn .rotL{display:none!important}
 .trBar input{flex:1;min-width:0;background:#1d0f38;border:2px solid #6c4fb0;border-radius:10px;color:#fff;padding:6px 8px;font:inherit;font-size:14px}
 .trBar button{border:0;border-radius:10px;height:34px;min-width:34px;padding:0 6px;font:inherit;font-weight:800;cursor:pointer;background:linear-gradient(180deg,#9d84e0,#6a4cc0);color:#fff;box-shadow:0 3px 0 #3a2275;display:flex;align-items:center;justify-content:center}
 .trBar button svg{width:24px;height:24px}
-.trLeave{position:absolute;top:8px;right:8px;z-index:4;border:0;border-radius:12px;height:36px;padding:0 12px;font:inherit;font-weight:800;font-size:15px;color:#fff;cursor:pointer;background:linear-gradient(180deg,#ff5a5a,#cf1f2a);box-shadow:0 3px 0 #7a0d14;display:flex;align-items:center;gap:4px;white-space:nowrap}
+.trLeave{position:absolute;top:max(30px,calc(env(safe-area-inset-top,0px) + 14px));right:calc(env(safe-area-inset-right,0px) + 12px);z-index:6;border:0;border-radius:12px;height:42px;padding:0 14px;touch-action:manipulation;font:inherit;font-weight:800;font-size:15px;color:#fff;cursor:pointer;background:linear-gradient(180deg,#ff5a5a,#cf1f2a);box-shadow:0 3px 0 #7a0d14;display:flex;align-items:center;gap:4px;white-space:nowrap}
 .trEmo{display:flex;gap:4px;overflow-x:auto;max-width:44%}
 .trPanel{position:absolute;left:50%;bottom:118px;transform:translateX(-50%) perspective(700px) rotateX(10deg);transform-origin:50% 100%;z-index:4;display:flex;gap:10px;align-items:stretch;flex-wrap:wrap;justify-content:center;width:min(620px,96vw)}
 .trTab{flex:1;min-width:230px;background:linear-gradient(180deg,#22305a,#121a36);border:3px solid #d9a93a;border-radius:16px;padding:7px 8px 8px;box-shadow:0 8px 0 #6b4a12,0 12px 24px #000a;color:#fff}
@@ -204,21 +204,24 @@ function open(T0,K){
  /* ---------- movement ---------- */
  const keys={};const kd=e=>{if(document.activeElement===inp)return;const k={ArrowLeft:'l',ArrowRight:'r',ArrowUp:'u',ArrowDown:'d',a:'l',d:'r',w:'u',s:'d',A:'l',D:'r',W:'u',S:'d'}[e.key];if(k){keys[k]=e.type==='keydown';e.preventDefault()}};
  addEventListener('keydown',kd);addEventListener('keyup',kd);
- const blocked=(u,v,m)=>{if(u<.55||v<.55||u>U-.45||v>V-.45)return true;const{u0,u1,v0,v1}=TB;if(u>u0-.4&&u<u1+.4&&v>v0-.4&&v<v1+.4)return true;for(const r of['a','b']){const C=CH[r];if(Math.hypot(u-C.u,v-C.v)<.62&&!(m&&m.goSit===r))return true}
+ const DOOR=14.1,inDoor=(u,v)=>Math.abs(u-DOOR)<.7&&v>-1;
+ const blocked=(u,v,m)=>{if(v<.55&&inDoor(u,v)&&u>.55&&u<U-.45)return false;if(u<.55||v<.55||u>U-.45||v>V-.45)return true;const{u0,u1,v0,v1}=TB;if(u>u0-.4&&u<u1+.4&&v>v0-.4&&v<v1+.4)return true;for(const r of['a','b']){const C=CH[r];if(Math.hypot(u-C.u,v-C.v)<.62&&!(m&&m.goSit===r))return true}
   for(const p of PLANTS)if(Math.hypot(u-p.u,v-p.v)<.5)return true;return false};
  const standUp=()=>{if(!meM.s)return;meM.s=0;const C=CH[role],d=C.u<8?-1:1;meM.u=C.u+d*.1;meM.v=C.v+1.05;panelDraw();hintDraw()};
  const sitDown=()=>{const C=CH[role];meM.s=1;meM.u=C.u;meM.v=C.v;meM.tu=null;meM.goSit=null;meM.mv=0;meM.yaw=CH[role].u<8?63:243;K.SFX.pop&&K.SFX.pop();panelDraw();hintDraw();net.pos(true)};
  cv.addEventListener('pointerdown',e=>{if(ended)return;const r=cv.getBoundingClientRect(),w=toW(e.clientX-r.left,e.clientY-r.top);
   const C=CH[role],O=CH[orole];if(Math.hypot(w.u-C.u,w.v-C.v)<1.1){if(!meM.s){meM.tu=C.u;meM.tv=C.v;meM.goSit=role}return}
   if(Math.hypot(w.u-O.u,w.v-O.v)<1.1){say(`זה הכיסא של ${oM.nm}`);return}
-  if(meM.s)standUp();meM.tu=Math.max(.6,Math.min(U-.5,w.u));meM.tv=Math.max(.6,Math.min(V-.5,w.v));meM.goSit=null});
+  if(w.v<1.2&&Math.abs(w.u-DOOR)<1.3){if(meM.s)standUp();meM.tu=DOOR;meM.tv=-.9;meM.goSit=null;meM.goOut=1;return}
+  meM.goOut=0;if(meM.s)standUp();meM.tu=Math.max(.6,Math.min(U-.5,w.u));meM.tv=Math.max(.6,Math.min(V-.5,w.v));meM.goSit=null});
  const step=dt=>{let dx=0,dy=0;const kx=(keys.r?1:0)-(keys.l?1:0),ky=(keys.d?1:0)-(keys.u?1:0);
   if(kx||ky){if(meM.s)standUp();meM.tu=null;meM.goSit=null;dx=(kx/2+ky)*1;dy=(ky-kx/2)*1;const l=Math.hypot(dx,dy);dx/=l;dy/=l}
   else if(meM.tu!=null){const ex=meM.tu-meM.u,ey=meM.tv-meM.v,l=Math.hypot(ex,ey);if(l<.12){meM.tu=null;if(meM.goSit)sitDown()}else{dx=ex/l;dy=ey/l}}
   meM.mv=0;if(dx||dy){const sp=3.3*dt;let nu=meM.u+dx*sp,nv=meM.v+dy*sp;
    if(!blocked(nu,nv,meM)){meM.u=nu;meM.v=nv;meM.mv=1}else if(!blocked(nu,meM.v,meM)){meM.u=nu;meM.mv=1}else if(!blocked(meM.u,nv,meM)){meM.v=nv;meM.mv=1}else if(meM.goSit){meM.u=nu;meM.v=nv;meM.mv=1}else meM.tu=null;
    const sx=dx-dy,sy=(dx+dy)/2;meM.yaw=((Math.atan2(sx,sy)*180/Math.PI)+360)%360;
-   if(meM.goSit&&Math.hypot(meM.u-CH[role].u,meM.v-CH[role].v)<.45)sitDown()}
+   if(meM.goSit&&Math.hypot(meM.u-CH[role].u,meM.v-CH[role].v)<.45)sitDown();
+   if(meM.v<-.6&&!ended)leave()}
   /* the other monkey glides to its last sent spot */
   if(oM.tu!=null){const ex=oM.tu-oM.u,ey=oM.tv-oM.v,l=Math.hypot(ex,ey);if(l>4){oM.u=oM.tu;oM.v=oM.tv}else if(l>.03){const s=Math.min(l,Math.max(3.3,l*4)*dt);oM.u+=ex/l*s;oM.v+=ey/l*s;oM.mv=oM.s?0:1}else oM.mv=0}
   for(const m of[meM,oM]){m.emoT=Math.max(0,m.emoT-dt);m.sayT=Math.max(0,m.sayT-dt);if(m.dnT>0){m.dnT-=dt;if(m.dnT<=0){m.dn=null;if(m.probe){m.probe.remove();m.probe=null}}}}
@@ -287,7 +290,7 @@ function open(T0,K){
    :why==='fail:dup'?'<h2>ההחלפה לא בוצעה</h2><p>לאחד מכם כבר יש אחד מהפריטים שבהחלפה.</p>':why.startsWith('fail')?'<h2>ההחלפה לא בוצעה</h2><p>אחד הפריטים כבר לא נמצא אצל מי שהציע אותו.</p>':`<h2>ההחלפה בוטלה</h2><p>${E(oM.nm)} עזב את החדר.</p>`}<button type="button">חזרה</button></div>`;
   root.appendChild(d);d.querySelector('button').onclick=close};
  const close=()=>{if(!alive)return;alive=false;clearInterval(poll);net.close();removeEventListener('keydown',kd);removeEventListener('keyup',kd);removeEventListener('resize',fit);for(const m of[meM,oM])if(m.probe)m.probe.remove();root.remove();document.body.classList.remove('trOn');K.done()};
- root.querySelector('.trLeave').onclick=async()=>{if(ended){close();return}ended=true;net.send({t:'x'});await K.call('kofim_tr_cancel',{p_n:T.n}).catch(()=>{});net.send({t:'x'});close()};
+ const leave=async()=>{if(ended){close();return}ended=true;net.send({t:'x'});await K.call('kofim_tr_cancel',{p_n:T.n}).catch(()=>{});net.send({t:'x'});close()};root.querySelector('.trLeave').onclick=leave;
  /* ---------- loop ---------- */
  addEventListener('resize',fit);fit();hintDraw();
  const loop=now=>{if(!alive)return;const dt=Math.min(.05,(now-last)/1000);last=now;tm+=dt;if(root.clientWidth!==W||root.clientHeight!==H)fit();step(dt);net.pos(false);draw();requestAnimationFrame(loop)};
