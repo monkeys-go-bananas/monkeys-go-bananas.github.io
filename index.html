@@ -2481,7 +2481,7 @@ const GLOAD=id=>{if(!GSPLIT[id]||window.__GP[id])return Promise.resolve();return
     requestAnimationFrame(frame)}},
   {id:'race',tag:'הגיעו ראשונים לקו הסיום!',sunTag:'יותר הקפות, מגנים ומלכודות.',ctlPC:'↑ גז, ↓ בלם ורוורס, ← → פניות.',ctlPh:'גוררים אצבע לכיוון הנסיעה.',prow:true,arena:3,name:'מרוץ מכוניות',howto:'4 מכוניות, 4 הקפות. המכונית שלך בצבע שהוגרל לך. בטלפון: שימו אצבע בכל מקום על המסך וגררו, ויופיע ג׳ויסטיק. המכונית נוסעת לכיוון שאליו גוררים, וככל שגוררים רחוק יותר היא מהירה יותר. במחשב: חץ למעלה לנסיעה, חץ למטה לבלימה ורוורס, וחצים לצדדים כדי לפנות. צריך לעבור בכל המסלול כדי שהקפה תיחשב. מדי פעם מופיעה על המסלול בננה זוהרת, ומי שעובר עליה, הקוף אוכל אותה ומפליץ פלוץ ענק שנותן טורבו. המרוץ נגמר כשהמכונית השלישית מסיימת.',
    sunHowto:'בשמש המרוץ ארוך יותר: 6 הקפות במקום 4. ועל המסלול מופיעים עוד 3 פריטים: מגן (כחול) ששומר עליך 5 שניות, מלכודת (אדומה) ששמים מאחור, וטיל (כתום) שיורה ישר קדימה. חלק מהמחסומים קוצניים: נגיעה בהם עוצרת את המכונית לשנייה. מלכודת וטיל לוקחים ומשתמשים בהם במקש רווח או בכפתור בפינה. מכונית שנתפסת במלכודת או נפגעת מטיל נעצרת לשנייה.',
-   noClock:true,ownStart:true,
+   noClock:true,ownStart:true,wide:true,
    botResult(){return null},
    rank(res){const o=res[0].order;return o.map((r,i)=>({pi:r.pi,pts:M.pts[i],text:r.t!=null?sec(r.t):(L=>`הקפה ${Math.min(L,r.lap+1)}/${L} · לא סיים`)(SUNG('race')?6:4)}))},
    play(c){
@@ -2492,6 +2492,7 @@ const GLOAD=id=>{if(!GSPLIT[id]||window.__GP[id])return Promise.resolve();return
      {name:'פינה',pts:[[16,16],[46,16],[48,74],[84,80],[86,124],[16,124]],grass:'#d9c27a'},
      {name:'נחש',pts:[[16,16],[84,16],[84,44],[34,48],[34,70],[84,74],[84,124],[16,124]],grass:'#4fb08a'},
      {name:'מחומש',pts:[[50,12],[88,58],[72,128],[28,128],[12,58]],grass:'#9bc95a'}];
+    TRACKS.forEach(t=>t.pts=t.pts.map(([a,b])=>[b,a]));const WX=140,WY=100,VF=.45,BM=6;/* landscape: x<->y */
     // random track, never the same as last time on this device
     let lastT=-1;try{lastT=+(localStorage.getItem('minigames.lastTrack')??-1)}catch(e){}
     const pick=[0,1,2,3,4].filter(i=>c.room||i!==lastT),TI=c.room&&M&&M.room?Math.floor(frRng((M.room.seed^(M.k+11)*40503)>>>0)()*5):pick[Math.floor(Math.random()*pick.length)],T=TRACKS[TI];try{localStorage.setItem('minigames.lastTrack',TI)}catch(e){}
@@ -2509,10 +2510,10 @@ const GLOAD=id=>{if(!GSPLIT[id]||window.__GP[id])return Promise.resolve();return
      for(let k=0;k<NPT;k++){const i=(i0+k)%NPT;if(WALL[i]){if(!cur){cur=[];runs.push(cur)}cur.push(i)}else cur=null}
      const pick=shuffle(runs);pick.forEach((run,n)=>{if(n===0||Math.random()<.4)run.forEach(i=>SPIKE[i]=1)})}
     A.style.background=T.grass;A.innerHTML='<canvas style="position:absolute;inset:0;width:100%;height:100%;touch-action:none"></canvas>';
-    const cv=A.firstChild,x=cv.getContext('2d'),dpr=Math.min(window.LITE?1.5:2,devicePixelRatio||1);let W=0,H=0,S=1,OX=0,OY=0,bg=null;
-    const fit=()=>{W=A.clientWidth;H=A.clientHeight;cv.width=W*dpr;cv.height=H*dpr;S=Math.min(W/104,H/144);OX=(W-100*S)/2;OY=(H-140*S)/2;
-     bg=document.createElement('canvas');bg.width=W*dpr;bg.height=H*dpr;const b=bg.getContext('2d');b.setTransform(dpr*S,0,0,dpr*S,dpr*OX,dpr*OY);
-     b.fillStyle=T.grass;b.fillRect(-50,-50,220,260);b.fillStyle='#0000000d';for(let i=0;i<160;i++){b.beginPath();b.arc((i*37)%104-2,(i*53)%144-2,1.2,0,7);b.fill()}
+    const cv=A.firstChild,x=cv.getContext('2d'),dpr=Math.min(window.LITE?1.5:2,devicePixelRatio||1);let W=0,H=0,S=1,OX=0,OY=0,bg=null,BK=1,camX=WX/2,camY=WY/2,camOn=false;
+    const fit=()=>{W=A.clientWidth;H=A.clientHeight;cv.width=W*dpr;cv.height=H*dpr;S=Math.max(Math.sqrt(W*H/(VF*WX*WY)),Math.min(W/(WX+2*BM),H/(WY+2*BM)));OX=(W-WX*S)/2;OY=(H-WY*S)/2;camOn=false;
+     /* the track picture covers the whole world once (capped size), and each frame copies the part the camera sees */BK=Math.min(dpr*S,3600/(WX+2*BM));bg=document.createElement('canvas');bg.width=Math.ceil((WX+2*BM)*BK);bg.height=Math.ceil((WY+2*BM)*BK);const b=bg.getContext('2d');b.setTransform(BK,0,0,BK,BM*BK,BM*BK);
+     b.fillStyle=T.grass;b.fillRect(-50,-50,260,220);b.fillStyle='#0000000d';for(let i=0;i<160;i++){b.beginPath();b.arc((i*37)%(WX+4)-2,(i*53)%(WY+4)-2,1.2,0,7);b.fill()}
      const path=()=>{b.beginPath();C.forEach((p,i)=>b[i?'lineTo':'moveTo'](...p));b.closePath()};b.lineJoin='round';
      path();b.strokeStyle='#fff';b.lineWidth=RW+2.4;b.stroke();path();b.strokeStyle='#e8443a';b.setLineDash([2.5,2.5]);b.stroke();b.setLineDash([]);
      path();b.strokeStyle='#4a4f5c';b.lineWidth=RW;b.stroke();path();b.strokeStyle='#ffffff55';b.lineWidth=.5;b.setLineDash([3,3]);b.stroke();b.setLineDash([]);
@@ -2522,7 +2523,11 @@ const GLOAD=id=>{if(!GSPLIT[id]||window.__GP[id])return Promise.resolve();return
       b.strokeStyle=SPIKE[i]?(i%4<2?'#9aa3b8':'#5b6178'):i%4<2?'#f4f4f4':'#e8443a';b.lineWidth=1.6;b.beginPath();b.moveTo(...p1);b.lineTo(...p2);b.stroke();
       if(SPIKE[i]&&i%2===0){const a=dir(i),nx=Math.sin(a)*sd,ny=-Math.cos(a)*sd,mx=(p1[0]+p2[0])/2,my=(p1[1]+p2[1])/2,tx=Math.cos(a),ty=Math.sin(a);b.fillStyle='#d8dce8';b.strokeStyle='#2b2f3a';b.lineWidth=.3;b.beginPath();b.moveTo(mx-tx*.9,my-ty*.9);b.lineTo(mx+nx*2.2,my+ny*2.2);b.lineTo(mx+tx*.9,my+ty*.9);b.closePath();b.fill();b.stroke()}}
      const s=C[0],a=dir(0);b.save();b.translate(...s);b.rotate(a+Math.PI/2);for(let i=0;i<8;i++)for(let j=0;j<2;j++){b.fillStyle=(i+j)%2?'#fff':'#1d2340';b.fillRect(-RW/2+i*RW/8,-1+j,RW/8,1)}b.restore();
-     b.fillStyle='#ffffffcc';b.font='bold 5px Fredoka,sans-serif';b.textAlign='center';b.fillText(T.name,50,140)};fit();
+     b.fillStyle='#ffffffcc';b.font='bold 5px Fredoka,sans-serif';b.textAlign='center';b.fillText(T.name,WX/2,WY+3.6)};fit();
+    /* follow camera: my car in the middle, stops at the world edge (BM margin) */const camUp=dt=>{const me=cars[0];if(!me)return;const tx=me.x+(me.vx||0)*.35,ty=me.y+(me.vy||0)*.35;if(!camOn){camX=tx;camY=ty;camOn=true}else{const k=Math.min(1,dt*6);camX+=(tx-camX)*k;camY+=(ty-camY)*k}
+     const VW=W/S,VH=H/S,cl=(v,V,L)=>V>=L+2*BM?L/2:Math.max(V/2-BM,Math.min(L-V/2+BM,v));camX=cl(camX,VW,WX);camY=cl(camY,VH,WY);OX=W/2-camX*S;OY=H/2-camY*S};
+    const mini=()=>{x.setTransform(dpr,0,0,dpr,0,0);const mw=Math.min(110,W*.16),k=mw/WX,mh=WY*k,mx=8,my=H-mh-8;x.globalAlpha=.7;x.fillStyle='#0b1a10';x.beginPath();x.roundRect?x.roundRect(mx-4,my-4,mw+8,mh+8,6):x.rect(mx-4,my-4,mw+8,mh+8);x.fill();x.globalAlpha=.9;x.strokeStyle='#cfd3dc';x.lineWidth=3;x.lineJoin='round';x.beginPath();C.forEach((p,i)=>x[i?'lineTo':'moveTo'](mx+p[0]*k,my+p[1]*k));x.closePath();x.stroke();
+     cars.slice().reverse().forEach(cr=>{x.fillStyle=COLS[cr.pi]||'#fff';x.strokeStyle=cr.pi===0?'#fff':'#0008';x.lineWidth=cr.pi===0?1.6:1;x.beginPath();x.arc(mx+cr.x*k,my+cr.y*k,cr.pi===0?3.4:2.6,0,7);x.fill();x.stroke()});x.globalAlpha=1;x.setTransform(dpr*S,0,0,dpr*S,dpr*OX,dpr*OY)};
     const COLS=PLAYERS.map(p=>p.color);
     const cars=PLAYERS.map((p,i)=>{const k=(NPT-4-Math.floor(i/2)*5)%NPT,a=dir(k),side=(i%2?1:-1)*2.8;
      return{pi:i,col:COLS[i],x:C[k][0]-Math.sin(a)*side,y:C[k][1]+Math.cos(a)*side,a,vx:0,vy:0,idx:k,lap:-1,sec:[0,0,0,0],done:null,skill:rnd(.9,.97),wob:rnd(0,6)}});
@@ -2660,7 +2665,7 @@ const GLOAD=id=>{if(!GSPLIT[id]||window.__GP[id])return Promise.resolve();return
       {const e=document.getElementById('raceT'),L=Math.max(0,Math.ceil(RCAP-t)),v=`${Math.floor(L/60)}:${String(L%60).padStart(2,'0')}`;if(e&&e.textContent!==v){e.textContent=v;e.parentNode.classList.toggle('low',L<=10)}}
       if(finished.length>=3||t>RCAP)finish()}
      for(const sk of skids)sk.life-=dt;skids=skids.filter(s=>s.life>0).slice(-400);for(const d of dust){d.x+=d.vx*dt;d.y+=d.vy*dt;d.life-=dt;d.r+=dt*2}dust=dust.filter(d=>d.life>0);
-     x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,cv.width,cv.height);x.drawImage(bg,0,0);x.setTransform(dpr*S,0,0,dpr*S,dpr*OX,dpr*OY);
+     camUp(dt);x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,cv.width,cv.height);{const vx=-OX/S,vy=-OY/S;x.drawImage(bg,(vx+BM)*BK,(vy+BM)*BK,W/S*BK,H/S*BK,0,0,cv.width,cv.height)}x.setTransform(dpr*S,0,0,dpr*S,dpr*OX,dpr*OY);
      for(const sk of skids){x.globalAlpha=Math.min(.5,sk.life/3);x.fillStyle='#1d2340';x.save();x.translate(sk.x,sk.y);x.rotate(sk.a);x.fillRect(-1.7,-1.9,.8,.5);x.fillRect(-1.7,1.4,.8,.5);x.restore()}x.globalAlpha=1;
      for(const d of dust){x.globalAlpha=d.life;x.fillStyle=d.col;x.beginPath();x.arc(d.x,d.y,d.r,0,7);x.fill()}x.globalAlpha=1;
      for(const b of boosts){const pu=1+Math.sin(b.ph*6)*.12,al=Math.min(1,b.life/1.5);x.globalAlpha=al;x.save();x.translate(b.x,b.y);x.scale(pu*1.3,pu*1.3);
@@ -2669,7 +2674,7 @@ const GLOAD=id=>{if(!GSPLIT[id]||window.__GP[id])return Promise.resolve();return
       else itemIcon(b.k,1);x.restore();x.globalAlpha=1}
      for(const tr of traps){x.save();x.translate(tr.x,tr.y);x.globalAlpha=tr.arm>0?.6:1;itemIcon('trap',1);x.restore();x.globalAlpha=1}
      for(const m of missiles){x.save();x.translate(m.x,m.y);x.rotate(m.a);x.fillStyle='#f4f6fb';x.beginPath();x.moveTo(2.2,0);x.lineTo(-1.2,-.8);x.lineTo(-1.2,.8);x.fill();x.fillStyle='#ff5d5d';x.fillRect(-1.6,-.9,.6,1.8);x.restore()}
-     cars.slice(1).forEach(drawCar);drawCar(cars[0]);
+     cars.slice(1).forEach(drawCar);drawCar(cars[0]);mini();
      if(light<LT+.9){x.setTransform(dpr,0,0,dpr,0,0);const on=light<1.2?0:light<LT?1:2,bw=64,bh=170,lx=A.clientWidth/2-bw/2,ly=A.clientHeight*.22;x.globalAlpha=light>LT?Math.max(0,1-(light-LT)/.9):1;
       x.fillStyle='#1d2340';x.beginPath();x.roundRect(lx,ly,bw,bh,16);x.fill();x.strokeStyle='#ffffff55';x.lineWidth=3;x.stroke();
       ['#ff3b3b','#ffd23f','#22d36b'].forEach((col,i)=>{const cy=ly+30+i*55;x.fillStyle=i===on?col:'#3a3f55';x.beginPath();x.arc(lx+bw/2,cy,21,0,7);x.fill();if(i===on){x.fillStyle=col+'55';x.beginPath();x.arc(lx+bw/2,cy,30,0,7);x.fill()}});
@@ -3204,8 +3209,8 @@ const GLOAD=id=>{if(!GSPLIT[id]||window.__GP[id])return Promise.resolve();return
     /* user 2026-12-10: car soccer, 2 v 2 (blue v green), first team to 3 goals, 3 maps, cars and ball very small on a big field. Sizes, speeds, map shapes and names, bot play and the 180 s cap are my picks */
     const cv=A.firstChild,x=cv.getContext('2d'),dpr=Math.min(window.LITE?1.5:2,devicePixelRatio||1),SUN=c.sun,W=960,H=540;let AW=0,AH=0,S=1,OX=0,OY=0;
     /* user 2026-12-10: on the phone the camera follows my car, zoomed in (zoom 1.45 = mine), with a minimap; the computer still shows the whole pitch */
-    const CAM=matchMedia('(pointer:coarse)').matches;let camX=W/2,camY=H/2,camOn=false;
-    const fit=()=>{AW=A.clientWidth;AH=A.clientHeight;cv.width=AW*dpr;cv.height=AH*dpr;S=CAM?Math.max(AW/W,AH/H)*1.45:Math.min(AW/W,AH/H);OX=(AW-W*S)/2;OY=(AH-H*S)/2};fit();
+    const CAM=true;let camX=W/2,camY=H/2,camOn=false;
+    const fit=()=>{AW=A.clientWidth;AH=A.clientHeight;cv.width=AW*dpr;cv.height=AH*dpr;S=Math.max(Math.sqrt(AW*AH/(.45*W*H)),AW/W,AH/H);OX=(AW-W*S)/2;OY=(AH-H*S)/2};fit();
     const camUp=()=>{if(!CAM)return;const tx=me.x+(ball.x-me.x)*.3,ty=me.y+(ball.y-me.y)*.3;if(!camOn){camX=tx;camY=ty;camOn=true}else{camX+=(tx-camX)*.12;camY+=(ty-camY)*.12}
      const VW=AW/S,VH=AH/S,M=30,cl=(v,V,L)=>V>=L+2*M?L/2:Math.max(V/2-M,Math.min(L-V/2+M,v));camX=cl(camX,VW,W);camY=cl(camY,VH,H);OX=AW/2-camX*S;OY=AH/2-camY*S};
     const scr=top=>{if(CAM)x.setTransform(dpr,0,0,dpr,dpr*(AW/2-CX),top?0:dpr*(AH/2-CY))};
@@ -4985,7 +4990,7 @@ window.DRAFTS=[
  const SPEC_SLOT={cannonhelmet:['hat',HELMET],runshoes:['feet',SHOES(false)],glowshoes:['feet',SHOES(true)]};
  for(const [gm,id1,n1,id2,n2,f] of SPECIAL){const ov=SPEC_SLOT[id1];ITEMS.push({id:id1,slot:ov?ov[0]:'hand',name:n1,p:0,spec:{game:gm,full:false},svg:ov?ov[1]:SPK(f(false),false)});if(id2){const o2=SPEC_SLOT[id2];ITEMS.push({id:id2,slot:o2?o2[0]:'hand',name:n2,p:0,spec:{game:gm,full:true},svg:o2?o2[1]:SPK(f(true),true)})}}
  /* user 2026-12-15: long jump removed; its shoes now come from the runner race: runshoes = all NORMAL dash achievements, glowshoes = all SUN dash achievements (owners keep them) */{const a=ITEMS.find(o=>o.id==='runshoes'),b=ITEMS.find(o=>o.id==='glowshoes');if(a)a.spec={game:'dash',full:false};if(b)b.spec={game:'dash',sun:true}}
- SLOTS.push(['hand','ביד וכפפות']);/* user 2026-12-12: gloves and hand items share one category in the shops and the wardrobe (still separate slots, both can be worn) */window.catOf=sl=>sl==='gloves'?'hand':sl;
+ SLOTS.push(['hand','ביד וכפפות']);/* user 2026-12-12: gloves and hand items share one category in the shops and the wardrobe (still separate slots, both can be worn) */window.catOf=(sl,id)=>id==='wz_beard'||id==='nin_mask'?'neck':sl==='gloves'?'hand':sl;
  /* banana battle vest (user 2026-12-10): comes with all SUN achievements together with the long gun; look mine */
  SLOTS.push(['back','לגב']);ITEMS.push({id:'fr_ship',slot:'frame',name:'מסגרת החללית',p:0,locked:true,spec:{game:'ship',full:false},svg:(([b,r])=>`${b.replace(/fill="#[0-9a-f]+"/g,'fill="#3a3f66"')}<g transform="translate(0 2) scale(.85)">${mh(0,0,1.05,'#7a4a24')}</g>${r}`)(sqFrame('fr_ship','fb_earth',16))});ITEMS.push({id:'bossgloves',slot:'gloves',name:'כפפות הבוס',p:0,spec:{game:'ship',sun:true},svg:GLOVE(-32,43,1)+GLOVE(32,43,-1)});
  ITEMS.push({id:'goldhelmet',slot:'hat',name:'קסדת זהב',p:0,spec:{game:'cannon',sun:true},svg:`<defs><linearGradient id="ghG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3a0"/><stop offset=".45" stop-color="#ffd23f"/><stop offset="1" stop-color="#c98a00"/></linearGradient></defs><g transform="translate(0 -9)"><path d="M-28-14q0-34 28-34t28 34z" fill="url(#ghG)" stroke="#9a6a00" stroke-width="2"/><path d="M-7-47q7-2 14 0v33h-14z" fill="#fff3b0" opacity=".55"/><path d="M-21-38q4-5 8-7v31h-8zM21-38q-4-5-8-7v31h8z" fill="#c99a1a" opacity=".55"/><path d="M-30-16h60v7h-60z" fill="#e0a800" stroke="#9a6a00" stroke-width="1.5"/><circle cx="0" cy="-31" r="4.5" fill="#ff3b3b" stroke="#9a6a00" stroke-width="1.2"/><circle cx="-18" cy="-12.5" r="2" fill="#3b7bff"/><circle cx="18" cy="-12.5" r="2" fill="#22b35e"/><path d="M-16-40q4-5 9-6" stroke="#fff" stroke-width="3" fill="none" opacity=".8" stroke-linecap="round"/><path d="M14-44l1.5-4 1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5z" fill="#fff"><animate attributeName="opacity" values="0;1;0" dur="2.2s" repeatCount="indefinite"/></path></g>`});
@@ -5514,9 +5519,9 @@ socjersey:()=>shB('#2f86ff','#2f86ff',`<path d="M0 15q-21 0-22 12v12q11 4.5 22 4
   const grid=(t,L)=>L.length?`<div class="scat">${t}</div><div class="sgrid">${L.map(o=>tileS(o,state.owned.includes(o.id))).join('')}</div>`:'';
   const tabs=`<div class="stabs"><button type="button" data-tab="b" class="${shopTab==='b'?'on':''}">${coin}<span>בננות</span></button><button type="button" data-tab="g" class="g${shopTab==='g'?' on':''}">${gcoin}<span>בננות זהובות</span></button></div>`;
   if(window.BOXON)$('shopList').innerHTML=bxHTML(shopTab==='g'?'g':'n',tabs,grid);
-  else if(shopTab==='g')$('shopList').innerHTML=tabs+`<p class="gnote">בננות זהובות מרוויחים על מקום ראשון בארנת השמש (3) ובגלקסיה (5)</p>`+grid('✨ סטים שלמים',ITEMS.filter(o=>o.slot==='set'&&!o.spec))+grid('🐒 קופים נדירים',ITEMS.filter(o=>o.slot==='kind'&&o.gp))+grid('🎨 דוגמאות מיוחדות',ITEMS.filter(o=>o.slot==='skin'&&o.gp))+grid('🖼️ מסגרות נדירות',ITEMS.filter(o=>o.slot==='frame'&&o.gp))+grid('🌌 רקעים מיוחדים',ITEMS.filter(o=>o.slot==='fbg'&&o.gp))+[['shirt','👕 חולצות מיוחדות'],['hat','🎩 כובעים מיוחדים'],['eyes','🕶️ משקפיים מיוחדים'],['neck','🧣 לצוואר'],['back','🦋 לגב'],['hand','⚔️ ביד וכפפות']].map(([sl,t])=>grid(t,ITEMS.filter(o=>catOf(o.slot)===sl&&o.gp&&!o.locked))).join('')+grid('👟 נעליים מיוחדות',ITEMS.filter(o=>o.slot==='feet'&&o.gp))+grid('💃 ריקודי ניצחון מיוחדים',ITEMS.filter(o=>o.slot==='dance'&&o.gp));
+  else if(shopTab==='g')$('shopList').innerHTML=tabs+`<p class="gnote">בננות זהובות מרוויחים על מקום ראשון בארנת השמש (3) ובגלקסיה (5)</p>`+grid('✨ סטים שלמים',ITEMS.filter(o=>o.slot==='set'&&!o.spec))+grid('🐒 קופים נדירים',ITEMS.filter(o=>o.slot==='kind'&&o.gp))+grid('🎨 דוגמאות מיוחדות',ITEMS.filter(o=>o.slot==='skin'&&o.gp))+grid('🖼️ מסגרות נדירות',ITEMS.filter(o=>o.slot==='frame'&&o.gp))+grid('🌌 רקעים מיוחדים',ITEMS.filter(o=>o.slot==='fbg'&&o.gp))+[['shirt','👕 חולצות מיוחדות'],['hat','🎩 כובעים מיוחדים'],['eyes','🕶️ משקפיים מיוחדים'],['neck','🧣 לצוואר'],['back','🦋 לגב'],['hand','⚔️ ביד וכפפות']].map(([sl,t])=>grid(t,ITEMS.filter(o=>catOf(o.slot,o.id)===sl&&o.gp&&!o.locked))).join('')+grid('👟 נעליים מיוחדות',ITEMS.filter(o=>o.slot==='feet'&&o.gp))+grid('💃 ריקודי ניצחון מיוחדים',ITEMS.filter(o=>o.slot==='dance'&&o.gp));
   else $('shopList').innerHTML=tabs+(deals.length?`<div class="dealBox"><div class="dealClk">⏰ מבצעים חדשים בעוד <b id="dealT">${dealLeft()}</b></div>${grid('🔥 מבצעי היום · 50% הנחה',deals.map(id=>ITEMS.find(o=>o.id===id)).filter(Boolean))}</div>`:'')+
-  SLOTS.filter(([sl])=>ITEMS.some(o=>catOf(o.slot)===sl&&forSale(o))).map(([sl,nm])=>grid(nm,ITEMS.filter(o=>catOf(o.slot)===sl&&forSale(o)))).join('')+
+  SLOTS.filter(([sl])=>ITEMS.some(o=>catOf(o.slot,o.id)===sl&&forSale(o))).map(([sl,nm])=>grid(nm,ITEMS.filter(o=>catOf(o.slot,o.id)===sl&&forSale(o)))).join('')+
    `<div class="scat">אימוטים</div><div class="sgrid">${EMOTES.filter(e=>e.p).map(e=>{const own=emoHas(e);return `<button type="button" class="sitem${'emo:'+e.id===shopSel?' sel':''}${rarC('emo:'+e.id)}" data-id="emo:${e.id}">${emoSVG(e)}<span class="nm">${e.n}</span>${rarS('emo:'+e.id)}${own?'<span class="ok">בבעלותך</span>':`<span class="pr${state.coins<e.p?' no':''}">${coin}${fmt(e.p)}</span>`}</button>`}).join('')}</div>`;
   const es=shopSel&&shopSel.startsWith('emo:')?EMOTES.find(e=>'emo:'+e.id===shopSel):null;
   if(es){$('shopPrev').innerHTML=emoSVG(es);if(window.BOXON&&!emoHas(es)){$('shopMsg').textContent=`${es.n} יוצא רק מתיבות (${RARN[rarOf('emo:'+es.id)]||''})`;return}
@@ -5704,11 +5709,11 @@ socjersey:()=>shB('#2f86ff','#2f86ff',`<path d="M0 15q-21 0-22 12v12q11 4.5 22 4
   // categories (user 2026-12-10): one button per slot that has something to show + emotes; the chosen one fills the list
   const worn=o=>state.eq[o.slot]===o.id||(o.id==='fr_wood'&&!state.eq.frame)||(o.id==='fb_earth'&&!state.eq.fbg),tile=o=>`<button type="button" class="sitem${worn(o)?' on':''}${rarC(o.id)}" data-id="${o.id}">${itemSVG(o)}<span class="nm">${o.name}</span>${rarS(o.id)}${srcMark(o)}</button>`;
   const ICO={set:'🦸',dance:'💃',kind:'🐒',hat:'🎩',eyes:'🕶️',shirt:'👕',neck:'🏅',feet:'👟',gloves:'🥊',hand:'✋',skin:'🎨',frame:'🖼️',fbg:'🌄',emo:'😀'};
-  const cats=SLOTS.filter(([sl])=>mine.some(o=>catOf(o.slot)===sl)||sl==='dance'||(sl==='neck'&&mdLock)||(sl==='hand'&&scLock)).map(([sl,nm])=>[sl,nm.replace(/ \(.*\)$/,'')]);cats.push(['emo','אימוטים']);
+  const cats=SLOTS.filter(([sl])=>mine.some(o=>catOf(o.slot,o.id)===sl)||sl==='dance'||(sl==='neck'&&mdLock)||(sl==='hand'&&scLock)).map(([sl,nm])=>[sl,nm.replace(/ \(.*\)$/,'')]);cats.push(['emo','אימוטים']);
   if(!cats.some(c=>c[0]===meCat))meCat=cats[0][0];
   $('meCats').innerHTML=cats.map(([sl,nm])=>`<button type="button" data-cat="${sl}" class="${sl===meCat?'on':''}"><i>${ICO[sl]||'✨'}</i>${nm}</button>`).join('');
   $('meCatT').textContent=(cats.find(c=>c[0]===meCat)||['',''])[1];
-  const L=mine.filter(o=>catOf(o.slot)===meCat);
+  const L=mine.filter(o=>catOf(o.slot,o.id)===meCat);
   $('meList').innerHTML=meCat==='emo'?`<p class="emoNote" id="emoNote">נבחרו ${emoEqL().length}/${EMO_MAX}</p><div class="sgrid">${EMOTES.map(e=>emoHas(e)?(()=>{const on=emoEqL().includes(e.id);return `<button type="button" class="sitem emoT${on?' on':''}${rarC('emo:'+e.id)}" data-emo="${e.id}">${emoSVG(e)}<span class="nm">${e.n}</span>${rarS('emo:'+e.id)}${e.gp?shopIco(1):e.p?shopIco(0):e.bp?bpIco(e.bps):e.ach?achIco():''}</button>`})():lockT(emoSVG(e),e.n,e.p?`בחנות · ${fmt(e.p)} 🍌`:emoHow(e))).join('')}</div>`
    :`${meCat==='dance'&&!L.length?`<p class="emoNote">עוד אין ריקודי ניצחון.</p>`:''}<div class="sgrid">${L.map(tile).join('')}${meCat==='neck'?mdLock:''}${meCat==='hand'?scLock:''}</div>`};
  /* my-monkey screen tabs (user 2026-12-11): "בגדים" = the items as before; "סטטיסטיקות" = overview + one stats page per mini-game, games listed at the bottom. Layout/fields mine */
