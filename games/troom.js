@@ -19,7 +19,7 @@ body.trOn .rotP,body.trOn .rotL{display:none!important}
 .trBar input{flex:1;min-width:0;background:#1d0f38;border:2px solid #6c4fb0;border-radius:10px;color:#fff;padding:6px 8px;font:inherit;font-size:14px}
 .trBar button{border:0;border-radius:10px;height:34px;min-width:34px;padding:0 6px;font:inherit;font-weight:800;cursor:pointer;background:linear-gradient(180deg,#9d84e0,#6a4cc0);color:#fff;box-shadow:0 3px 0 #3a2275;display:flex;align-items:center;justify-content:center}
 .trBar button svg{width:24px;height:24px}
-.trBar .trLeave{background:linear-gradient(180deg,#ff5a5a,#cf1f2a);box-shadow:0 3px 0 #7a0d14;padding:0 12px;font-size:15px}
+.trLeave{position:absolute;top:8px;right:8px;z-index:4;border:0;border-radius:12px;height:36px;padding:0 12px;font:inherit;font-weight:800;font-size:15px;color:#fff;cursor:pointer;background:linear-gradient(180deg,#ff5a5a,#cf1f2a);box-shadow:0 3px 0 #7a0d14;display:flex;align-items:center;gap:4px;white-space:nowrap}
 .trEmo{display:flex;gap:4px;overflow-x:auto;max-width:44%}
 .trPanel{position:absolute;left:50%;bottom:118px;transform:translateX(-50%) perspective(700px) rotateX(10deg);transform-origin:50% 100%;z-index:4;display:flex;gap:10px;align-items:stretch;flex-wrap:wrap;justify-content:center;width:min(620px,96vw)}
 .trTab{flex:1;min-width:230px;background:linear-gradient(180deg,#22305a,#121a36);border:3px solid #d9a93a;border-radius:16px;padding:7px 8px 8px;box-shadow:0 8px 0 #6b4a12,0 12px 24px #000a;color:#fff}
@@ -45,7 +45,7 @@ body.trOn .rotP,body.trOn .rotL{display:none!important}
 .trEnd .card{background:linear-gradient(180deg,#6a3fb0,#3b1d6e);border:3px solid #ffd23f;border-radius:22px;padding:16px;color:#fff;text-align:center;width:min(420px,92vw)}
 .trEnd .gg{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}.trEnd .gg .sitem{width:92px}.trEnd .gg svg{width:56px;height:56px}
 .trEnd button{border:0;border-radius:12px;padding:9px 22px;font:inherit;font-weight:800;font-size:16px;background:linear-gradient(180deg,#ffe066,#e8a800);color:#3a2400;cursor:pointer}
-@media (max-width:560px){.trTab{min-width:0;padding:5px}.trPanel{flex-wrap:nowrap;gap:5px;bottom:112px}.trSl{gap:3px}.trTab h4{font-size:12px}.trBtns button{font-size:12px;padding:6px 2px}.trFee{font-size:11px}.trTop b{font-size:13px;padding:3px 9px}.trHint{top:44px;font-size:12px}}
+@media (max-width:560px){.trTop{left:8px;transform:none;max-width:calc(100vw - 120px)}.trTop b{font-size:13px;padding:4px 10px}.trTab{min-width:0;padding:5px}.trPanel{flex-wrap:nowrap;gap:5px;bottom:112px}.trSl{gap:3px}.trTab h4{font-size:12px}.trBtns button{font-size:12px;padding:6px 2px}.trFee{font-size:11px}.trTop b{font-size:13px;padding:3px 9px}.trHint{top:44px;font-size:12px}}
 @media (max-height:520px){.trPanel{bottom:104px;width:min(760px,98vw);flex-wrap:nowrap}.trTab{min-width:0;padding:5px 6px 6px}.trS{max-height:54px}.trSl{grid-template-columns:repeat(4,minmax(0,54px));justify-content:center}.trMsgs{height:40px}.trHint{top:42px}}
 `;
 const svgImg=(html,cache,key)=>{let o=cache.get(key);if(o)return o.ok?o.im:null;o={ok:0,im:new Image()};cache.set(key,o);
@@ -58,8 +58,8 @@ function open(T0,K){
  let T=T0,alive=true,dpr=Math.min(2,window.devicePixelRatio||1),W=0,H=0,A=40,ox=0,oy=0,bg=null,bgA=0,last=performance.now(),tm=0,pick=null,ended=false;
  const ICON=new Map();
  const root=document.createElement('div');root.className='trRoom';
- root.innerHTML=`<canvas></canvas><div class="trTop"><b>🔄 חדר ההחלפות</b><span class="trCoins"></span></div><div class="trHint"></div><div class="trPanel" hidden></div>
-  <div class="trChat"><div class="trMsgs"></div><form class="trBar"><input maxlength="80" placeholder="כתבו הודעה..." autocomplete="off"><div class="trEmo"></div><button type="button" class="trDance" title="ריקוד">💃</button><button type="button" class="trLeave">עזיבה</button></form></div>`;
+ root.innerHTML=`<canvas></canvas><button type="button" class="trLeave">🚪 עזיבה</button><div class="trTop"><b>🔄 חדר ההחלפות</b><span class="trCoins"></span></div><div class="trHint"></div><div class="trPanel" hidden></div>
+  <div class="trChat"><div class="trMsgs"></div><form class="trBar"><input maxlength="80" placeholder="כתבו הודעה..." autocomplete="off"><div class="trEmo"></div><button type="button" class="trDance" title="ריקוד">💃</button></form></div>`;
  document.body.appendChild(root);document.body.classList.add('trOn');
  const cv=root.querySelector('canvas'),x=cv.getContext('2d'),hint=root.querySelector('.trHint'),panel=root.querySelector('.trPanel'),msgs=root.querySelector('.trMsgs'),form=root.querySelector('.trBar'),inp=form.querySelector('input');
  const coinsEl=root.querySelector('.trCoins');const coinsDraw=()=>{coinsEl.textContent=K.fmt(st.coins|0)+' 🍌'};coinsDraw();
@@ -176,7 +176,7 @@ function open(T0,K){
   for(let i=0;i<4;i++){const id=L[i];if(!id)continue;const o=K.ITEMS.find(q=>q.id===id);if(!o)continue;const im=svgImg(K.itemSVG(o),ICON,id);const[px,py]=P(uA+.55,vv0+.1+i*sl+sl/2,h+.02);const s=A*.62;if(im)x.drawImage(im,px-s/2,py-s*.75,s,s)}
 };
  /* dance probe: a hidden element runs the dance CSS animation, the canvas copies its matrix (same idea as the matches) */
- const dnM=m=>{const D=m.probe;if(!D||!m.dn)return null;const cs=getComputedStyle(D),t=cs.transform,o=cs.transformOrigin.split(' ').map(parseFloat);if(!t||t==='none')return null;const a=t.match(/matrix\(([^)]+)\)/);return a?{m:a[1].split(',').map(Number),ox:o[0]/100,oy:o[1]/100}:null};
+ const dnM=m=>{const D=m.probe;if(!D||!m.dn)return null;if(m.anim)try{m.anim.currentTime=Math.max(0,3.2-m.dnT)*1000}catch(e){}const cs=getComputedStyle(D),t=cs.transform,o=cs.transformOrigin.split(' ').map(parseFloat);if(!t||t==='none')return null;const a=t.match(/matrix\(([^)]+)\)/);return a?{m:a[1].split(',').map(Number),ox:o[0]/100,oy:o[1]/100}:null};
  const monkey=m=>{let px,py;[px,py]=P(m.u,m.v,m.s?.55:0);const kind=(m.eq||{}).kind,MH=A*2.5*(PKS[kind]||1),k=MH/162;
   if(!m.s){x.fillStyle='#0003';x.beginPath();x.ellipse(px,py,A*.42,A*.2,0,0,7);x.fill()}
   const wq=m.mv?Math.round(Math.sin(tm*12)*2)*12:0,im=window.rotImg&&(rotImg(m.eq,null,m.yaw,0,1,m.s?24:wq)||rotImg(m.eq,null,m.yaw,0,1));
@@ -251,10 +251,12 @@ function open(T0,K){
  form.onsubmit=e=>{e.preventDefault();const t=K.chatFilter(String(inp.value||'').trim()).slice(0,80);if(!t)return;inp.value='';chatAdd(meM.nm,t,true);meM.say=t;meM.sayT=4;net.send({t:'c',m:t})};
  const emoBox=root.querySelector('.trEmo');{const L=(K.emoL()||[]).slice(0,6);emoBox.innerHTML=L.map(id=>{const e=K.EMOTES.find(q=>q.id===id);return e?`<button type="button" data-e="${E(id)}" title="${E(e.n||'')}">${K.emoSVG(e)}</button>`:''}).join('')}
  emoBox.onclick=e=>{const b=e.target.closest('[data-e]');if(!b)return;meM.emo=b.dataset.e;meM.emoT=2.6;meM.dn=null;K.SFX.pop&&K.SFX.pop();net.send({t:'e',id:meM.emo})};
- const dance=(m,id)=>{if(!/^dn_[a-z0-9_]+$/.test(id))id='dn_hop';if(m.probe)m.probe.remove();const pr=document.createElement('div');pr.className='dncG '+id;pr.style.cssText='position:fixed;left:-400px;top:0;width:100px;height:100px;visibility:hidden;pointer-events:none';document.body.appendChild(pr);m.probe=pr;m.dn=id;m.dnT=3.2;m.emoT=0};
+ const dance=(m,id)=>{if(!/^dn_[a-z0-9_]+$/.test(id))id='dn_hop';if(m.probe)m.probe.remove();const pr=document.createElement('div');pr.className='dncG '+id;pr.style.cssText='position:fixed;left:-400px;top:0;width:100px;height:100px;visibility:hidden;pointer-events:none';document.body.appendChild(pr);m.probe=pr;m.dn=id;m.dnT=3.2;m.emoT=0;
+  /* drive the dance clock ourselves: the phone saver pauses CSS loops it can not see (the probe is hidden), which froze the dance on phones */
+  let an=null;try{an=pr.getAnimations?pr.getAnimations()[0]:null;if(an)an.pause()}catch(e){an=null}m.anim=an};
  root.querySelector('.trDance').onclick=()=>{const id=(st.eq&&st.eq.dance)||'dn_hop';dance(meM,id);K.SFX.monkey&&K.SFX.monkey();net.send({t:'d',id})};
  /* ---------- the trade (server) ---------- */
- const hintDraw=()=>{if(ended){hint.hidden=true;return}hint.hidden=false;hint.textContent=!meM.s?'לחצו על הרצפה כדי ללכת, ועל הכיסא שלכם כדי לשבת ולהחליף':T.myx?`מחכים ש${oM.nm} ילחץ "בצע החלפה"`:T.myok&&T.theirok?'שניכם אישרתם! עכשיו לוחצים "בצע החלפה"':T.myok?`מחכים ש${oM.nm} יאשר`:'לחצו על משבצת כדי לשים פריט מהתיק שלכם'};
+ const hintDraw=()=>{if(ended||!meM.s){hint.hidden=true;return}hint.hidden=false;hint.textContent=!meM.s?'לחצו על הרצפה כדי ללכת, ועל הכיסא שלכם כדי לשבת ולהחליף':T.myx?`מחכים ש${oM.nm} ילחץ "בצע החלפה"`:T.myok&&T.theirok?'שניכם אישרתם! עכשיו לוחצים "בצע החלפה"':T.myok?`מחכים ש${oM.nm} יאשר`:'לחצו על משבצת כדי לשים פריט מהתיק שלכם'};
  const tile=(id,ro,i)=>{if(!id)return`<button type="button" class="trS e${ro?' ro':''}" data-i="${i}">${ro?'':'+'}</button>`;const o=K.ITEMS.find(q=>q.id===id);const r=K.rarOf(id);return`<button type="button" class="trS${r?' r-'+r:''}${ro?' ro':''}" data-i="${i}" title="${o?E(o.name):''}">${o?K.itemSVG(o):'?'}${ro?'':'<span class="x">✕</span>'}</button>`};
  const panelDraw=()=>{if(!meM.s||ended){panel.hidden=true;return}panel.hidden=false;const c=st.coins|0,rich=c>=300,both=T.myok&&T.theirok;
   panel.innerHTML=`<div class="trTab"><h4>אני נותן <span>${E(meM.nm)}</span></h4><div class="trSl me">${[0,1,2,3].map(i=>tile(T.mine[i],T.myx,i)).join('')}</div>
