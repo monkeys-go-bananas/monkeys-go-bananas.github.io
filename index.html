@@ -168,7 +168,8 @@ body.wide #app{max-width:none!important;width:min(100vw - 300px,1400px)!importan
 /* user 2026-12-14: with many friends the top (code, add) stayed out of view: the box fits the screen and only the list scrolls */
 .tryBox.fdh{display:flex;flex-direction:column;align-items:center;justify-content:center}.tryBox.fdh>.fdC{max-height:100%;min-height:0;display:flex;flex-direction:column;box-sizing:border-box}.tryBox.fdh>.fdC>*{flex-shrink:0}.tryBox.fdh>.fdC>.fdL{flex:1 1 auto;min-height:90px;overflow-y:auto}.fdX{position:absolute;top:8px;left:8px;width:36px;height:36px;border-radius:50%;border:0;background:#0003;color:#fff;font-size:18px;cursor:pointer}
 .fdM{position:relative}.fdOn{position:absolute;right:0;bottom:2px;width:12px;height:12px;border-radius:50%;background:#8a90a8;border:2px solid #2a2350}.fdR.on .fdOn{background:#3ddc5f;box-shadow:0 0 6px #3ddc5f}.fdSt{display:block;font-size:11px;font-weight:600;opacity:.75}.fdR.fdMe{background:#ffd23f33;box-shadow:inset 0 0 0 2px #ffd23f}.fdR.fdMe .fdOn{display:none}.fdR.on .fdSt::after{content:'🟢 באונליין';opacity:1}.fdR.on .fdAgo{display:none}.fdAgo{font-weight:700}
-.fdL{display:flex;flex-direction:column;gap:8px;margin-top:10px}.fdR{display:flex;align-items:center;gap:10px;border:0;border-radius:14px;background:#ffffff1a;color:#fff;padding:6px 10px;cursor:pointer;font:600 16px Fredoka,system-ui,sans-serif;text-align:right}
+.fdL{display:flex;flex-direction:column;gap:8px;margin-top:10px}#app:has(>.tryBox.fdh) #home .ptInv{display:none}.fqR{display:flex;align-items:center;gap:8px;background:#ffffff1a;border-radius:14px;padding:8px 10px;margin:6px 0;color:#fff;font:600 16px Fredoka,system-ui,sans-serif}.fqR b{flex:1;text-align:right}.fqR button{width:42px;height:42px;border:0;border-radius:50%;font-size:18px;color:#fff;cursor:pointer;flex:none}.fqR .ptY{background:#2fbf5a}.fqR .ptN{background:#e0484f}.fqBtn{background:linear-gradient(180deg,#8fd3ff,#3a9be0)!important;color:#fff!important}
+.fdR{display:flex;align-items:center;gap:10px;border:0;border-radius:14px;background:#ffffff1a;color:#fff;padding:6px 10px;cursor:pointer;font:600 16px Fredoka,system-ui,sans-serif;text-align:right}
 .fdR b{flex:1}.fdM{width:44px;height:52px;flex:none}.fdM svg{width:100%;height:100%}.fdT{color:#ffd23f;font-weight:700}
 .fdShare{background:#0003;border-radius:12px;padding:8px}.fdShare p{margin:0 0 6px}.fdIn{width:100%;box-sizing:border-box;direction:ltr;font-size:13px;padding:6px;border-radius:8px;border:0}
 .fdP{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}.fdBig{width:150px;height:200px;touch-action:none;cursor:grab}.fdBig svg{width:100%;height:100%}.fdBtns{display:flex;flex-direction:column;gap:8px;min-width:180px}
@@ -2162,7 +2163,7 @@ const GLOAD=id=>{if(!GSPLIT[id]||window.__GP[id])return Promise.resolve();return
      {n:'ריף הקוף',q:.5,root:'E2',m:'E3:.5 E3:.5 G3:.5 E3:.5 A3:1 G3:.5 E3:.5 E3:.5 E3:.5 G3:.5 E3:.5 B3:.5 A3:.5 G3:1 D4:.5 B3:.5 A3:.5 G3:.5 A3:1 E3:1 G3:.5 A3:.5 B3:.5 D4:.5 E4:2',b:'B3:.5 B3:.5 D4:.5 B3:.5 E4:1 D4:.5 B3:.5 A3:.5 A3:.5 B3:.5 A3:.5 G3:1 E3:1 G3:.5 G3:.5 A3:.5 G3:.5 B3:1 A3:.5 G3:.5 E3:.5 G3:.5 A3:.5 B3:.5 E3:2',c:'E4:1 D4:.5 B3:.5 D4:1 B3:.5 A3:.5 B3:1 A3:.5 G3:.5 A3:1 G3:.5 E3:.5 G3:.5 A3:.5 B3:.5 D4:.5 E4:.5 D4:.5 B3:.5 D4:.5 E4:2'},
      {n:'טיל לירח',q:.5,root:'A1',m:'A3:1 C4:.5 D4:1 A3:.5 C4:.5 D#4:.5 D4:1 C4:.5 A3:1 G3:.5 A3:2 E4:.5 E4:.5 D4:.5 C4:.5 D4:1 A3:1 C4:.5 D4:.5 E4:.5 G4:.5 A4:2',b:'E4:1 G4:.5 A4:1 E4:.5 G4:.5 A4:.5 G4:1 E4:.5 D4:1 C4:.5 D4:2 A3:.5 C4:.5 D4:.5 E4:.5 G4:1 E4:1 D4:.5 C4:.5 A3:.5 G3:.5 A3:2',c:'A3:.5 A3:.5 C4:.5 A3:.5 D4:1 C4:.5 A3:.5 E4:1 D4:.5 C4:.5 D4:1 A3:1 G3:.5 A3:.5 C4:.5 D4:.5 E4:.5 D4:.5 C4:.5 D4:.5 A3:2'},
      {n:'גלגל אש',q:.48,root:'D2',m:'D3:.5 D3:.5 F3:.5 D3:.5 G3:.5 D3:.5 G#3:.5 G3:.5 D3:.5 D3:.5 F3:.5 D3:.5 C4:1 A3:1 F3:.5 G3:.5 A3:.5 C4:.5 D4:1 C4:.5 A3:.5 G3:.5 F3:.5 D3:.5 F3:.5 D3:2',b:'A3:.5 A3:.5 C4:.5 A3:.5 D4:.5 A3:.5 D#4:.5 D4:.5 A3:.5 A3:.5 C4:.5 A3:.5 F4:1 D4:1 C4:.5 D4:.5 F4:.5 G4:.5 A4:1 G4:.5 F4:.5 D4:.5 C4:.5 A3:.5 C4:.5 D4:2',c:'F4:.5 E4:.5 D4:.5 A3:.5 F3:.5 A3:.5 D4:1 C4:.5 A#3:.5 A3:.5 G3:.5 F3:1 D3:1 F3:.5 G3:.5 A3:.5 A#3:.5 C4:.5 D4:.5 E4:.5 F4:.5 E4:.5 C4:.5 D4:2'}];
-    let lastS=+(localStorage.getItem('minigames.lastSong')??-1),si;do si=Math.floor(Math.random()*SONGS.length);while(si===lastS);localStorage.setItem('minigames.lastSong',si);
+    let lastS=M&&M.room?-1:+(localStorage.getItem('minigames.lastSong')??-1),si;do si=Math.floor(Math.random()*SONGS.length);while(si===lastS);localStorage.setItem('minigames.lastSong',si);
     const SG=SONGS[si],SEMI={C:0,'C#':1,D:2,'D#':3,E:4,F:5,'F#':6,G:7,'G#':8,A:9,'A#':10,B:11};
     const toMidi=nm=>{const mm=nm.match(/^([A-G]#?)(\d)$/);return 12*(+mm[2]+1)+SEMI[mm[1]]},hz=m=>440*Math.pow(2,(m-69)/12),ROOT=hz(toMidi(SG.root));
     // user 2026-12-09: songs were too repetitive (sun = same phrase ~5 times). Each song now has 3 parts, A (m) B (b) C (c), played A B A C A B ...; B and C written for this game (Grieg/Wagner parts are public domain)
@@ -2379,12 +2380,12 @@ const GLOAD=id=>{if(!GSPLIT[id]||window.__GP[id])return Promise.resolve();return
      if(me){const by=py-(62+Math.sin(t*6)*2)*u;x.fillStyle=col;x.strokeStyle='#fff';x.lineWidth=2;x.beginPath();x.moveTo(px,by+9*u);x.lineTo(px-7*u,by);x.lineTo(px+7*u,by);x.closePath();x.fill();x.stroke()}
      x.globalAlpha=1};
     // rival route: one ledge per floor, the one closest to where it stands; each floor takes a run then a hop
-    let bclk=0;
-    const rivals=[1,2,3].map(i=>{const R=(c.bots&&c.bots[i])||{fin:false,f:20,dq:true},n=R.fin?TOP:Math.max(1,Math.min(TOP-1,Math.floor(R.f)||1)),D=R.fin&&R.time>0?R.time/TOP:rnd(.95,1.35),path=[];let cx=WW/2;
+    let bclk=0,LKS=0;if(c.room&&c.room.onMsg)c.room.onMsg((j,ty,d)=>{if(ty==='lk'&&d&&Math.abs(d.c-bclk)>.12)bclk=d.c});
+    const rivals=[1,2,3].map(i=>{const R=(c.bots&&c.bots[i])||{fin:false,f:20,dq:true},n=R.fin?TOP:Math.max(1,Math.min(TOP-1,Math.floor(R.f)||1));if(SUN&&R.fin&&R.time>50)R.time=50;const D=R.fin&&R.time>0?R.time/TOP:SUN?(3+(n*FH+64)/LAVA)/n:rnd(.95,1.35),path=[];let cx=WW/2;
      for(let k=1;k<=n;k++){const row=F[k];if(!row||!row.length){path.push({from:cx,to:cx});continue}let best=row[0],bd=1e9;for(const q of row){if(q.sec)continue;const d=Math.max(q.x0+12-cx,cx-(q.x1-12),0);if(d<bd){bd=d;best=q}}
       const tx=Math.max(best.x0+12,Math.min(best.x1-12,cx+rnd(-30,30)));path.push({from:cx,to:tx});cx=tx}
      return{col:CL[i],R,D,path,n,lx:cx}});
-    const rivalAt=(r,tt)=>{const k=Math.floor(tt/r.D),f=tt/r.D-k;
+    const rivalAt=(r,tt)=>{if(r.dead)return null;const k=Math.floor(tt/r.D),f=tt/r.D-k;
      if(k>=r.n){if(r.R.fin)return{x:r.lx,h:r.n*FH,face:1,run:0,air:false};const fall=tt-r.n*r.D;if(fall>1.2)return null;return{x:r.lx,h:r.n*FH-fall*fall*900,face:1,run:0,air:true}}
      const s=r.path[k];if(!s)return null;const face=s.to>=s.from?1:-1;
      if(f<.45){const u=f/.45,tk=s.from+(s.to-s.from)*.35*u;return{x:tk,h:k*FH,face,run:Math.sin(tt*22),air:false}}
@@ -2425,11 +2426,11 @@ const GLOAD=id=>{if(!GSPLIT[id]||window.__GP[id])return Promise.resolve();return
          break}}}
       if(p.h<0){p.h=0;p.vh=0;p.on=F[0][0]} // the starting floor is solid ground (user 2026-12-09)
       // lava rises from below after 3 seconds; touching it disqualifies
-      if(SUN&&t>3&&!(secO&&p.x>WW-WALL))lava+=LAVA*dt;/* lava waits while you are in the secret area (mine) */
+      
       // normal version: the screen keeps rising; dropping out of the bottom of the screen disqualifies
       if(!SUN&&t>3)scroll=Math.min(TOP*FH-VH*.55,scroll+Math.min(90,55+t*.8)*dt);
       if(!SUN&&!ended&&p.h+FH*.6<camH){ended=true;c.stop();SFX.boom();c.info(`נפלת מהמסך! פסילה · קומה ${floor}/${TOP}`);FX.shake(.6);FX.flash('#ff5d5d',.35);dqMe=1;SPC.end({fin:false,f:floor,dq:true})}
-      if(SUN&&!ended&&p.h<lava+4){ended=true;c.stop();SFX.boom();c.info(`הלבה תפסה אותך! פסילה · קומה ${floor}/${TOP}`);FX.flash('#ff5a1f',.6);FX.shake(.7);FX.burst(SX(p.x),SY(p.h),{n:22,c:['#ffd23f','#ff7a1f','#ff3b1f'],sp:260,dir:-Math.PI/2,spread:1.6});dqMe=1;SPC.end({fin:false,f:floor,dq:true})}
+      if(SUN&&!ended&&p.h<lava+4&&!(secO&&p.x>WW-WALL)){ended=true;c.stop();SFX.boom();c.info(`הלבה תפסה אותך! פסילה · קומה ${floor}/${TOP}`);FX.flash('#ff5a1f',.6);FX.shake(.7);FX.burst(SX(p.x),SY(p.h),{n:22,c:['#ffd23f','#ff7a1f','#ff3b1f'],sp:260,dir:-Math.PI/2,spread:1.6});dqMe=1;SPC.end({fin:false,f:floor,dq:true})}
       if(!ended)c.info(`קומה ${floor}/${TOP} · ${t<3?(SUN?'הלבה עולה עוד ':'המסך עולה עוד ')+Math.ceil(3-t)+'…':sec(t)}`)}
      squash=Math.max(0,squash-dt);
      // camera follows the runner up, down and sideways
@@ -2450,7 +2451,8 @@ const GLOAD=id=>{if(!GSPLIT[id]||window.__GP[id])return Promise.resolve();return
       if(i%5===0&&i&&i<TOP){x.fillStyle='#ffd23f88';x.font=`700 ${13*S}px Fredoka,sans-serif`;x.textAlign='left';x.fillText(i,SX(WALL)+4,y-4*S)}}
      if(c.room)c.room.pos({x:p.x,h:p.h,fc:p.face,r:p.on&&Math.abs(p.vx)>20?1:0,ar:p.on?0:1,f:floor,o:dqMe});const GHS=[0,1,2].map(j=>c.room&&j<c.room.n?c.room.ghost(j+1):null);
      // rivals (user 2026-12-09): ghost monkeys in their colours climb ledge to ledge toward their real result
-     bclk+=dt;if(c.live){/* user 2026-12-10: cards show each player's floor */const PK=(f,x)=>`<span class="shl">${x?'✖':'קומה'}</span><span class="shk">${f}</span>`;c.live(PK(floor,false),0);rivals.forEach((r,j)=>{const k=Math.min(r.n,Math.floor(bclk/r.D)),out=!r.R.fin&&bclk>=r.n*r.D;const GH=GHS[j];if(GH){c.live(PK(GH.f|0,!!GH.o),j+1);return}c.live(PK(k,out),j+1)})}for(const r of rivals){let st=rivalAt(r,bclk);/* live friend (user 2026-12-11): player 2 drawn where the friend really is */{const GH=GHS[rivals.indexOf(r)];if(GH)st=GH.o?null:{x:GH.x,h:GH.h,face:GH.fc<0?-1:1,run:GH.r?Math.sin(t*22):0,air:!!GH.ar}}if(st)monkey(SX(st.x),SY(st.h),st.face,1,st.run,st.air,r.col,false,.85)}
+     bclk+=dt;if(SUN)lava=-60+LAVA*Math.max(0,bclk-3);
+     if(c.room&&c.room.msg&&c.room.host&&(LKS-=dt)<0){LKS=1;c.room.msg('lk',{c:bclk})}if(c.live){/* user 2026-12-10: cards show each player's floor */const PK=(f,x)=>`<span class="shl">${x?'✖':'קומה'}</span><span class="shk">${f}</span>`;c.live(PK(floor,false),0);rivals.forEach((r,j)=>{const k=r.dead?r.df:Math.min(r.n,Math.floor(bclk/r.D)),out=r.dead||!r.R.fin&&bclk>=r.n*r.D;const GH=GHS[j];if(GH){c.live(PK(GH.f|0,!!GH.o),j+1);return}c.live(PK(k,out),j+1)})}for(const r of rivals){let st=rivalAt(r,bclk);/* user 2026-12-15: bots burn in the lava too */if(SUN&&st&&!GHS[rivals.indexOf(r)]&&st.h<lava+4&&!(r.R.fin&&bclk>=r.n*r.D)){r.dead=1;r.df=Math.max(0,Math.min(r.n,Math.floor(bclk/r.D)));r.R.fin=false;r.R.f=r.df;r.R.dq=true;FX.burst(SX(st.x),SY(st.h),{n:16,c:['#ffd23f','#ff7a1f','#ff3b1f'],sp:220,dir:-Math.PI/2,spread:1.6});st=null}/* live friend (user 2026-12-11): player 2 drawn where the friend really is */{const GH=GHS[rivals.indexOf(r)];if(GH)st=GH.o?null:{x:GH.x,h:GH.h,face:GH.fc<0?-1:1,run:GH.r?Math.sin(t*22):0,air:!!GH.ar}}if(st)monkey(SX(st.x),SY(st.h),st.face,1,st.run,st.air,r.col,false,.85)}
      monkey(SX(p.x),SY(p.h),p.face,1-squash*1.5,p.on&&Math.abs(p.vx)>20?Math.sin(t*22):0,!p.on,MYC,true,1);
      for(const f of fx){f.life-=dt;f.x+=f.vx*dt;f.h+=f.vh*dt;x.globalAlpha=Math.max(0,Math.min(1,f.life*3));
       if(f.txt){x.fillStyle='#ffd23f';x.font=`700 ${22*S}px Fredoka,sans-serif`;x.textAlign='center';x.fillText(f.txt,SX(f.x),SY(f.h))}else{x.fillStyle=f.rock?'#d8d2ee':'#fff';if(f.rock){f.vh-=600*dt;x.fillRect(SX(f.x)-3*S,SY(f.h)-3*S,6*S,6*S)}else{x.beginPath();x.arc(SX(f.x),SY(f.h),3*S,0,7);x.fill()}}x.globalAlpha=1}
@@ -2486,7 +2488,7 @@ const GLOAD=id=>{if(!GSPLIT[id]||window.__GP[id])return Promise.resolve();return
      {name:'מחומש',pts:[[50,12],[88,58],[72,128],[28,128],[12,58]],grass:'#9bc95a'}];
     // random track, never the same as last time on this device
     let lastT=-1;try{lastT=+(localStorage.getItem('minigames.lastTrack')??-1)}catch(e){}
-    const pick=[0,1,2,3,4].filter(i=>i!==lastT),TI=pick[Math.floor(Math.random()*pick.length)],T=TRACKS[TI];try{localStorage.setItem('minigames.lastTrack',TI)}catch(e){}
+    const pick=[0,1,2,3,4].filter(i=>c.room||i!==lastT),TI=c.room&&M&&M.room?Math.floor(frRng((M.room.seed^(M.k+11)*40503)>>>0)()*5):pick[Math.floor(Math.random()*pick.length)],T=TRACKS[TI];try{localStorage.setItem('minigames.lastTrack',TI)}catch(e){}
     // smooth closed Catmull-Rom curve, resampled to NPT evenly spaced points
     const cr=(p0,p1,p2,p3,t)=>[0,1].map(k=>.5*((2*p1[k])+(-p0[k]+p2[k])*t+(2*p0[k]-5*p1[k]+4*p2[k]-p3[k])*t*t+(-p0[k]+3*p1[k]-3*p2[k]+p3[k])*t*t*t));
     const dense=[];const P0=T.pts,n0=P0.length;for(let i=0;i<n0;i++)for(let j=0;j<30;j++)dense.push(cr(P0[(i-1+n0)%n0],P0[i],P0[(i+1)%n0],P0[(i+2)%n0],j/30));
@@ -5883,7 +5885,7 @@ socjersey:()=>shB('#2f86ff','#2f86ff',`<path d="M0 15q-21 0-22 12v12q11 4.5 22 4
  /* MY FRIENDS (user 2026-12-11): home button "החברים שלי"; list of friends' monkeys sorted by trophies (ascending, as the user said); tap = that friend's monkey + stats; remove; "הוסף חבר" = share link ?f=<my id>; opening it adds both as friends. Supabase tables kofim_pl (my public profile, pushed when it changes, max once a minute) + kofim_fd (pairs), only through rpc functions with my device secret. Not inside Claude. */
  const FD={last:'',t:0,list:null};
  const fdProf=()=>{const lb={};for(const k of Object.keys(state.lb||{})){const b=state.lb[k]&&state.lb[k].all&&state.lb[k].all[0];if(b&&b.t)lb[k]={all:[{t:String(b.t).slice(0,40)}]}}
-  return{n:String(state.name||'קוף').slice(0,20),eq:state.eq||{},trophies:state.trophies|0,ach:Object.fromEntries(Object.keys(state.ach||{}).map(k=>[k,1])),streak:state.streak|0,gst:state.gst||{},lb,whl:state.whl|0,notr:(state.set||{}).notr?'1':undefined}};
+  return{n:String(state.name||'קוף').slice(0,20),eq:state.eq||{},trophies:state.trophies|0,ach:Object.fromEntries(Object.keys(state.ach||{}).map(k=>[k,1])),streak:state.streak|0,gst:state.gst||{},lb,whl:state.whl|0,notr:(state.set||{}).notr?'1':undefined,tc:(state.coins|0)>=300?1:0}};
  const fdRpc=(fn,body)=>sbF('rpc/'+fn,{method:'POST',body:JSON.stringify(body)});
  const fdPush=(force)=>{if(inClaude()||!state.name)return Promise.resolve(false);const P=fdProf(),j=JSON.stringify(P);if(!force&&j===FD.last)return Promise.resolve(true);const me=sbId();return fdRpc('kofim_pl_put',{p_id:me.id,p_tok:me.tok,p_data:P}).then(ok=>{if(ok)FD.last=j;return ok}).catch(()=>false)};
  setTimeout(()=>fdPush(),3000);setInterval(()=>fdPush(),60000);
@@ -5913,11 +5915,11 @@ socjersey:()=>shB('#2f86ff','#2f86ff',`<path d="M0 15q-21 0-22 12v12q11 4.5 22 4
  const fdOpen=f0=>{SFX.click&&SFX.click();let d=document.querySelector('#app>.tryBox.fdh');if(!d){d=document.createElement('div');d.className='tryBox fdh';$('app').appendChild(d)}d.innerHTML='<div class="card fdC"></div>';d.onclick=e=>{if(e.target===d)d.remove()};const box=d.querySelector('.card');
   const head=t=>`<button type="button" class="fdX" aria-label="סגירה">✕</button><h2>${t}</h2>`;const bindX=()=>{const x=box.querySelector('.fdX');if(x)x.onclick=()=>d.remove()};
   if(inClaude()){box.innerHTML=head('👥 החברים שלי')+'<p>רשימת החברים עובדת באפליקציה ובדפדפן (לא בתוך קלוד).</p><p class="fdLk">'+escH(fdLink().split('?')[0])+'</p>';bindX();return}
-  const list=async()=>{box.innerHTML=head('👥 החברים שלי')+'<div class="fcBox"><div class="fcMy">קוד החבר שלי: <b class="fcC">...</b><button type="button" class="fcCp">📋</button></div><div class="fcAdd"><input class="fcIn" maxlength="8" placeholder="קוד של חבר" autocomplete="off" autocapitalize="characters"><button type="button" class="sbuy fcGo">הוספה</button></div><p class="fcMsg"></p></div><button type="button" class="sbuy fdAdd">➕ שליחת קישור לחבר</button><div class="fdL"><p class="sub">טוען...</p></div>';bindX();
+  const list=async()=>{box.innerHTML=head('👥 החברים שלי')+'<div class="fcBox"><div class="fcMy">קוד החבר שלי: <b class="fcC">...</b><button type="button" class="fcCp">📋</button></div><div class="fcAdd"><input class="fcIn" maxlength="8" placeholder="קוד של חבר" autocomplete="off" autocapitalize="characters"><button type="button" class="sbuy fcGo">הוספה</button></div><p class="fcMsg"></p></div><button type="button" class="sbuy fdAdd">➕ שליחת קישור לחבר</button><button type="button" class="sbuy fqBtn">📨 בקשות החברות שלי<span class="fqN"></span></button><div class="fdL"><p class="sub">טוען...</p></div>';bindX();
    window.myCode().then(c=>{const e=box.querySelector('.fcC');if(e)e.textContent=c||'—'});box.querySelector('.fcCp').onclick=async()=>{const c=await window.myCode();if(!c)return;try{navigator.clipboard.writeText(c)}catch(e){}box.querySelector('.fcMsg').textContent='✔ הקוד הועתק'};
    box.querySelector('.fcGo').onclick=async()=>{const m=box.querySelector('.fcMsg'),c=(box.querySelector('.fcIn').value||'').replace(/[^A-Za-z0-9]/g,'').toUpperCase();if(c.length<6){m.textContent='הקוד צריך להיות 6 תווים';return}m.textContent='מוסיפים...';await fdPush(true);const me=sbId();const r=await fdRpc('kofim_fd_addc',{p_id:me.id,p_tok:me.tok,p_code:c}).catch(()=>null);
     if(r&&r.id){if(window.pushSend)pushSend('friend',r.id);SFX.win&&SFX.win();list().then(()=>{const q=box.querySelector('.fcMsg');if(q)q.textContent='✔ '+String(r.n||'חבר').slice(0,20)+' נוסף לחברים'})}else m.textContent=r&&r.e==='notfound'?'לא מצאנו שחקן עם הקוד הזה':r&&r.e==='self'?'זה הקוד שלך':'לא הצלחנו להוסיף. נסו שוב'};
-   box.querySelector('.fdAdd').onclick=share;await fdPush(true);try{window.onlineTick&&window.onlineTick()}catch(e){}const me=sbId();let L=await fdRpc('kofim_fd_list',{p_id:me.id,p_tok:me.tok}).catch(()=>null);const el=box.querySelector('.fdL');if(!el)return;
+   box.querySelector('.fdAdd').onclick=share;box.querySelector('.fqBtn').onclick=reqs;window.fqLoad&&fqLoad().then(L=>{const e=box.querySelector('.fqN');if(e&&L)e.textContent=L.length?` (${L.length})`:''});await fdPush(true);try{window.onlineTick&&window.onlineTick()}catch(e){}const me=sbId();let L=await fdRpc('kofim_fd_list',{p_id:me.id,p_tok:me.tok}).catch(()=>null);const el=box.querySelector('.fdL');if(!el)return;
    if(!L){el.innerHTML='<p class="frErr">לא הצלחנו לטעון את רשימת החברים. בדקו את החיבור לאינטרנט ונסו שוב.</p>';return}
    L=L.map(r=>({id:r.id,...(r.data||{}),_ls:(r.data&&r.data._seen)?r.data._seen*1000:Date.parse(r.updated_at||'')||0}));try{L.push({...fdProf(),id:me.id,me:1})}catch(e){}L=L.sort((a,b)=>(b.trophies|0)-(a.trophies|0))/* user 16:48: most trophies on top */;FD.list=L;
    if(L.length<2){el.innerHTML='<p class="sub">עוד אין לך חברים.</p>';return}
@@ -5928,10 +5930,16 @@ socjersey:()=>shB('#2f86ff','#2f86ff',`<path d="M0 15q-21 0-22 12v12q11 4.5 22 4
    if(navigator.share){try{await navigator.share({title:'קופים בחלל',text:txt+'\n',url});return}catch(e){if(e&&e.name==='AbortError')return}}
    let ok=false;try{await navigator.clipboard.writeText(url);ok=true}catch(e){}
    const L=box.querySelector('.fdL');if(L)L.insertAdjacentHTML('afterbegin',`<div class="fdShare"><p>${ok?'✔ הקישור הועתק. שלחו אותו לחבר:':'שלחו לחבר את הקישור הזה:'}</p><input class="fdIn" readonly value="${escH(url)}"></div>`);const inp=box.querySelector('.fdIn');if(inp)inp.onclick=()=>inp.select()};
-  const page=f=>{box.innerHTML=head(escH(String(f.n||'חבר').slice(0,20)))+`<div class="fdP"><div class="fdBig"></div><div class="fdBtns">${(()=>{const P=window.PT&&PT.st&&PT.st.pt,me=sbId().id,inP=P&&P.members.includes(f.id),lead=P&&P.leader===me;return (inP?'<button type="button" class="sbuy fdInv fdGrey" disabled>✔ כבר בפארטי שלך</button>':'<button type="button" class="sbuy fdInv">🎉 הזמן לפארטי</button>')+(inP&&lead?`<button type="button" class="sbuy fdKick">🚪 הוצא מהפארטי</button><button type="button" class="sbuy fdLead">👑 הפוך את ${escH(String(f.n||'חבר').slice(0,14))} למנהל הפארטי</button>`:'')})()}${window.trBtn({...f,tr:f.trophies})}${f.nf?'':'<button type="button" class="sbuy fdDel">🗑 הסר מהחברים</button>'}<button type="button" class="sbuy fdBack">→ חזרה לרשימה</button></div></div><div class="meStats fdS"></div>`;bindX();
+  const reqs=async()=>{SFX.click&&SFX.click();box.innerHTML=head('📨 בקשות החברות שלי')+'<div class="fqL"><p class="sub">טוען...</p></div><button type="button" class="sbuy fdBack">→ חזרה לרשימה</button>';bindX();box.querySelector('.fdBack').onclick=list;
+   const draw=L=>{const el=box.querySelector('.fqL');if(!el)return;if(!L){el.innerHTML='<p class="frErr">לא הצלחנו לטעון. בדקו את החיבור לאינטרנט ונסו שוב.</p>';return}if(!L.length){el.innerHTML='<p class="sub">אין בקשות חברות חדשות.</p>';return}
+    el.innerHTML=L.map((x,i)=>`<div class="fqR"><b>👤 ${escH(String(x.n||'שחקן').slice(0,20))}</b><button type="button" class="ptY" data-i="${i}" aria-label="אישור">✔</button><button type="button" class="ptN" data-i="${i}" aria-label="מחיקה">✖</button></div>`).join('');
+    el.querySelectorAll('.ptY,.ptN').forEach(b=>b.onclick=async()=>{const x=L[+b.dataset.i],yes=b.classList.contains('ptY');b.closest('.fqR').style.opacity=.4;await window.fqAns(x,yes);draw(window.FRQL())})};
+   draw(await fqLoad())};
+  const page=f=>{box.innerHTML=head(escH(String(f.n||'חבר').slice(0,20)))+`<div class="fdP"><div class="fdBig"></div><div class="fdBtns">${(()=>{const P=window.PT&&PT.st&&PT.st.pt,me=sbId().id,inP=P&&P.members.includes(f.id),lead=P&&P.leader===me;return (inP?'<button type="button" class="sbuy fdInv fdGrey" disabled>✔ כבר בפארטי שלך</button>':'<button type="button" class="sbuy fdInv">🎉 הזמן לפארטי</button>')+(inP&&lead?`<button type="button" class="sbuy fdKick">🚪 הוצא מהפארטי</button><button type="button" class="sbuy fdLead">👑 הפוך את ${escH(String(f.n||'חבר').slice(0,14))} למנהל הפארטי</button>`:'')})()}${window.trBtn({...f,tr:f.trophies})}${f.nf?'<button type="button" class="sbuy fdInv fqAsk">➕ שליחת בקשת חברות</button>':'<button type="button" class="sbuy fdDel">🗑 הסר מהחברים</button>'}<button type="button" class="sbuy fdBack">→ חזרה לרשימה</button></div></div><div class="meStats fdS"></div>`;bindX();
    const big=box.querySelector('.fdBig'),q=eqSafe(f.eq||{});const draw=y=>{big.innerHTML=y==null?monkeySVG(q,null,1):monkeySVG(q,null,1,y)};if(window.spinBind)spinBind(big,draw).redraw();else draw(null);
    window.statsView(box.querySelector('.fdS'),{trophies:f.trophies|0,ach:f.ach||{},streak:f.streak|0,gst:f.gst||{},lb:f.lb||{}});
    box.querySelector('.fdBack').onclick=list;
+   {const rq=box.querySelector('.fqAsk');if(rq)rq.onclick=async()=>{rq.disabled=true;rq.textContent='שולחים...';const r=await window.fqSend(f.id);rq.textContent=r==='sent'?'✔ הבקשה נשלחה':r==='friends'?'✔ עכשיו אתם חברים!':r==='already'?'✔ כבר שלחת בקשה':'לא הצלחנו לשלוח, נסו שוב';if(!['sent','friends','already'].includes(r))setTimeout(()=>{rq.disabled=false;rq.textContent='➕ שליחת בקשת חברות'},2500)}}
    {const iv=box.querySelector('.fdInv');if(!iv.disabled)iv.onclick=async()=>{iv.disabled=true;const r=await window.ptInvite(f.id);iv.textContent=r==='ok'?'✔ ההזמנה נשלחה':r==='full'?'הפארטי מלא (4)':r==='already'?'כבר בפארטי שלך':'לא הצלחנו לשלוח, נסו שוב';if(r!=='ok')setTimeout(()=>{iv.disabled=false;iv.textContent='🎉 הזמן לפארטי'},2500)}}
    {const k=box.querySelector('.fdKick'),l=box.querySelector('.fdLead');if(k)k.onclick=()=>{d.remove();window.ptCall('kofim_pt_kick',{p_other:f.id})};if(l)l.onclick=()=>{d.remove();window.ptCall('kofim_pt_lead',{p_other:f.id})}}
    {const b=box.querySelector('.trOffer');if(b&&!b.disabled)b.onclick=()=>window.trAsk(f.id,f.n,b)}
@@ -5954,7 +5962,7 @@ socjersey:()=>shB('#2f86ff','#2f86ff',`<path d="M0 15q-21 0-22 12v12q11 4.5 22 4
    done:()=>{TR.cur=null;try{render();meRender()}catch(_){}}})).catch(()=>{TR.cur=null;window.achToast&&achToast({head:'🔄 החלפה',name:'לא הצלחנו לפתוח את חדר ההחלפות',desc:'בדקו את החיבור לאינטרנט ונסו שוב'})})};window.trEnter=trEnter;
  const trMsg=t=>{let el=document.querySelector('.trWait');if(!el){el=document.createElement('div');el.className='trWait';document.body.appendChild(el)}el.innerHTML=t;return el};
  /* offer a trade from a player card. btn = the card button */
- window.trAsk=async(other,nm,btn)=>{if(inClaude())return;nm=escH(String(nm||'השחקן').slice(0,14));if(btn){btn.disabled=true;btn.textContent='שולחים...'}
+ window.trAsk=async(other,nm,btn)=>{if(inClaude()||(state.coins|0)<300)return;nm=escH(String(nm||'השחקן').slice(0,14));if(btn){btn.disabled=true;btn.textContent='שולחים...'}
   await trSync();const r=await trCall('kofim_tr_ask',{p_other:other}).catch(()=>null);
   const back=t=>{if(btn){btn.textContent=t;setTimeout(()=>{btn.disabled=false;btn.textContent='🔄 הצע החלפה'},2600)}};
   if(!r||typeof r!=='object'){back(r==='blocked'?`${nm} חסם החלפות`:r==='offline'?`${nm} לא מחובר עכשיו`:r==='busy'?`${nm} באמצע החלפה אחרת`:'לא הצלחנו לשלוח, נסו שוב');return}
@@ -5967,14 +5975,14 @@ socjersey:()=>shB('#2f86ff','#2f86ff',`<path d="M0 15q-21 0-22 12v12q11 4.5 22 4
    setTimeout(tick,1500)};setTimeout(tick,1500)};
  /* incoming offers: checked every 5 s while the app is open (not in a game) */
  const trPoll=async()=>{try{if(arenaOf(state.trophies|0)<3)return;if(inClaude()||!state.name||document.hidden||inMatchNow()||document.querySelector('.trAsk'))return;const L=await trCall('kofim_tr_get').catch(()=>null);if(!Array.isArray(L))return;
-  const T=L.find(x=>x.st==='ask'&&x.role==='b'&&!TR.seen[x.n]&&x.age<55);if(!T||inMatchNow())return;TR.seen[T.n]=1;const nm=escH(String(T.on||'שחקן').slice(0,14));
+  const T=L.find(x=>x.st==='ask'&&x.role==='b'&&!TR.seen[x.n]&&x.age<55);if(!T||inMatchNow())return;if((state.coins|0)<300){TR.seen[T.n]=1;trCall('kofim_tr_answer',{p_n:T.n,p_yes:false}).catch(()=>{});return}TR.seen[T.n]=1;const nm=escH(String(T.on||'שחקן').slice(0,14));
   const d=document.createElement('div');d.className='trAsk';d.innerHTML=`<div class="card"><div class="trAm">${monkeySVG(eqSafe(T.oe||{}))}</div><h3>🔄 ${nm} מציע לך החלפה</h3><p>תעברו ביחד לחדר ההחלפות</p><div class="trAb"><button type="button" class="sbuy trY">✔ אישור</button><button type="button" class="sbuy trN">✖ לא עכשיו</button></div></div>`;document.body.appendChild(d);SFX.pop&&SFX.pop();
   const kill=setTimeout(()=>d.remove(),Math.max(5,58-T.age)*1000);
   d.querySelector('.trN').onclick=()=>{clearTimeout(kill);d.remove();trCall('kofim_tr_answer',{p_n:T.n,p_yes:false}).catch(()=>{})};
   d.querySelector('.trY').onclick=async()=>{clearTimeout(kill);d.querySelector('.trY').disabled=true;await trSync();const r=await trCall('kofim_tr_answer',{p_n:T.n,p_yes:true}).catch(()=>null);d.remove();if(r==='ok'){T.st='open';trEnter(T)}else window.achToast&&achToast({head:'🔄 החלפה',name:'ההצעה כבר לא בתוקף',desc:''})}}catch(e){}};
  setInterval(trPoll,5000);
  /* the offer button on a player card: f = {id, n, notr} */
- window.trBtn=f=>arenaOf(state.trophies|0)<3?'<button type="button" class="sbuy trOffer fdGrey" disabled>🔒 החלפות נפתחות בארנה 3</button>':f&&f.tr!=null&&arenaOf(f.tr|0)<3?`<button type="button" class="sbuy trOffer fdGrey" disabled>🔒 ${escH(String(f.n||'השחקן').slice(0,14))} עוד לא בארנה 3</button>`:f&&f.notr==='1'?`<button type="button" class="sbuy trOffer fdGrey" disabled>🚫 ${escH(String(f.n||'השחקן').slice(0,14))} חסם החלפות</button>`:'<button type="button" class="sbuy trOffer">🔄 הצע החלפה</button>';
+ window.trBtn=f=>arenaOf(state.trophies|0)<3?'<button type="button" class="sbuy trOffer fdGrey" disabled>🔒 החלפות נפתחות בארנה 3</button>':(state.coins|0)<300?'<button type="button" class="sbuy trOffer fdGrey" disabled>🔒 צריך 300 🍌 כדי להחליף</button>':f&&f.tc===0?`<button type="button" class="sbuy trOffer fdGrey" disabled>🔒 ל${escH(String(f.n||'שחקן').slice(0,14))} אין 300 🍌 להחלפה</button>`:f&&f.tr!=null&&arenaOf(f.tr|0)<3?`<button type="button" class="sbuy trOffer fdGrey" disabled>🔒 ${escH(String(f.n||'השחקן').slice(0,14))} עוד לא בארנה 3</button>`:f&&f.notr==='1'?`<button type="button" class="sbuy trOffer fdGrey" disabled>🚫 ${escH(String(f.n||'השחקן').slice(0,14))} חסם החלפות</button>`:'<button type="button" class="sbuy trOffer">🔄 הצע החלפה</button>';
 
  /* PARTY (user 2026-12-11): up to 4 friends; inviter = leader. Invite from a friend's page; the invitee's home shows "כניסה לפארטי של <name>" with V / X. On home the members stand around my monkey (2nd behind right, 3rd behind left, 4th further left; smaller as more join). Leader taps a member: remove / make leader. Members can leave. Polled from Supabase (kofim_pt_get) every 2.5 s on home, 10 s elsewhere. Not inside Claude. */
  const PT={st:null,seen:{},busy:0};window.PT=PT;
@@ -5986,7 +5994,7 @@ socjersey:()=>shB('#2f86ff','#2f86ff',`<path d="M0 15q-21 0-22 12v12q11 4.5 22 4
  window.ptPoll=ptPoll;window.ptRender=()=>ptRender();
  const ptRender=()=>{const st=PT.st||{},H=$('home'),mk=H&&H.querySelector('.h2monk');if(!mk)return;const me=ptMe().id,pt=st.pt,prof=st.prof||{};
   /* invites */
-  let ib=H.querySelector('.ptInv');const inv=(st.inv||[]).filter(i=>!PT.seen[i.from+i.pt]);
+  let ib=H.querySelector('.ptInv');const inv=document.body.classList.contains('onHome')?(st.inv||[]).filter(i=>!PT.seen[i.from+i.pt]&&(!window.ONL||!ONL.fr||ONL.fr.has(i.from))):[];
   if(inv.length){if(!ib){ib=document.createElement('div');ib.className='ptInv';H.appendChild(ib)}const i=inv[0];
    ib.innerHTML=`<span>🎉 כניסה לפארטי של <b>${escH(String(i.n||'חבר').slice(0,20))}</b></span><button type="button" class="ptY" aria-label="הצטרפות">✔</button><button type="button" class="ptN" aria-label="ביטול ההזמנה">✖</button>`;
    ib.querySelector('.ptY').onclick=()=>{PT.seen[i.from+i.pt]=1;SFX.pop&&SFX.pop();ib.remove();ptCall('kofim_pt_answer',{p_from:i.from,p_yes:true})};
@@ -6181,12 +6189,15 @@ socjersey:()=>shB('#2f86ff','#2f86ff',`<path d="M0 15q-21 0-22 12v12q11 4.5 22 4
  window.fqSend=fqSend;
  const FRQ={L:[],seen:{},busy:0};
  const fqPoll=async()=>{if(inClaude()||FRQ.busy||!state.name)return;FRQ.busy=1;try{const me=sbId();const r=await fdRpc('kofim_fq_list',{p_id:me.id,p_tok:me.tok});if(Array.isArray(r)){FRQ.L=r;fqRender()}}catch(e){}finally{FRQ.busy=0}};
+ const fqAns=async(x,yes)=>{FRQ.seen[x.from]=1;FRQ.L=FRQ.L.filter(q=>q.from!==x.from);const me=sbId();const r=await fdRpc('kofim_fq_ans',{p_id:me.id,p_tok:me.tok,p_from:x.from,p_yes:yes}).catch(()=>null);
+   if(yes&&r){FD.list=null;pushSend('facc',x.from);window.achToast&&achToast({head:'👥 חבר חדש!',name:`${String(x.n||'שחקן').slice(0,20)} נוסף לרשימת החברים`,desc:'אפשר לראות בכפתור "החברים שלי"',ic:'👥'})}fqRender();return r};window.fqAns=fqAns;
+ window.FRQL=()=>FRQ.L.filter(x=>!FRQ.seen[x.from]);
+ window.fqLoad=async()=>{if(inClaude()||!state.name)return[];try{const me=sbId();const r=await fdRpc('kofim_fq_list',{p_id:me.id,p_tok:me.tok});if(Array.isArray(r)){FRQ.L=r;fqRender();return window.FRQL()}}catch(e){}return null};
  const fqRender=()=>{const H=$('home');if(!H)return;let c=H.querySelector('.fqInv');const L=FRQ.L.filter(x=>!FRQ.seen[x.from]);
   if(!L.length||H.querySelector('.ptInv:not(.fqInv)')){if(c)c.remove();return}
   const x=L[0];if(!c){c=document.createElement('div');c.className='ptInv fqInv';H.appendChild(c)}if(c.dataset.f===x.from)return;c.dataset.f=x.from;
   c.innerHTML=`<span>👥 בקשת חברות מ<b>${escH(String(x.n||'שחקן').slice(0,20))}</b></span><button type="button" class="ptY" aria-label="אישור">✔</button><button type="button" class="ptN" aria-label="דחייה">✖</button>`;
-  const ans=async yes=>{FRQ.seen[x.from]=1;c.remove();const me=sbId();const r=await fdRpc('kofim_fq_ans',{p_id:me.id,p_tok:me.tok,p_from:x.from,p_yes:yes}).catch(()=>null);
-   if(yes&&r){FD.list=null;pushSend('facc',x.from);window.achToast&&achToast({head:'👥 חבר חדש!',name:`${String(x.n||'שחקן').slice(0,20)} נוסף לרשימת החברים`,desc:'אפשר לראות בכפתור "החברים שלי"',ic:'👥'})}fqRender()};
+  const ans=async yes=>{c.remove();await fqAns(x,yes)};
   c.querySelector('.ptY').onclick=()=>ans(true);c.querySelector('.ptN').onclick=()=>ans(false);try{typeof ptPos==='function'&&ptPos()}catch(e){}};
  if(!inClaude()){setTimeout(fqPoll,4000);setInterval(()=>{if(document.body.classList.contains('onHome')&&!document.hidden)fqPoll()},15000)}
  /* web push */

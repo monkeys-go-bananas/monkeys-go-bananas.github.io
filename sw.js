@@ -1,5 +1,5 @@
 // Network first: always try to get the newest game; use the saved copy only when offline.
-const V='20261215125942';const C='gal-'+V;
+const V='20261215131521';const C='gal-'+V;
 self.addEventListener('install',e=>self.skipWaiting());
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
