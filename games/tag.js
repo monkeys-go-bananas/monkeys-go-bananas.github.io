@@ -120,6 +120,7 @@ window.__GP['tag']=function(c){
      if(e.on&&e.on.mv){/* carried by a moving plank */e.x+=segX(e.on)-(e.on._o||0)}
      e.x+=e.vx*dt;if(e.x<WALL+9){e.x=WALL+9;e.vx=0}if(e.x>WW-WALL-9){e.x=WW-WALL-9;e.vx=0}
      if(e.on){const q=e.on,o=segX(q);if(!solid(q)||e.x<q.x0+o-6||e.x>q.x1+o+6){e.on=null;e.vh=0}}
+     if(e.on){const L0=Math.round(e.h/FH),pd=Math.abs(e.h-L0*FH)<2?pads.find(p=>p.lv===L0&&Math.abs(p.x-e.x)<20):null;if(pd){e.on=null;e.vh=PADV;pd.b=.3;if(e.pi===0){SFX.hop&&SFX.hop(1);FX.ring&&FX.ring(SX(e.x),SY(e.h),{r:46,c:'#22e06b'})}}}
      if(!e.on){const h0=e.h;e.vh-=G*dt;e.h+=e.vh*dt;
       if(e.vh<=0){for(let i=Math.min(NF-1,Math.floor(h0/FH+1e-6));i>=0&&i*FH>=e.h-1;i--){if(i*FH>h0+.01||i*FH<e.h)continue;const q=segAt(i,e.x);if(!q)continue;
         e.h=i*FH;e.vh=0;e.on=q;e.sq=.15;
