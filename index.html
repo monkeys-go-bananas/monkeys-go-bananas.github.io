@@ -2492,7 +2492,7 @@ const GLOAD=id=>{if(!GSPLIT[id]||window.__GP[id])return Promise.resolve();return
      {name:'פינה',pts:[[16,16],[46,16],[48,74],[84,80],[86,124],[16,124]],grass:'#d9c27a'},
      {name:'נחש',pts:[[16,16],[84,16],[84,44],[34,48],[34,70],[84,74],[84,124],[16,124]],grass:'#4fb08a'},
      {name:'מחומש',pts:[[50,12],[88,58],[72,128],[28,128],[12,58]],grass:'#9bc95a'}];
-    TRACKS.forEach(t=>t.pts=t.pts.map(([a,b])=>[b,a]));const WX=140,WY=100,VF=.45,BM=6;/* landscape: x<->y */
+    TRACKS.forEach(t=>t.pts=t.pts.map(([a,b])=>[b,100-a]));const WX=140,WY=100,VF=.45,BM=6;/* landscape: x<->y */
     // random track, never the same as last time on this device
     let lastT=-1;try{lastT=+(localStorage.getItem('minigames.lastTrack')??-1)}catch(e){}
     const pick=[0,1,2,3,4].filter(i=>c.room||i!==lastT),TI=c.room&&M&&M.room?Math.floor(frRng((M.room.seed^(M.k+11)*40503)>>>0)()*5):pick[Math.floor(Math.random()*pick.length)],T=TRACKS[TI];try{localStorage.setItem('minigames.lastTrack',TI)}catch(e){}
@@ -2605,7 +2605,7 @@ const GLOAD=id=>{if(!GSPLIT[id]||window.__GP[id])return Promise.resolve();return
      let nf=fwd+(thr>0?thr*28:thr*(fwd>0?60:25))*dt+(bo&&!off?18*dt:0);if(thr>0&&nf>mx*thr)nf-=(nf-mx*thr)*dt*3;if(nf>mx)nf=mx;nf*=1-dt*(thr===0?1.2:.4);if(nf<-12)nf=-12;
      const grip=off?4:thr>.5?1.1+2.6*(1-Math.min(1,sp/MAXV)):3.4;const nl=lat*Math.exp(-dt*grip);cr.lat=nl;cr.thr=thr;
      const nfx=Math.cos(cr.a),nfy=Math.sin(cr.a);cr.vx=nfx*nf-nfy*nl;cr.vy=nfy*nf+nfx*nl;cr.x+=cr.vx*dt;cr.y+=cr.vy*dt;
-     cr.x=Math.max(-2,Math.min(102,cr.x));cr.y=Math.max(-2,Math.min(142,cr.y));
+     cr.x=Math.max(-2,Math.min(WX+2,cr.x));cr.y=Math.max(-2,Math.min(WY+2,cr.y));
      {const sd=WALL[ni];if(sd){const a=dir(ni),nx=-Math.sin(a)*sd,ny=Math.cos(a)*sd,o=(cr.x-C[ni][0])*nx+(cr.y-C[ni][1])*ny,lim=WOFF-1.6;
       if(o>lim){cr.x-=nx*(o-lim);cr.y-=ny*(o-lim);const vn=cr.vx*nx+cr.vy*ny;if(vn>0){cr.vx-=nx*vn*1.4;cr.vy-=ny*vn*1.4;cr.vx*=.85;cr.vy*=.85;
        if(SPIKE[ni]&&vn>4&&!(cr.stun>0)&&!((cr.spk||0)>t)){cr.spk=t+1.6;hitCar(cr)}if(vn>6&&cr.pi===0)thud(vn);if(vn>6)for(let q=0;q<6;q++)dust.push({x:cr.x+nx*1.5,y:cr.y+ny*1.5,vx:rnd(-12,12)-nx*8,vy:rnd(-12,12)-ny*8,r:.5,life:.3,col:'#ffd23f'})}}}}
