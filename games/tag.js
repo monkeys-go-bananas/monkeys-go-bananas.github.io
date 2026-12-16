@@ -225,7 +225,7 @@ window.__GP['tag']=function(c){
     let lcT=0;
     const caught=(by,t)=>{if(phase!=='play'&&phase!=='cd'&&phase!=='intro')return;if(t!=null)rt=t;if(LV&&t==null)LV.msg('c',{r:round,by:gs(by.pi),t:rt});tm[run.pi]=rt;if(by.pi===0){myC++;if(myC===3&&window.unlockAch)setTimeout(()=>unlockAch(SUN?'tag_sun_ult':'tag_ult'),900)}phase='end';pt=0;banner=run.pi===0?'נתפסת!':by.pi===0?'תפסת אותו!':`${NAMES[by.pi]} תפס!`;banner2=`זמן בריחה: ${sec(rt)}`;
      FX.shake&&FX.shake(.35);FX.burst&&FX.burst(SX(run.x),SY(run.h+28),{n:22,c:['#ffd23f','#fff',by.col],sp:240});SFX.boom&&SFX.boom();liveCards()};
-    const frame=now=>{if(!c.alive()){off();return}const dt=Math.min(.033,(now-last)/1000);last=now;if(A.clientWidth>0&&A.clientHeight>0&&(Math.round(A.clientWidth*dpr)!==cv.width||Math.round(A.clientHeight*dpr)!==cv.height))fit();
+    const frame=now=>{if(!c.alive()){off();return}const dt=Math.min(.034,(now-last)/1000);last=now;if(A.clientWidth>0&&A.clientHeight>0&&(Math.round(A.clientWidth*dpr)!==cv.width||Math.round(A.clientHeight*dpr)!==cv.height))fit();
      if(!ended){pt+=dt;
       if(phase==='intro'&&pt>1.8){phase='cd';pt=0}
       else if(phase==='cd'&&pt>=3){phase='play';pt=0;SFX.go&&SFX.go()}

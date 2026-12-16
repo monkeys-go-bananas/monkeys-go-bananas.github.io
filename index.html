@@ -1041,7 +1041,7 @@ addEventListener('load',()=>set(100));const tick=()=>{const el=Date.now()-t0;if(
 {
 /* phone heat (user 2026-12-14, checklist 14): PHONE = touch device; only phones get the lighter drawing, computers keep everything as it was */window.PHONE=matchMedia('(pointer:coarse)').matches;if(window.PHONE)document.documentElement.classList.add('phone');
 /* SPLIT LOADER (2026-12-14, checklist 17): mini-games listed in GSPLIT keep only their metadata here; their play() lives in games/<id>.js and is loaded on demand (preloaded during the match intro). */
-window.__GP=window.__GP||{};const GSPLIT=/*GS*/{"cats":"2add31c4","dash":"9c2a822f","tag":"c08feaf2","troom":"2117a3cf","drill":"79f60b26"}/*GS*/,GLP={};
+window.__GP=window.__GP||{};const GSPLIT=/*GS*/{"cats":"2add31c4","dash":"bd902092","tag":"261beff1","troom":"2117a3cf","drill":"79f60b26"}/*GS*/,GLP={};
 const GLOAD=id=>{if(!GSPLIT[id]||window.__GP[id])return Promise.resolve();return GLP[id]||(GLP[id]=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='games/'+id+'.js?v='+GSPLIT[id];sc.onload=()=>window.__GP[id]?res():(delete GLP[id],rej(new Error('bad '+id)));sc.onerror=()=>{delete GLP[id];sc.remove();rej(new Error('load '+id))};document.head.appendChild(sc)}))};
  // ---------- state (saved on this device) ----------
  const KEY='minigames.v1';
@@ -1266,16 +1266,17 @@ const GLOAD=id=>{if(!GSPLIT[id]||window.__GP[id])return Promise.resolve();return
   const place=async()=>{qT=0;const b=box();if(!b)return;const sv=b.querySelector(':scope>svg');if(!sv||!document.body.classList.contains('onHome'))return;const r=sv.getBoundingClientRect(),br=b.getBoundingClientRect();if(r.width<20||r.height<20)return;
    const sc=Math.min(2.5,devicePixelRatio||2),cw=Math.round(r.width*sc),ch=Math.round(r.height*sc),key=sv.innerHTML.length+'|'+sv.innerHTML.slice(0,4000)+sv.innerHTML.slice(-4000)+'|'+cw+'x'+ch;
    let o=HP.c.get(key);if(!o){try{o=await bake(sv,key,cw,ch)}catch(e){HP.err=String(e&&e.message||e);return}if(!o||b.querySelector(':scope>svg')!==sv)return}
-   if(getComputedStyle(b).position==='static')b.style.position='relative';let w=b.querySelector(':scope>.hmSprW');if(!w){w=document.createElement('div');w.className='hmSprW';w.innerHTML='<div class="sh"></div><div class="fr"></div>';b.appendChild(w)}
-   Object.assign(w.style,{left:(r.left-br.left)+'px',top:(r.top-br.top)+'px',width:r.width+'px',height:r.height+'px',transform:getComputedStyle(sv).transform,transformOrigin:getComputedStyle(sv).transformOrigin});
+   let w=b.querySelector(':scope>.hmSprW');if(!w){w=document.createElement('div');w.className='hmSprW';w.innerHTML='<div class="sh"></div><div class="fr"></div>';b.appendChild(w)}
+   w._sv=sv;w._sz=cw+'x'+ch;pos(w);
    for(const d of w.children){d.style.backgroundImage=`url(${o.url})`;d.style.backgroundSize=`${o.W/sc}px ${o.H/sc}px`}w._o=o;w._sc=sc;w._i=-1;on=w;frame(true);show(b,false)};
+  const pos=w=>{const sv=w._sv,r=sv.getBoundingClientRect(),op=w.offsetParent||document.body,o=op.getBoundingClientRect();w._r=r.left+','+r.top+','+r.width+','+r.height;Object.assign(w.style,{left:(r.left-o.left-op.clientLeft+op.scrollLeft)+'px',top:(r.top-o.top-op.clientTop+op.scrollTop)+'px',width:r.width+'px',height:r.height+'px'})};
   const frame=force=>{const w=on;if(!w||!w.isConnected||!w._o)return;const o=w._o,sc=w._sc,i=Math.floor(performance.now()/1000*FPS)%N;if(i===w._i&&!force)return;
    const pos=`${-(i%o.cols)*o.cw/sc}px ${-Math.floor(i/o.cols)*o.ch/sc}px`;w.lastChild.style.backgroundPosition=pos;if(w._i<0)w.firstChild.style.backgroundPosition=`0px 0px`;w._i=i};
   const kick=()=>{const b=box();if(b){show(b,true);on=null}clearTimeout(qT);qT=setTimeout(place,900)};
   let mo=null,ob=null;const watch=()=>{const b=box();if(b&&b!==ob){ob=b;mo&&mo.disconnect();mo=new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.localName==='svg'){kick();return}});mo.observe(b,{childList:true})}};
   addEventListener('resize',()=>{if(on)kick()});
   setInterval(()=>{if(document.hidden)return;watch();const b=box();if(!b)return;const home=document.body.classList.contains('onHome');
-   if(on&&on.isConnected&&home&&on.checkVisibility&&on.checkVisibility({visibilityProperty:true,opacityProperty:true})){const r=on.getBoundingClientRect();if(r.right>0&&r.left<innerWidth)frame()}
+   if(on&&on.isConnected&&home&&on.checkVisibility&&on.checkVisibility({visibilityProperty:true,opacityProperty:true})){const r=on.getBoundingClientRect();if(r.right>0&&r.left<innerWidth){const sv=on._sv;if(!sv||!sv.isConnected){kick();return}const q=sv.getBoundingClientRect(),sc=on._sc;if(Math.round(q.width*sc)+'x'+Math.round(q.height*sc)!==on._sz){kick();return}if(q.left+','+q.top+','+q.width+','+q.height!==on._r)pos(on);frame()}}
    else if(!on&&home&&!qT)kick()},1000/FPS);
   qT=0}
  const sqFrame=(fr,bg,h,hh)=>{hh=hh||h;const id='fq'+(FQ++),m=h*.5;return[fzWrap('b',bg,`<defs><clipPath id="${id}"><rect x="${-h}" y="${-hh}" width="${2*h}" height="${2*hh}" rx="${(h*.2).toFixed(1)}"/></clipPath></defs><g clip-path="url(#${id})"><g transform="scale(${(Math.max(h,hh)*1.45/15).toFixed(3)})">${FBG_SVG(bg,15)}</g></g>`,[-h,-hh,2*h,2*hh],h,hh),fzWrap('r',fr,FR_SQ(fr,h,hh),[-h-m,-hh-m,2*h+2*m,2*hh+2*m],h,hh)]};
@@ -1954,7 +1955,7 @@ const GLOAD=id=>{if(!GSPLIT[id]||window.__GP[id])return Promise.resolve();return
    play(c){let n=10,bomb=null,bombs=[],ended=false;const A=c.arena,SUN=!!c.sun;
     // sun version (user): balloon and bombs fly fast and bounce off the walls; 2 moving bombs for every balloon
     let ammo=10,score=0,cur=null,hud=null;const movers=[];const mv=b=>{const a=rnd(0,Math.PI*2),sp=rnd(320,440);movers.push({b,x:parseFloat(b.style.left),y:parseFloat(b.style.top),vx:Math.cos(a)*sp,vy:Math.sin(a)*sp})};
-    if(SUN){let last=performance.now();const tick=now=>{if(!c.alive())return;const dt=Math.min(.033,(now-last)/1000);last=now;
+    if(SUN){let last=performance.now();const tick=now=>{if(!c.alive())return;const dt=Math.min(.034,(now-last)/1000);last=now;
      if(!ended){const w=A.clientWidth-76,h=A.clientHeight-112-118;for(let i=movers.length-1;i>=0;i--){const m=movers[i];if(!m.b.isConnected){movers.splice(i,1);continue}
       m.x+=m.vx*dt;m.y+=m.vy*dt;if(m.x<0){m.x=0;m.vx=Math.abs(m.vx)}if(m.x>w){m.x=w;m.vx=-Math.abs(m.vx)}if(m.y<0){m.y=0;m.vy=Math.abs(m.vy)}if(m.y>h){m.y=h;m.vy=-Math.abs(m.vy)}
       m.b.style.left=m.x+'px';m.b.style.top=m.y+'px'}}requestAnimationFrame(tick)};requestAnimationFrame(tick)}
@@ -2497,7 +2498,7 @@ const GLOAD=id=>{if(!GSPLIT[id]||window.__GP[id])return Promise.resolve();return
      end(res){if(!c.room){c.after(1500,()=>{off();c.done(res)});return}SPC.res=res;c.after(1500,()=>{SPC.on=1;SPC.t0=t})},
      tick(){if(!SPC.on)return;const q=SPC.tg();if(!q||t-SPC.t0>120){SPC.on=0;off();c.done(SPC.res);return}c.info(`👀 צופים ב${PLAYERS[q.j+1].name} · הקישו כדי להחליף`)}};
     A.addEventListener('pointerdown',()=>{if(SPC.on)SPC.next()});
-    const frame=now=>{if(!c.alive()){off();return}const dt=Math.min(.033,(now-last)/1000);last=now;if(A.clientWidth>0&&A.clientHeight>0&&(A.clientWidth!==A._fw||A.clientHeight!==A._fh))fit();/* height too: a stale canvas height stretched the picture, so touches and joysticks were off (user) */
+    const frame=now=>{if(!c.alive()){off();return}const dt=Math.min(.034,(now-last)/1000);last=now;if(A.clientWidth>0&&A.clientHeight>0&&(A.clientWidth!==A._fw||A.clientHeight!==A._fh))fit();/* height too: a stale canvas height stretched the picture, so touches and joysticks were off (user) */
      if(!ended){t+=dt;const k=input(),ground=p.on!==null,MAXV=340,acc=ground?1500:900;
       if(k.l){p.vx-=acc*dt;p.face=-1}if(k.r){p.vx+=acc*dt;p.face=1}
       if(!k.l&&!k.r&&ground){const f=1400*dt;p.vx=Math.abs(p.vx)<=f?0:p.vx-Math.sign(p.vx)*f}
@@ -2728,7 +2729,7 @@ const GLOAD=id=>{if(!GSPLIT[id]||window.__GP[id])return Promise.resolve();return
     const finish=()=>{ended=true;off();const rest=cars.filter(cr=>!cr.done).sort((a,b)=>b.lap*NPT+b.idx-(a.lap*NPT+a.idx));
      const order=[...finished.map(cr=>({pi:cr.pi,t:cr.done})),...rest.map(cr=>({pi:cr.pi,t:null,lap:cr.lap}))];const me=order.findIndex(o=>o.pi===0)+1;
      c.stop();c.info(me===1?'ניצחת במרוץ!':`סיימת במקום ${me}`);c.after(1600,()=>c.done({order}))};
-    const frame=now=>{if(!c.alive()){off();return}const dt=Math.min(.033,(now-last)/1000);last=now;if(A.clientWidth>0&&A.clientHeight>0&&(Math.round(A.clientWidth*dpr)!==cv.width||Math.round(A.clientHeight*dpr)!==cv.height))fit();/* height too: a stale canvas height stretched the picture, so touches and joysticks were off (user) */
+    const frame=now=>{if(!c.alive()){off();return}const dt=Math.min(.034,(now-last)/1000);last=now;if(A.clientWidth>0&&A.clientHeight>0&&(Math.round(A.clientWidth*dpr)!==cv.width||Math.round(A.clientHeight*dpr)!==cv.height))fit();/* height too: a stale canvas height stretched the picture, so touches and joysticks were off (user) */
      // start (user's idea): a traffic light goes red, yellow, then green and the race starts
      fartT=Math.max(0,fartT-dt);
      if(light<LT){const ph=light<1.2?0:1;light+=dt;const nph=light<1.2?0:light<LT?1:2;if(nph!==ph||light===dt){if(nph<2)SFX.pluck(nph?440:330,.35);else{SFX.pluck(660,.5);SFX.pluck(880,.5)}}c.info(`מסלול: ${T.name} · מתכוננים…`)}
@@ -2858,7 +2859,7 @@ const GLOAD=id=>{if(!GSPLIT[id]||window.__GP[id])return Promise.resolve();return
      else{hz.front-=JV*dt;if(hz.front+JL<camX-40){hz=null;nextHz=rnd(4,7)}}};
     // intro (user's idea): show the finish, race back along the course to the monkey, then 3-2-1
     const IN=5;let lastN=0;camX=LEN-VW;
-    const frame=now=>{if(!c.alive()){off();return}const dt=Math.min(.033,(now-last)/1000);last=now;if(A.clientWidth>0&&A.clientHeight>0&&(Math.round(A.clientWidth*dpr)!==cv.width||Math.round(A.clientHeight*dpr)!==cv.height))fit();/* height too: a stale canvas height stretched the picture, so touches and joysticks were off (user) */
+    const frame=now=>{if(!c.alive()){off();return}const dt=Math.min(.034,(now-last)/1000);last=now;if(A.clientWidth>0&&A.clientHeight>0&&(Math.round(A.clientWidth*dpr)!==cv.width||Math.round(A.clientHeight*dpr)!==cv.height))fit();/* height too: a stale canvas height stretched the picture, so touches and joysticks were off (user) */
      if(intro<IN){intro+=dt;const k=Math.max(0,Math.min(1,(intro-.6)/1.4)),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;camX=(LEN-VW)*(1-e);
       const n=Math.ceil(IN-intro);if(intro>2&&n!==lastN){lastN=n;SFX.click()}c.info(intro<2?'קו הסיום':'מתכוננים…');if(intro>=IN){SFX.hop(1)}}
      if(intro>=IN&&c.room)c.room.pos({x:p.x,y:p.y,qx:p.rope?p.rope.q.x:-1,qy:p.rope?p.rope.q.y:0});
@@ -3019,7 +3020,7 @@ const GLOAD=id=>{if(!GSPLIT[id]||window.__GP[id])return Promise.resolve();return
      x.fillStyle='#9fe3ff';x.beginPath();x.arc(0,-4,13,0,7);x.fill();mhead(x,0,-3,9);x.strokeStyle='#ffffffaa';x.lineWidth=2;x.beginPath();x.arc(0,-4,13,3.6,4.6);x.stroke();x.restore()};
     let shipDead=false;const hitShip=()=>{if(ended)return;{const[fx,fy]=W2(ship.x,ship.y);FX.boom(fx,fy,{r:90,sh:1,fc:'#ffb0a0',fa:.5})}booms.push({x:ship.x,y:ship.y,t:0,big:1});SFX.boom();shipDead=true;end('בננה פגעה בחללית! פסילה',true)};
     startLv();
-    const frame=now=>{if(!c.alive()){removeEventListener('keydown',kd);removeEventListener('keyup',kd);return}const dt=Math.min(.033,(now-last)/1000);last=now;
+    const frame=now=>{if(!c.alive()){removeEventListener('keydown',kd);removeEventListener('keyup',kd);return}const dt=Math.min(.034,(now-last)/1000);last=now;
      if(A.clientWidth!==AW||A.clientHeight!==AH)fit();
      if(!ended){t+=dt;if(t>=LIMIT)end('הזמן נגמר');if(!ended)c.left(LIMIT-t);
       const SP=700;if(SJ.m){ship.tx+=SJ.m.dx*560*dt;ship.ty+=SJ.m.dy*560*dt}if(keys.ArrowLeft)ship.tx-=SP*dt;if(keys.ArrowRight)ship.tx+=SP*dt;if(keys.ArrowUp)ship.ty-=SP*dt;if(keys.ArrowDown)ship.ty+=SP*dt;ship.tx=Math.max(26,Math.min(W-26,ship.tx));ship.ty=Math.max(YMIN,Math.min(YMAX,ship.ty));ship.x+=(ship.tx-ship.x)*Math.min(1,dt*24);ship.y+=(ship.ty-ship.y)*Math.min(1,dt*24);
@@ -3286,7 +3287,7 @@ const GLOAD=id=>{if(!GSPLIT[id]||window.__GP[id])return Promise.resolve();return
       if(j){const tx=me.x+j.dx*GRR,ty=me.y+j.dy*GRR;x.save();x.translate(OX,OY);x.scale(S,S);x.strokeStyle='#ff3b3bcc';x.lineWidth=3;x.setLineDash([8,6]);x.beginPath();x.moveTo(me.x,me.y);x.lineTo(tx,ty);x.stroke();x.beginPath();x.arc(tx,ty,GR,0,7);x.stroke();x.setLineDash([]);x.restore()}}
      mini();x.setTransform(dpr,0,0,dpr,0,0);if(touch){for(const [s,bx] of [['m',80],['a',AW-80]]){const j=J[s],ox=j?j.ox:bx,oy=j?j.oy:AH-80;x.globalAlpha=j?.5:.22;x.fillStyle='#fff';x.beginPath();x.arc(ox,oy,50,0,7);x.fill();x.globalAlpha=j?.85:.4;x.fillStyle=s==='a'?'#ff5d5d':'#fff';x.beginPath();x.arc(ox+(j?j.dx*50:0),oy+(j?j.dy*50:0),22,0,7);x.fill();x.globalAlpha=1}}
      if(msg){msg.life-=1/60;x.font='700 22px Fredoka,sans-serif';x.textAlign='center';x.direction='rtl';x.lineWidth=5;x.strokeStyle='#000b';x.strokeText(msg.s,AW/2,AH*.2+20);x.fillStyle='#fff';x.fillText(msg.s,AW/2,AH*.2+20);x.direction='ltr';if(msg.life<=0)msg=null}};
-    const frame=now=>{if(!c.alive()){off();return}const dt=Math.min(.033,(now-last)/1000);last=now;if(A.clientWidth>0&&A.clientHeight>0&&(Math.round(A.clientWidth*dpr)!==cv.width||Math.round(A.clientHeight*dpr)!==cv.height))fit();/* height too: a stale canvas height stretched the picture, so touches and joysticks were off (user) */
+    const frame=now=>{if(!c.alive()){off();return}const dt=Math.min(.034,(now-last)/1000);last=now;if(A.clientWidth>0&&A.clientHeight>0&&(Math.round(A.clientWidth*dpr)!==cv.width||Math.round(A.clientHeight*dpr)!==cv.height))fit();/* height too: a stale canvas height stretched the picture, so touches and joysticks were off (user) */
      for(let k=0;k<3;k++)step(dt/3);if(c.room){const st=m=>({x:Math.round(m.x),y:Math.round(m.y),a:+m.a.toFixed(3),f:m.fc|0,dd:m.dead>0?1:0,w:m.w}),o=st(P[0]);if(LV&&LV.host){o.B={};for(const q of P)if(q.i&&!LV.real(q.i))o.B[gsS(q.i)]=st(q)}c.room.pos(o)}draw();requestAnimationFrame(frame)};
     requestAnimationFrame(frame)}},
   {id:'socc',tag:'נסעו לתוך הכדור והכניסו גולים!',sunTag:'עד 5 גולים, בחירת מכונית ובוסט.',ctlPh:'שמים אצבע בכל מקום וגוררים לכיוון שרוצים לנסוע, והמכונית פונה ונוסעת לשם. גוררים לכיוון ההפוך מהמכונית כדי לנסוע ברוורס.',ctlPC:'↑ נוסעים קדימה, ↓ אחורה, ← → מסובבים את ההגה (או W A S D).',sunCtlPh:'מחזיקים את הכפתור הכתום בפינה לבוסט.',sunCtlPC:'רווח או Shift לבוסט.',arena:3,name:'כדורגל מכוניות',noClock:true,wide:true,showBots:true,prow:true,
@@ -3453,7 +3454,7 @@ const GLOAD=id=>{if(!GSPLIT[id]||window.__GP[id])return Promise.resolve();return
     let pick=SUN?5:0,pv=null;if(SUN){freeze=99;pv=document.createElement('div');pv.style.cssText='position:absolute;inset:0;display:grid;place-items:center;background:#0008;z-index:5;direction:rtl';
      pv.innerHTML=`<div style="background:#1d2340ee;border-radius:20px;padding:12px 14px;text-align:center;color:#fff;box-shadow:0 8px 24px #0008"><div style="font-weight:700;font-size:20px">בחרו מכונית <span id="kpT">5</span></div><div style="display:flex;gap:8px;margin-top:10px">${Object.entries(KT).map(([k,w])=>`<button type="button" data-k="${k}" style="width:96px;padding:8px 4px;border-radius:14px;border:3px solid ${k==='car'?'#ffd23f':'#fff4'};background:${k==='car'?'#5a4a10':'#2d3566'};color:#fff;font:700 14px Fredoka,sans-serif;cursor:pointer"><div style="font-size:30px">${w.ic}</div>${w.n}<div style="font-size:10.5px;opacity:.8;font-weight:500">${w.d}</div></button>`).join('')}</div></div>`;
      A.appendChild(pv);pv.querySelectorAll('button').forEach(b=>b.onclick=e=>{e.stopPropagation();me.kt=b.dataset.k;SFX.click&&SFX.click();pv.querySelectorAll('button').forEach(q=>{q.style.borderColor=q===b?'#ffd23f':'#fff4';q.style.background=q===b?'#5a4a10':'#2d3566'})})}
-    const frame=now=>{if(!c.alive()){off();return}const dt=Math.min(.033,(now-last)/1000);last=now;if(A.clientWidth>0&&A.clientHeight>0&&(Math.round(A.clientWidth*dpr)!==cv.width||Math.round(A.clientHeight*dpr)!==cv.height))fit();/* height too: a stale canvas height stretched the picture, so touches and joysticks were off (user) */
+    const frame=now=>{if(!c.alive()){off();return}const dt=Math.min(.034,(now-last)/1000);last=now;if(A.clientWidth>0&&A.clientHeight>0&&(Math.round(A.clientWidth*dpr)!==cv.width||Math.round(A.clientHeight*dpr)!==cv.height))fit();/* height too: a stale canvas height stretched the picture, so touches and joysticks were off (user) */
      if(pick>0){pick-=dt;const e=pv&&pv.querySelector('#kpT');if(e)e.textContent=Math.max(1,Math.ceil(pick));if(pick<=0){if(pv){pv.remove();pv=null}freeze=1.3;msg={s:`הקבוצה שלך: ${TN[0]}, עם ${P[mate].nm} · ${KT[me.kt].n}`,life:2.2,col:TC[0]}}}
      for(let k=0;k<3;k++)step(dt/3);if(c.room){const st=q=>{const f=LV&&LV.host&&q!==me?0:0;return{x:+q.x.toFixed(1),y:+q.y.toFixed(1),a:+q.a.toFixed(3),vx:+q.vx.toFixed(1),vy:+q.vy.toFixed(1),b:q.bo?1:0,k:q.kt}},o=st(me);if(LV&&LV.host){o.bx=+ball.x.toFixed(1);o.by=+ball.y.toFixed(1);o.bvx=+ball.vx.toFixed(1);o.bvy=+ball.vy.toFixed(1);o.B={};for(const q of P)if(q.i&&!LV.real(q.i))o.B[LV.seat(q.i)]=st(q)}c.room.pos(o)}tick(dt);draw();requestAnimationFrame(frame)};
     requestAnimationFrame(frame)}},
@@ -3622,7 +3623,7 @@ const GLOAD=id=>{if(!GSPLIT[id]||window.__GP[id])return Promise.resolve();return
      gear(x,2,-43,10,true,undefined,['hand']);if(snork){x.fillStyle='#9fe3ffcc';x.fillRect(-2,-47,12,6);x.strokeStyle='#ff8a1f';x.lineWidth=3;x.beginPath();x.moveTo(-6,-40);x.lineTo(-8,-58);x.stroke()}
      x.restore()};
     const frame=now=>{if(!c.alive()){removeEventListener('keydown',kd);removeEventListener('keyup',kd);return}
-     const dt=Math.min(.033,(now-last)/1000);last=now;if(AW!==A.clientWidth||AH!==A.clientHeight)fit();
+     const dt=Math.min(.034,(now-last)/1000);last=now;if(AW!==A.clientWidth||AH!==A.clientHeight)fit();
      if(!ended){t+=dt;jb=Math.max(0,jb-dt);tb=Math.max(0,tb-dt);if(holdUp)jb=.14/* stick held up = keeps jumping */}
      if(banner){banner.life-=dt;if(banner.life<=0){banner=null;if(banner===null&&L&&pl.done)0}}
      const hard=banner&&!banner.soft,go=!ended&&!hard&&!pl.dead;
@@ -3813,7 +3814,7 @@ const GLOAD=id=>{if(!GSPLIT[id]||window.__GP[id])return Promise.resolve();return
      // flag in the player's colour for the highest monkey(s) at the end (user)
      if(L.flag){x.strokeStyle='#7a4a24';x.lineWidth=5;x.beginPath();x.moveTo(8,-18);x.lineTo(16,-34);x.stroke();x.strokeStyle='#ddd';x.lineWidth=2.5;x.beginPath();x.moveTo(17,-22);x.lineTo(17,-74);x.stroke();const wv=Math.sin(t*6)*3;x.fillStyle=L.col;x.strokeStyle='#0b0826';x.lineWidth=1.5;x.beginPath();x.moveTo(18,-74);x.quadraticCurveTo(30,-70+wv,42,-66);x.quadraticCurveTo(30,-61-wv,18,-56);x.closePath();x.fill();x.stroke()}
      mhead(x,0,-34,13,L.col,L.eq);x.restore()};
-    const frame=now=>{if(!c.alive()){removeEventListener('keydown',kd);return}const dt=Math.min(.033,(now-last)/1000);last=now;if(A.clientWidth!==AW||A.clientHeight!==AH)fit();
+    const frame=now=>{if(!c.alive()){removeEventListener('keydown',kd);return}const dt=Math.min(.034,(now-last)/1000);last=now;if(A.clientWidth!==AW||A.clientHeight!==AH)fit();
      if(c.tut&&!c.tutB){c.tutB=1;c.tut.ev('begin',{mine:W2(CW/2,GROUND-90)})}
      t+=dt;if(!ended)for(const L of lanes)L.gv=gL(L);if(!ended){for(let k=0;k<2;k++)MT.Engine.update(eng,dt*500);
       for(const L of lanes){L.stack=L.stack.filter(b=>{if(b.position.y>H+80){MT.Composite.remove(eng.world,b);if(L.drop===b){L.drop=null;L.wait=.5}if(!L.i&&!ended){SFX.boom&&SFX.boom()}return false}return true});
@@ -4057,7 +4058,7 @@ const GLOAD=id=>{if(!GSPLIT[id]||window.__GP[id])return Promise.resolve();return
      // helmet with red and yellow stripes (user), unless the player wears a hat from the shop
      /* user 2026-12-10: the cannon helmet always, the worn hat and glasses are hidden */
      {x.save();x.beginPath();x.arc(0,-16.5,8.6,Math.PI,0);x.closePath();x.clip();x.fillStyle='#ff3b3b';x.fillRect(-9,-26,18,10);x.fillStyle='#ffd23f';x.fillRect(-9,-26,5,10);x.fillRect(4,-26,5,10);x.fillRect(-1.6,-26,3.2,10);x.restore();x.fillStyle='#ffd23f';x.fillRect(-9.4,-17.4,18.8,2);x.strokeStyle='#1d2340';x.lineWidth=.9;x.beginPath();x.arc(0,-16.5,8.6,Math.PI,0);x.closePath();x.stroke();}gear(x,0,-14,7.5,true,undefined,['hat','eyes']);x.restore()};
-    const frame=now=>{if(!c.alive())return;const dt=Math.min(.033,(now-last)/1000);last=now;t+=dt;if(A.clientWidth>0&&A.clientHeight>0&&(Math.round(A.clientWidth*dpr)!==cv.width||Math.round(A.clientHeight*dpr)!==cv.height))fit();/* height too: a stale canvas height stretched the picture, so touches and joysticks were off (user) */
+    const frame=now=>{if(!c.alive())return;const dt=Math.min(.034,(now-last)/1000);last=now;t+=dt;if(A.clientWidth>0&&A.clientHeight>0&&(Math.round(A.clientWidth*dpr)!==cv.width||Math.round(A.clientHeight*dpr)!==cv.height))fit();/* height too: a stale canvas height stretched the picture, so touches and joysticks were off (user) */
      // the monkey walks in from the left and climbs into the cannon
      if(st==='walk'){m.x+=6*dt;if(m.x>=-1.2){st='climb';angT=0}}
      else if(st==='climb'){angT+=dt;const u=Math.min(1,angT/.6);m.x=-1.2+1.2*u;m.y=1.2+(PIV.y-1.2+.4)*Math.sin(u*Math.PI/2);if(u>=1){st='aim';angT=0;c.info('לחצו כדי לעצור את הקנה')}}
@@ -4415,7 +4416,7 @@ const GLOAD=id=>{if(!GSPLIT[id]||window.__GP[id])return Promise.resolve();return
      for(const f of fx){f.life-=1/60;f.x+=f.vx/60;f.y+=f.vy/60;f.vx*=.95;f.vy*=.95;x.globalAlpha=Math.max(0,f.life/.8);x.fillStyle=f.col;x.fillRect(f.x,f.y,f.sz,f.sz);x.globalAlpha=1}fx=fx.filter(f=>f.life>0);
      if(msg&&msg.txt){msg.t-=1/60;x.globalAlpha=Math.min(1,msg.t*2);x.font='700 26px Fredoka,sans-serif';x.textAlign='center';x.lineWidth=6;x.strokeStyle='#1d2340';x.fillStyle='#fff';x.strokeText(msg.txt,WW/2,70);x.fillText(msg.txt,WW/2,70);x.globalAlpha=1;if(msg.t<=0)msg=null}
      if(t<2.5){x.globalAlpha=Math.min(1,(2.5-t)*1.5);x.font='700 34px Fredoka,sans-serif';x.textAlign='center';x.lineWidth=7;x.strokeStyle='#1d2340';x.fillStyle='#ffd23f';x.strokeText('מסלול: '+C.name,WW/2,WH/2);x.fillText('מסלול: '+C.name,WW/2,WH/2);x.globalAlpha=1}};
-    const frame=now=>{if(!c.alive())return;const dt=Math.min(.033,(now-last2)/1000);last2=now;if(A.clientWidth>0&&A.clientHeight>0&&(Math.round(A.clientWidth*dpr)!==cv.width||Math.round(A.clientHeight*dpr)!==cv.height))fit();
+    const frame=now=>{if(!c.alive())return;const dt=Math.min(.034,(now-last2)/1000);last2=now;if(A.clientWidth>0&&A.clientHeight>0&&(Math.round(A.clientWidth*dpr)!==cv.width||Math.round(A.clientHeight*dpr)!==cv.height))fit();
      if(!ended){t+=dt;for(let k=0;k<6;k++)if(!inHole)step(dt/6);if(c.room)c.room.pos({x:ball.x,y:ball.y,h:inHole?1:0,n:strokes});
       if(!ended&&!moving()){if(strokes>=SHOTS&&!secR)finish(false);else{
        // walk to the ball around walls and bumpers (user: the monkey may not cross anything the ball can't)
@@ -4429,7 +4430,7 @@ const GLOAD=id=>{if(!GSPLIT[id]||window.__GP[id])return Promise.resolve();return
  ];
 
  // ---------- match flow ----------
- let M=null,timers=[];/* user 2026-12-11: achievements, secret items and missions only in a regular full match */const realM=()=>!!M&&(!M.room||!!M.room.mm)&&(!!state.tester&&(M.practice||M.train||M.tutor||!M.test)||!(M.test||M.train||M.tutor||M.practice));window.realM=realM;
+ let M=null,timers=[];window.__curG=()=>{const g=M&&M.games&&M.games[M.k];return g?g.id:null};/* user 2026-12-11: achievements, secret items and missions only in a regular full match */const realM=()=>!!M&&(!M.room||!!M.room.mm)&&(!!state.tester&&(M.practice||M.train||M.tutor||!M.test)||!(M.test||M.train||M.tutor||M.practice));window.realM=realM;
  const clear=()=>{timers.forEach(t=>{clearTimeout(t);clearInterval(t)});timers=[]};
  const body=$('mbody');
  const btn=(txt,fn)=>{const b=document.createElement('button');b.className='btn big';b.type='button';b.textContent=txt;b.onclick=fn;body.appendChild(b)};
@@ -6550,8 +6551,9 @@ socjersey:()=>shB('#2f86ff','#2f86ff',`<path d="M0 15q-21 0-22 12v12q11 4.5 22 4
     the same rate, and only while they are on screen: hidden or scrolled-away ones are not redrawn at all. In a game (#match visible) everything runs as before. */
  (()=>{if(!window.PHONE)return;const FPS=30,IDLE=15,IDLE_MS=15000;let lastTouch=performance.now();
   for(const ev of['pointerdown','pointermove','keydown','wheel'])addEventListener(ev,()=>{lastTouch=performance.now()},{passive:true,capture:true});
-  const calm=()=>{const m=document.getElementById('match');return!m||m.hidden};
-  const fpsNow=t=>calm()?(t-lastTouch>IDLE_MS?IDLE:FPS):0;
+  const SLOW=new Set(['cats']),slowG=()=>{return!!window.__curG&&SLOW.has(window.__curG())};
+  const inG=()=>{const m=document.getElementById('match');return!!m&&!m.hidden};const calm=()=>!inG()||slowG();
+  const fpsNow=t=>!inG()?(t-lastTouch>IDLE_MS?IDLE:FPS):slowG()?IDLE:FPS;/* user 2026-12-16: games 30 a second on phones, still games 15 */
   const raf0=window.requestAnimationFrame.bind(window);let gT=-1,gOk=true,gLast=0;
   const gate=t0=>{const t=(document.timeline&&document.timeline.currentTime)||t0;if(t!==gT){gT=t;const f=fpsNow(t);gOk=!f||t-gLast>=1000/f-4;if(gOk)gLast=t}return gOk};
   window.requestAnimationFrame=cb=>raf0(function w(t){if(!gate(t)){raf0(w);return}cb(t)});
