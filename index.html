@@ -861,6 +861,63 @@ body.onHome #bg{opacity:0}
 .sbuy.trOffer.fdGrey{background:#9aa0ae!important;color:#eef!important;box-shadow:0 4px 0 #5e6372!important;cursor:default}
 
 #home h1.logo{direction:ltr;letter-spacing:.5px}#home h1.logo span{color:#ffd23f;background:linear-gradient(#fff27a,#ffd23f 45%,#f5a311);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;-webkit-text-stroke:1.6px #5a2508;paint-order:stroke fill;filter:drop-shadow(0 3px 0 #b8430e) drop-shadow(0 5px 6px #0007);text-shadow:none!important}#home h1.logo small{direction:rtl}
+/* SWIPE HUB (user 2026-12-16) */
+#home.v2.hub{grid-template-rows:auto minmax(0,1fr) auto!important}
+#home.hub .hubView{position:relative;z-index:2;min-height:0;overflow:hidden;margin:0 calc(-1 * max(10px,env(safe-area-inset-right)))}
+#home.hub .hubTrack{position:absolute;inset:0;display:flex;direction:ltr;will-change:transform}
+#home.hub .hubP{position:relative;flex:0 0 100%;width:100%;height:100%;overflow:hidden;direction:rtl;visibility:hidden}
+#home.hub .hubP.vis{visibility:visible}
+#home.hub .hubHome{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:4px;height:100%;padding:0 max(10px,env(safe-area-inset-right))}
+#home.hub .hubHome>.h2logo{grid-row:1}#home.hub .hubHome>.h2mid{grid-row:2}#home.hub .hubHome>.h2bot{grid-row:3}
+#home.hub .hubP>.screen{position:absolute;inset:0;padding:4px 12px 6px;opacity:1;transform:none;visibility:inherit;pointer-events:auto}
+#home.hub .hubP .gtop{display:none}
+#home.hub .hubNav{position:relative;z-index:3;display:flex;direction:ltr;gap:4px;margin:4px calc(-1 * max(4px,env(safe-area-inset-right))) 0;background:linear-gradient(180deg,#2a2370,#1a1548);box-shadow:0 -2px 10px #0006,inset 0 1px 0 #fff2;border-radius:16px;padding:3px}
+#home.hub .hubNav button{flex:1;border:0;background:none;color:#fff;font:700 10.5px Fredoka,system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;gap:0;padding:3px 0;border-radius:12px;cursor:pointer;opacity:.75}
+#home.hub .hubNav button i{font-style:normal;font-size:19px;line-height:1.2}
+#home.hub .hubNav button.on{background:linear-gradient(180deg,#ffe066,#ffb02e);color:#3a2400;opacity:1}
+/* my monkey (user 00:07): monkey on top, item-type row under it, the items of that type under the row */
+#home.hub #me .mewrap{flex-direction:column;direction:rtl;gap:6px;margin-top:0}
+#home.hub #me .meL{flex:0 0 auto;gap:2px}
+#home.hub #me .meL .sbig svg{max-height:26vh}
+#home.hub #me .meL h2{font-size:18px}
+#home.hub #me .meR{flex:1;min-height:0}
+#home.hub #me .meTabs{order:0}#home.hub #me .mecats{order:1}#home.hub #me .mecatT{order:2}#home.hub #me #meList,#home.hub #me #meStats{order:3}
+#home.hub #me .mecats{display:flex;overflow-x:auto;gap:6px;padding:0 0 6px;margin-bottom:6px;border-top:0;border-bottom:2px solid #ffffff22;scrollbar-width:none}
+#home.hub #me .mecats button{flex:0 0 66px}
+#home.hub #me #meList{flex:1;min-height:0;overflow-y:auto}
+/* shop: both boxes side by side; the chosen one lists what can come out of it */
+.bxRow{display:flex;gap:8px;margin:6px 0 4px;direction:rtl}
+.bxRow .bxCard{width:50%;padding:8px 6px 10px;cursor:pointer;opacity:.72;transition:opacity .2s,transform .2s}
+.bxRow .bxCard.sel{opacity:1;transform:scale(1.02);outline:3px solid #fff;outline-offset:-3px}
+.bxRow .bxCard .bxChest{width:92px;height:85px}
+.bxRow .bxNm{font-size:15px}.bxRow .bxOdds{font-size:10px}.bxRow .bxCard .sbuy{font-size:14px;padding:7px 8px}
+#home.hub #shop .shead .sbig svg{width:96px;height:96px}
+#home.hub #fdp{overflow-y:auto}#home.hub #fdp .fdC{margin:0 auto;max-width:520px}#home.hub #fdp .fdX{display:none}
+#home.hub .hubView,#home.hub .hubView .hubP,#home.hub .hubView .screen{touch-action:pan-y}
+/* computer: 3 screens side by side (user 00:32) */
+body.hub3.onHome #app{max-width:none!important;width:min(100vw - 40px,1340px)!important}
+body.hub3 #home.hub .hubP{flex:0 0 33.3333%;width:33.3333%}
+body.hub3 #home.hub .hubP+.hubP{box-shadow:inset 1px 0 0 #ffffff1c}
+body.hub3 #home.hub .hubNav{max-width:560px;margin-left:auto;margin-right:auto;width:100%}
+/* shop v2: stacked boxes + full-screen box page (user 2026-12-16) */
+.bxCol{display:flex;flex-direction:column;gap:10px;margin:8px 0}
+.bxTile{display:flex;align-items:center;gap:10px;width:100%;border:0;border-radius:20px;padding:10px 12px;cursor:pointer;color:#fff;text-align:right;font:inherit;background:linear-gradient(160deg,#7a4a22,#4a2a12);box-shadow:0 4px 0 #0005,inset 0 0 0 2px #fff3}
+.bxTile.g{background:linear-gradient(160deg,#c99a1a,#7a5600);box-shadow:0 4px 0 #0005,inset 0 0 0 2px #ffe88a}
+.bxTile .bxChest{width:96px;height:88px;flex:none}
+.bxtI{flex:1;display:flex;flex-direction:column;gap:5px;align-items:flex-start}.bxtI b{font-size:18px}
+.bxTile .bxOdds{display:flex;flex-wrap:wrap;gap:3px;font-size:10px;justify-content:flex-start}
+.bxtP{background:#0005;border-radius:12px;padding:3px 10px;font-weight:800;font-size:15px}.bxtP.no{opacity:.6}
+.bxtGo{font-size:30px;font-weight:900;opacity:.8}
+.bxMore{min-height:40px}
+.bxView{position:absolute;inset:0;z-index:9000;display:flex;flex-direction:column;background:radial-gradient(circle at 50% 0,#3a2a8a,#120c38 70%);color:#fff}
+.bxvTop{display:flex;align-items:center;gap:10px;padding:max(10px,env(safe-area-inset-top)) 14px 8px;font-size:20px}
+.bxvX{width:40px;height:40px;border-radius:50%;border:0;background:#fff2;color:#fff;font-size:20px;cursor:pointer}
+.bxvScroll{flex:1;overflow-y:auto;padding:0 12px 12px}
+.bxvHead{display:flex;flex-direction:column;align-items:center;gap:6px;margin-bottom:6px}.bxvHead .bxChest{width:130px;height:120px}
+.bxvHead .bxOdds{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}
+.bxvBar{padding:10px 14px max(12px,env(safe-area-inset-bottom));background:#0006;display:flex;flex-direction:column;align-items:center;gap:4px}
+.bxvBar .sbuy{width:100%;max-width:340px;font-size:18px;padding:12px}
+
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -1051,7 +1108,7 @@ const GLOAD=id=>{if(!GSPLIT[id]||window.__GP[id])return Promise.resolve();return
  addEventListener('pointerdown',()=>{sac();musicOk=true;musicSync()},true);addEventListener('keydown',()=>{sac();musicOk=true;musicSync()},true);
  setTimeout(()=>{const h=document.getElementById('home');document.body.classList.toggle('onHome',!!h&&!h.hidden)},0);
  addEventListener('visibilitychange',()=>{if(document.hidden){music.pause();music2.pause()}else musicSync()});
- const show=id=>{for(const s of document.querySelectorAll('.screen'))s.hidden=s.id!==id;document.body.classList.toggle('onHome',id==='home');for(const sv of document.querySelectorAll('#bg svg,svg.deco'))try{id==='home'&&!window.PHONE?sv.unpauseAnimations():sv.pauseAnimations()}catch(e){}{const ep=document.getElementById('emoPan');if(ep)ep.hidden=true}musicSync();/* user 2026-12-12: home on a phone is always portrait (locks where the phone allows it, e.g. Android app; elsewhere a turn-the-phone screen) */try{const so=screen.orientation,ph=matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<600;if(ph&&so&&so.lock)so.lock(document.body.classList.contains('wide')?'landscape':'portrait').catch(()=>{})}catch(e){}};
+ const show=id=>{let HI=null;{const HB={shop:0,me:1,home:2,fdp:3,achs:4},h=document.getElementById('home');if(id in HB&&h&&h.classList.contains('hub')&&window.hubGo){HI=HB[id];id='home'}}for(const s of document.querySelectorAll('.screen'))s.hidden=s.closest('.hubP')?false:s.id!==id;if(HI!=null)setTimeout(()=>hubGo(HI,true),0);document.body.classList.toggle('onHome',id==='home');for(const sv of document.querySelectorAll('#bg svg,svg.deco'))try{id==='home'&&!window.PHONE?sv.unpauseAnimations():sv.pauseAnimations()}catch(e){}{const ep=document.getElementById('emoPan');if(ep)ep.hidden=true}musicSync();/* user 2026-12-12: home on a phone is always portrait (locks where the phone allows it, e.g. Android app; elsewhere a turn-the-phone screen) */try{const so=screen.orientation,ph=matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<600;if(ph&&so&&so.lock)so.lock(document.body.classList.contains('wide')?'landscape':'portrait').catch(()=>{})}catch(e){}};
  /* user 2026-12-10: W A S D work like the arrows in every game (by key position, so a Hebrew keyboard works too); not while typing in a text box */
  {const WM={KeyW:'ArrowUp',KeyA:'ArrowLeft',KeyS:'ArrowDown',KeyD:'ArrowRight'};for(const ty of ['keydown','keyup'])addEventListener(ty,e=>{const k=WM[e.code];if(!k||e.wasd||e.ctrlKey||e.metaKey||e.altKey)return;const tg=e.target;if(tg&&(tg.tagName==='INPUT'||tg.tagName==='TEXTAREA'||tg.isContentEditable))return;
   const ev=new KeyboardEvent(ty,{key:k,code:k,repeat:e.repeat,bubbles:true,cancelable:true});ev.wasd=1;window.dispatchEvent(ev)},true)}
@@ -5494,9 +5551,18 @@ socjersey:()=>shB('#2f86ff','#2f86ff',`<path d="M0 15q-21 0-22 12v12q11 4.5 22 4
   return`<div class="bxCard ${k}">${chestSVG(k)}<div class="bxNm">${B.nm}</div><div class="bxOdds">${B.odds.map(([t,w])=>`<span style="--c:${BXCOL[t]}">${RARN[t]} ${w}%</span>`).join('')}</div>
    <button type="button" class="sbuy${k==='g'?' gbuy':''}" data-box="${k}"${can?'':' disabled'}>${left?`פתחו · ${fmt(B.pr)} ${k==='g'?'🌟':'🍌'}`:'יש לך כבר הכול!'}</button>${left&&!can?`<div class="bxNeed">חסרות לך ${fmt(B.pr-have)} ${k==='g'?'בננות זהובות':'בננות'}</div>`:''}</div>`};
  const BXCATS=[['set','✨ סטים שלמים'],['kind','🐒 סוגי קופים'],['skin','🎨 דוגמאות'],['hat','🎩 כובעים'],['eyes','🕶️ משקפיים'],['shirt','👕 חולצות'],['neck','🧣 לצוואר'],['feet','👟 לרגליים'],['back','🎒 על הגב'],['hand','✋ ביד'],['gloves','🧤 כפפות'],['frame','🖼️ מסגרות'],['fbg','🌄 רקעים למסגרת'],['dance','💃 ריקודי ניצחון']];
+ let BXG=null,BXBODY=0;
+ const bxBody=k=>{BXBODY=1;try{return bxHTML(k,'',BXG)}finally{BXBODY=0}};
+ const bxView=k=>{let v=document.querySelector('.bxView');const fresh=!v;if(fresh){v=document.createElement('div');v.className='bxView noSwipe';($('app')||document.body).appendChild(v);
+   v.onclick=e=>{if(e.target.closest('.bxvX')){v.remove();SFX.click&&SFX.click();return}const b=e.target.closest('[data-box]');if(b&&!b.disabled)bxOpen(b.dataset.box)}}
+  v.dataset.k=k;const B=BOXK[k],sc=fresh?0:v.querySelector('.bxvScroll').scrollTop,card=bxCard(k);
+  const btn=(card.match(/<button[\s\S]*?<\/button>/)||[''])[0],need=(card.match(/<div class="bxNeed">[\s\S]*?<\/div>/)||[''])[0];
+  v.innerHTML=`<div class="bxvTop"><button type="button" class="bxvX">✕</button><b>${B.nm}</b></div><div class="bxvScroll"><div class="bxvHead ${k}">${chestSVG(k)}<div class="bxOdds">${B.odds.map(([t,w])=>`<span style="--c:${BXCOL[t]}">${RARN[t]} ${w}%</span>`).join('')}</div></div>${bxBody(k)}</div><div class="bxvBar">${btn}${need}</div>`;
+  v.querySelector('.bxvScroll').scrollTop=sc};
+ const shopBoxes=()=>`<div class="bxCol">${['n','g'].map(q=>{const B=BOXK[q],have=q==='g'?(state.gold||0):state.coins,left=bxLeft(q);return`<button type="button" class="bxTile ${q}" data-bxv="${q}">${chestSVG(q)}<span class="bxtI"><b>${B.nm}</b><span class="bxOdds">${B.odds.map(([t,w])=>`<span style="--c:${BXCOL[t]}">${RARN[t]} ${w}%</span>`).join('')}</span><span class="bxtP${have<B.pr&&left?' no':''}">${left?`${fmt(B.pr)} ${q==='g'?'🌟':'🍌'}`:'יש לך הכול!'}</span></span><span class="bxtGo">‹</span></button>`}).join('')}</div><div class="bxMore"></div>`;
  const bxHTML=(k,tabs,grid)=>{const T=new Set(BOXK[k].odds.map(x=>x[0])),P=bxPool(k).filter(x=>T.has(rarOf(x.id))),it=P.filter(x=>x.o).map(x=>x.o),em=P.filter(x=>x.e).map(x=>x.e);
   const rest=it.filter(o=>!BXCATS.some(([c])=>c===o.slot));
-  return tabs+`<div class="bxWrap">${bxCard(k)}</div><div class="bxIn">מה יכול לצאת ב${BOXK[k].nm} (פריט שכבר יש לך מוחזר בבננות)</div>`+BXCATS.map(([c,n])=>grid(n,it.filter(o=>o.slot===c))).join('')+grid('🎁 עוד',rest)+
+  BXG=grid;if(!BXBODY)return '';return `<div class="bxIn">מה יכול לצאת ב${BOXK[k].nm} (פריט שכבר יש לך מוחזר בבננות)</div>`+BXCATS.map(([c,n])=>grid(n,it.filter(o=>o.slot===c))).join('')+grid('🎁 עוד',rest)+
    (em.length?`<div class="scat">😀 אימוטים</div><div class="sgrid">${em.map(e=>{const own=emoHas(e);return`<button type="button" class="sitem${rarC('emo:'+e.id)}" data-id="emo:${e.id}">${emoSVG(e)}<span class="nm">${e.n}</span>${rarS('emo:'+e.id)}${own?'<span class="ok">בבעלותך</span>':'<span class="bxNo">🎁 בתיבה</span>'}</button>`}).join('')}</div>`:'')};
  const bxOpen=k=>{const B=BOXK[k];if(document.querySelector('.bxOv'))return;const have=k==='g'?(state.gold||0):state.coins;if(have<B.pr)return;const x=bxRoll(k);if(!x)return;
   if(k==='g')state.gold-=B.pr;else state.coins-=B.pr;
@@ -5518,7 +5584,7 @@ socjersey:()=>shB('#2f86ff','#2f86ff',`<path d="M0 15q-21 0-22 12v12q11 4.5 22 4
   const tileS=(o,own)=>`<button type="button" class="sitem${o.slot==='set'?' fullset':''}${o.id===shopSel?' sel':''}${state.eq[o.slot]===o.id?' on':''}${deals.includes(o.id)&&!own?' deal':''}${o.gp?' gold':''}${rarC(o.id)}" data-id="${o.id}">${itemSVG(o)}<span class="nm">${o.name}</span>${rarS(o.id)}${own?'<span class="ok">בבעלותך</span>':window.BOXON?'<span class="bxNo">🎁 בתיבה</span>':pr(o)}</button>`;
   const grid=(t,L)=>L.length?`<div class="scat">${t}</div><div class="sgrid">${L.map(o=>tileS(o,state.owned.includes(o.id))).join('')}</div>`:'';
   const tabs=`<div class="stabs"><button type="button" data-tab="b" class="${shopTab==='b'?'on':''}">${coin}<span>בננות</span></button><button type="button" data-tab="g" class="g${shopTab==='g'?' on':''}">${gcoin}<span>בננות זהובות</span></button></div>`;
-  if(window.BOXON)$('shopList').innerHTML=bxHTML(shopTab==='g'?'g':'n',tabs,grid);
+  if(window.BOXON){bxHTML('n','',grid);$('shopList').innerHTML=shopBoxes();const V=document.querySelector('.bxView');if(V)bxView(V.dataset.k)}
   else if(shopTab==='g')$('shopList').innerHTML=tabs+`<p class="gnote">בננות זהובות מרוויחים על מקום ראשון בארנת השמש (3) ובגלקסיה (5)</p>`+grid('✨ סטים שלמים',ITEMS.filter(o=>o.slot==='set'&&!o.spec))+grid('🐒 קופים נדירים',ITEMS.filter(o=>o.slot==='kind'&&o.gp))+grid('🎨 דוגמאות מיוחדות',ITEMS.filter(o=>o.slot==='skin'&&o.gp))+grid('🖼️ מסגרות נדירות',ITEMS.filter(o=>o.slot==='frame'&&o.gp))+grid('🌌 רקעים מיוחדים',ITEMS.filter(o=>o.slot==='fbg'&&o.gp))+[['shirt','👕 חולצות מיוחדות'],['hat','🎩 כובעים מיוחדים'],['eyes','🕶️ משקפיים מיוחדים'],['neck','🧣 לצוואר'],['back','🦋 לגב'],['hand','⚔️ ביד וכפפות']].map(([sl,t])=>grid(t,ITEMS.filter(o=>catOf(o.slot,o.id)===sl&&o.gp&&!o.locked))).join('')+grid('👟 נעליים מיוחדות',ITEMS.filter(o=>o.slot==='feet'&&o.gp))+grid('💃 ריקודי ניצחון מיוחדים',ITEMS.filter(o=>o.slot==='dance'&&o.gp));
   else $('shopList').innerHTML=tabs+(deals.length?`<div class="dealBox"><div class="dealClk">⏰ מבצעים חדשים בעוד <b id="dealT">${dealLeft()}</b></div>${grid('🔥 מבצעי היום · 50% הנחה',deals.map(id=>ITEMS.find(o=>o.id===id)).filter(Boolean))}</div>`:'')+
   SLOTS.filter(([sl])=>ITEMS.some(o=>catOf(o.slot,o.id)===sl&&forSale(o))).map(([sl,nm])=>grid(nm,ITEMS.filter(o=>catOf(o.slot,o.id)===sl&&forSale(o)))).join('')+
@@ -5536,7 +5602,7 @@ socjersey:()=>shB('#2f86ff','#2f86ff',`<path d="M0 15q-21 0-22 12v12q11 4.5 22 4
    const b=$('buyBtn');if(b)b.onclick=()=>{if(state.coins<P)return;state.coins-=P;trUngone(sel.id);state.owned.push(sel.id);if(state.eq[sel.slot]!==sel.id)equipItem(sel);save();render();SFX.chomp&&SFX.chomp();SFX.pop&&SFX.pop();$('shopMsg').textContent=`קנית ${sel.name}! הקוף כבר לובש אותו`;shopSel=null;meRender();shopRender2()}}
   else if(sel)$('shopMsg').textContent=`${sel.name} כבר שלך. אפשר לשים אותו בעמוד הקוף שלי`;};
  const shopRender2=()=>{const m=$('shopMsg').textContent;shopRender();$('shopMsg').textContent=m};
- $('shopList').onclick=e=>{{const bx=e.target.closest('[data-box]');if(bx){if(!bx.disabled)bxOpen(bx.dataset.box);return}}const tb=e.target.closest('[data-tab]');if(tb){shopTab=tb.dataset.tab;shopSel=null;SFX.click&&SFX.click();$('shopMsg').textContent=window.BOXON?'':shopTab==='g'?'חנות הזהב: סטים, קופים נדירים, דוגמאות מיוחדות וריקודים':'';shopRender();$('shopList').scrollTop=0;return}const b=e.target.closest('.sitem');if(!b)return;shopSel=shopSel===b.dataset.id?null:b.dataset.id;SFX.click&&SFX.click();if(!shopSel)$('shopMsg').textContent='';shopRender()};
+ $('shopList').onclick=e=>{{const bv=e.target.closest('[data-bxv]');if(bv){SFX.click&&SFX.click();bxView(bv.dataset.bxv);return}}{const bx=e.target.closest('[data-box]');if(bx){if(!bx.disabled)bxOpen(bx.dataset.box);return}}const tb=e.target.closest('[data-tab]');if(tb){shopTab=tb.dataset.tab;shopSel=null;SFX.click&&SFX.click();$('shopMsg').textContent=window.BOXON?'':shopTab==='g'?'חנות הזהב: סטים, קופים נדירים, דוגמאות מיוחדות וריקודים':'';shopRender();$('shopList').scrollTop=0;return}const b=e.target.closest('.sitem');if(!b)return;shopSel=shopSel===b.dataset.id?null:b.dataset.id;SFX.click&&SFX.click();if(!shopSel)$('shopMsg').textContent='';shopRender()};
  // user 2026-12-09: a short line on every owned item saying how it was earned
  /* user 2026-12-12: wardrobe tiles show only a small shop mark (gold for golden-banana items) instead of where-from text and "tap to wear" */
  const shopIco=g=>`<span class="srcI${g?' gold':''}" aria-label="${g?'מהחנות הזהובה':'מהחנות'}"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 17h34l-3 26H10z" fill="${g?'#ffd23f':'#ff5d5d'}" stroke="${g?'#9a6a00':'#8a1a1a'}" stroke-width="2"/><path d="M7 17h34v5H7z" fill="${g?'#fff1a8':'#ff8a8a'}"/><path d="M16 17q0-12 8-12t8 12" stroke="${g?'#9a6a00':'#7a2a2a'}" stroke-width="3.4" fill="none" stroke-linecap="round"/><path d="M17 30q7 10 15 2q-8 3-15-2z" fill="${g?'#fff':'#ffd23f'}" stroke="${g?'#9a6a00':'#a87a00'}" stroke-width="1"/></svg></span>`;
@@ -5761,6 +5827,41 @@ socjersey:()=>shB('#2f86ff','#2f86ff',`<path d="M0 15q-21 0-22 12v12q11 4.5 22 4
    if(needTrain()){if(!OB.el)spot($('startBtn'),'👋 ברוכים הבאים! לחצו כאן כדי להתחיל',{hole:()=>$('startBtn').click()})}else{close();OB.busy=true;setTimeout(()=>{OB.busy=false;if(state.tour<2&&document.body.classList.contains('onHome')&&!document.querySelector('#app>.tryBox'))tour()},700)}};
   setInterval(tick,700);addEventListener('resize',()=>{if(OB.el&&!OB.busy){close()}});
   window.obReplay=()=>{state.tour=0;save();OB.busy=false;close()}}
+ /* SWIPE HUB (user 2026-12-16 00:06): 5 screens side by side under the fixed top bar (counters, settings, music).
+    Left to right: shop | my monkey | HOME | friends | achievements. Swipe the finger to move one screen; the small bar at the bottom jumps (bar mine). */
+ window.__hubR={0:()=>{shopSel=null;shopRender()},1:()=>{meRender();meScreen()},4:()=>{achRender()}};
+ setTimeout(()=>{const H=$('home');if(!H||!H.classList.contains('v2')||H.classList.contains('hub'))return;const top=H.querySelector('.h2top');if(!top)return;
+  const view=document.createElement('div');view.className='hubView';const tr=document.createElement('div');tr.className='hubTrack';view.append(tr);
+  const P=[0,1,2,3,4].map(i=>{const p=document.createElement('div');p.className='hubP';p.dataset.i=i;tr.append(p);return p});
+  const hc=document.createElement('div');hc.className='hubHome';[...H.children].filter(e=>e!==top&&!e.classList.contains('stage')).forEach(e=>hc.append(e));P[2].append(hc);
+  const fp=document.createElement('section');fp.className='screen';fp.id='fdp';fp.innerHTML='<div class="fdPan"></div>';
+  const SC=[$('shop'),$('me'),fp,$('achs')];P[0].append(SC[0]);P[1].append(SC[1]);P[3].append(fp);P[4].append(SC[3]);for(const s of SC)s.hidden=false;
+  const NAV=[['🛍️','חנות'],['🐒','הקוף שלי'],['🏠','בית'],['👥','חברים'],['📜','הישגים']];
+  const nav=document.createElement('nav');nav.className='hubNav';nav.innerHTML=NAV.map(([ic,t],i)=>`<button type="button" data-i="${i}"><i>${ic}</i><span>${t}</span></button>`).join('');
+  top.after(view);view.after(nav);H.classList.add('hub');
+  let cur=2,fdT=0;
+  /* computer (user 00:32): 3 screens at once, the middle one + its neighbours; one move = one screen; middle can be my monkey, home or friends */
+  const W3=()=>document.body.classList.contains('hub3'),mid=()=>W3()?Math.max(1,Math.min(3,cur)):cur;
+  const rnd=j=>{if(!P[j]||P[j].dataset.ok)return;P[j].dataset.ok=1;try{if(j===3){fdT=Date.now();window.fdOpen&&fdOpen('panel')}else if(__hubR[j])__hubR[j]()}catch(_){}};
+  const vis=()=>{const c=mid(),r=W3()?1:0;P.forEach((p,i)=>p.classList.toggle('vis',Math.abs(i-c)<=r||p.classList.contains('nb')))};
+  const place=(dx,anim)=>{tr.style.transition=anim?'transform .28s cubic-bezier(.2,.8,.2,1)':'none';tr.style.transform=W3()?`translateX(calc(${-(mid()-1)*100/3}% + ${dx||0}px))`:`translateX(calc(${-cur*100}% + ${dx||0}px))`};
+  const go=(i,fromShow)=>{i=Math.max(0,Math.min(4,i));const ch=i!==cur;cur=i;P.forEach(p=>p.classList.remove('nb'));if(ch||!P[i].dataset.ok){P[i].dataset.ok=1;try{if(i===3){const n=Date.now();if(n-fdT>15000||!fp.querySelector('.fdC')){fdT=n;window.fdOpen&&fdOpen('panel')}}else if(__hubR[i])__hubR[i]()}catch(e){}}
+   if(W3())for(const j of [mid()-1,mid()+1])rnd(j);vis();place(0,true);nav.querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.i===i));if(ch&&!fromShow)try{SFX.click&&SFX.click()}catch(e){}};
+  window.hubGo=go;window.hubCur=()=>cur;
+  nav.onclick=e=>{const b=e.target.closest('button[data-i]');if(b)go(+b.dataset.i)};
+  /* swipe: decide on the first 12 px; vertical moves scroll the screen as before; not on the spinning monkeys, text boxes or sideways-scrolling rows */
+  let sx=0,sy=0,st=0,on=0,drag=0,pid=null,eat=0;
+  const skip=t=>{if(!t||!t.closest||t.closest('.hm,.sbig,input,textarea,select,.bxOv,.noSwipe'))return true;for(let e=t;e&&e!==view;e=e.parentElement){const cs=getComputedStyle(e);if(e.scrollWidth>e.clientWidth+4&&/(auto|scroll)/.test(cs.overflowX))return true}return false};
+  view.addEventListener('pointerdown',e=>{if(e.button>0||skip(e.target))return;on=1;drag=0;sx=e.clientX;sy=e.clientY;st=performance.now();pid=e.pointerId},{passive:true});
+  view.addEventListener('pointermove',e=>{if(!on||e.pointerId!==pid)return;const dx=e.clientX-sx,dy=e.clientY-sy;
+   if(!drag){if(Math.abs(dy)>12&&Math.abs(dy)>Math.abs(dx)){on=0;return}if(Math.abs(dx)>12&&Math.abs(dx)>Math.abs(dy)*1.2){drag=1;try{view.setPointerCapture(pid)}catch(_){}for(const j of W3()?[mid()-2,mid()+2]:[cur-1,cur+1])if(P[j]){P[j].classList.add('nb');if(!P[j].dataset.ok){P[j].dataset.ok=1;try{if(j===3)window.fdOpen&&fdOpen('panel');else if(__hubR[j])__hubR[j]()}catch(_){}}}vis()}else return}
+   let d=dx;if(W3()?((mid()===1&&d>0)||(mid()===3&&d<0)):((cur===0&&d>0)||(cur===4&&d<0)))d*=.3;place(d,false)});
+  const end=e=>{if(!on||(e&&e.pointerId!==pid))return;on=0;if(!drag)return;drag=0;eat=1;setTimeout(()=>eat=0,60);const dx=(e?e.clientX:sx)-sx,v=dx/Math.max(1,performance.now()-st),W=view.clientWidth/(W3()?3:1),c=mid();
+   const n=(dx<-W*.2||v<-.5)?c+1:(dx>W*.2||v>.5)?c-1:cur;go(W3()?Math.max(1,Math.min(3,n)):n)};
+  view.addEventListener('pointerup',end);view.addEventListener('pointercancel',end);
+  view.addEventListener('click',e=>{if(eat){e.stopPropagation();e.preventDefault()}},true);
+  const chk=()=>{const w=!window.PHONE&&innerWidth>=1100;if(w!==W3()){document.body.classList.toggle('hub3',w);if(w)for(const j of [mid()-1,mid()+1])rnd(j);vis()}place(0,false)};
+  addEventListener('resize',chk);chk();go(2,true)},0);
  $('shopBack').onclick=$('meBack').onclick=()=>{meRender();show('home')};
  $('meShop').onclick=()=>$('shopBtn').onclick();
  meRender();$('achBack').onclick=()=>show('home');achRender();
@@ -5992,8 +6093,8 @@ socjersey:()=>shB('#2f86ff','#2f86ff',`<path d="M0 15q-21 0-22 12v12q11 4.5 22 4
      const cb=o.querySelector('.fcLc');if(cb)cb.onclick=()=>{try{navigator.clipboard.writeText(fc)}catch(e){}cb.textContent='✔ הקוד הועתק'};o.querySelector('.fcLb').onclick=()=>o.remove()}}
    const go=async n=>{if(!state.name){if(n<60)setTimeout(()=>go(n+1),2000);return}if(f===sbId().id)return;await fdPush(true);const me=sbId();const d=await fdRpc('kofim_fd_add',{p_id:me.id,p_tok:me.tok,p_other:f}).catch(()=>null);
     if(d&&window.pushSend)pushSend('friend',f);if(d&&window.achToast)achToast({head:'👥 חבר חדש!',name:`${String(d.n||'חבר').slice(0,20)} נוסף לרשימת החברים`,desc:'אפשר לראות אותו בכפתור "החברים שלי"',ic:'👥'});FD.list=null};setTimeout(()=>go(0),1500)}}
- const fdOpen=f0=>{SFX.click&&SFX.click();let d=document.querySelector('#app>.tryBox.fdh');if(!d){d=document.createElement('div');d.className='tryBox fdh';$('app').appendChild(d)}d.innerHTML='<div class="card fdC"></div>';d.onclick=e=>{if(e.target===d)d.remove()};const box=d.querySelector('.card');
-  const head=t=>`<button type="button" class="fdX" aria-label="סגירה">✕</button><h2>${t}</h2>`;const bindX=()=>{const x=box.querySelector('.fdX');if(x)x.onclick=()=>d.remove()};
+ const fdOpen=f0=>{if(f0&&f0.type&&!f0.id)f0=undefined;const PNL=f0==='panel'||(!f0&&!!document.querySelector('#home.hub'));if(!f0&&PNL&&window.hubGo&&hubCur()!==3){hubGo(3);return}if(f0==='panel')f0=null;let d=PNL?document.querySelector('#fdp .fdPan'):document.querySelector('#app>.tryBox.fdh');if(PNL&&!d)return;if(!PNL){SFX.click&&SFX.click();if(!d){d=document.createElement('div');d.className='tryBox fdh';$('app').appendChild(d)}}const dRm=()=>{if(PNL)fdOpen('panel');else d.remove()};d.innerHTML='<div class="card fdC"></div>';if(!PNL)d.onclick=e=>{if(e.target===d)d.remove()};const box=d.querySelector('.card');
+  const head=t=>`<button type="button" class="fdX" aria-label="סגירה">✕</button><h2>${t}</h2>`;const bindX=()=>{const x=box.querySelector('.fdX');if(x)x.onclick=()=>dRm()};
   if(inClaude()){box.innerHTML=head('👥 החברים שלי')+'<p>רשימת החברים עובדת באפליקציה ובדפדפן (לא בתוך קלוד).</p><p class="fdLk">'+escH(fdLink().split('?')[0])+'</p>';bindX();return}
   const list=async()=>{box.innerHTML=head('👥 החברים שלי')+'<div class="fcBox"><div class="fcMy">קוד החבר שלי: <b class="fcC">...</b><button type="button" class="fcCp">📋</button></div><div class="fcAdd"><input class="fcIn" maxlength="8" placeholder="קוד של חבר" autocomplete="off" autocapitalize="characters"><button type="button" class="sbuy fcGo">הוספה</button></div><p class="fcMsg"></p></div><button type="button" class="sbuy fdAdd">➕ שליחת קישור לחבר</button><button type="button" class="sbuy fqBtn">📨 בקשות החברות שלי<span class="fqN"></span></button><div class="fdL"><p class="sub">טוען...</p></div>';bindX();
    window.myCode().then(c=>{const e=box.querySelector('.fcC');if(e)e.textContent=c||'—'});box.querySelector('.fcCp').onclick=async()=>{const c=await window.myCode();if(!c)return;try{navigator.clipboard.writeText(c)}catch(e){}box.querySelector('.fcMsg').textContent='✔ הקוד הועתק'};
@@ -6021,7 +6122,7 @@ socjersey:()=>shB('#2f86ff','#2f86ff',`<path d="M0 15q-21 0-22 12v12q11 4.5 22 4
    box.querySelector('.fdBack').onclick=list;
    {const rq=box.querySelector('.fqAsk');if(rq)rq.onclick=async()=>{rq.disabled=true;rq.textContent='שולחים...';const r=await window.fqSend(f.id);rq.textContent=r==='sent'?'✔ הבקשה נשלחה':r==='friends'?'✔ עכשיו אתם חברים!':r==='already'?'✔ כבר שלחת בקשה':'לא הצלחנו לשלוח, נסו שוב';if(!['sent','friends','already'].includes(r))setTimeout(()=>{rq.disabled=false;rq.textContent='➕ שליחת בקשת חברות'},2500)}}
    {const iv=box.querySelector('.fdInv');if(!iv.disabled)iv.onclick=async()=>{iv.disabled=true;const r=await window.ptInvite(f.id);iv.textContent=r==='ok'?'✔ ההזמנה נשלחה':r==='full'?'הפארטי מלא (4)':r==='already'?'כבר בפארטי שלך':'לא הצלחנו לשלוח, נסו שוב';if(r!=='ok')setTimeout(()=>{iv.disabled=false;iv.textContent='🎉 הזמן לפארטי'},2500)}}
-   {const k=box.querySelector('.fdKick'),l=box.querySelector('.fdLead');if(k)k.onclick=()=>{d.remove();window.ptCall('kofim_pt_kick',{p_other:f.id})};if(l)l.onclick=()=>{d.remove();window.ptCall('kofim_pt_lead',{p_other:f.id})}}
+   {const k=box.querySelector('.fdKick'),l=box.querySelector('.fdLead');if(k)k.onclick=()=>{dRm();window.ptCall('kofim_pt_kick',{p_other:f.id})};if(l)l.onclick=()=>{dRm();window.ptCall('kofim_pt_lead',{p_other:f.id})}}
    {const b=box.querySelector('.trOffer');if(b&&!b.disabled)b.onclick=()=>window.trAsk(f.id,f.n,b)}
    const del=box.querySelector('.fdDel');if(del)del.onclick=async()=>{if(!del.dataset.sure){del.dataset.sure=1;del.textContent='בטוח? לחצו שוב כדי להסיר';return}const me=sbId();del.disabled=true;await fdRpc('kofim_fd_del',{p_id:me.id,p_tok:me.tok,p_other:f.id}).catch(()=>{});list()}};
   if(f0&&f0.id)page(f0);else list()};
@@ -6231,7 +6332,7 @@ socjersey:()=>shB('#2f86ff','#2f86ff',`<path d="M0 15q-21 0-22 12v12q11 4.5 22 4
   main()};
  $('frBtn').onclick=()=>inClaude()?frOpen():frOpenP();
  if(!inClaude()){setTimeout(ptPoll,2500);let ptT=0;setInterval(()=>{ptT++;const onH=document.body.classList.contains('onHome')&&!document.hidden;if(onH||ptT%4===0)ptPoll()},2500)}
- {const hb=$('frBtn');if(hb&&!$('fdBtn')){const b=document.createElement('button');b.type='button';b.className='pill';b.id='fdBtn';b.textContent='👥 החברים שלי';hb.after(b);b.onclick=fdOpen}}
+ {const hb=$('frBtn');if(hb&&!$('fdBtn')){const b=document.createElement('button');b.type='button';b.className='pill';b.id='fdBtn';b.textContent='👥 החברים שלי';hb.after(b);b.onclick=()=>{if(window.hubGo&&document.querySelector('#home.hub'))hubGo(3);else fdOpen()}}}
  /* MATCH HISTORY + FRIEND REQUESTS + PUSH (user 2026-12-11 18:15): every match is saved (last 10) with each mini-game's results; home "📜 היסטוריית משחקים" -> list -> match -> player (real players: send a friend request). Requests: send / accept / decline (home card). Push: wheel waiting, new missions, friend request / new friend, party invite (outside Claude, needs the installed app on iPhone). */
  {const hb=$('fdBtn');if(hb&&!$('mhBtn')){const b=document.createElement('button');b.type='button';b.className='pill';b.id='mhBtn';b.textContent='📜 היסטוריית משחקים';hb.after(b);b.onclick=()=>mhOpen()}}
  const MH_TY={reg:'משחק רגיל',party:'🎉 משחק פארטי',room:'👫 משחק עם חבר',test:'משחק ניסיון'};
