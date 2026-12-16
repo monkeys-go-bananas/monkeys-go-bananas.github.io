@@ -1250,6 +1250,34 @@ const GLOAD=id=>{if(!GSPLIT[id]||window.__GP[id])return Promise.resolve();return
  if(!window.__fzTick){window.__fzTick=1;setInterval(()=>{if(!window.PHONE||document.hidden)return;const now=performance.now()/1000;
   for(const g of[...document.getElementsByClassName('fzG')]){const o=FZ.get(g.getAttribute('data-fz'));if(o&&o.st===0&&!o.q&&(!g.checkVisibility||g.checkVisibility({visibilityProperty:true,opacityProperty:true}))){const r=g.getBoundingClientRect();if(r.width>0&&r.bottom>0&&r.top<innerHeight){o.q=1;FZQ.push(o);fzPump()}}if(o&&o.st===1){const k=g.getAttribute('data-fz');g.innerHTML=fzSpr(k,o);g.setAttribute('class','fzU')}}
   for(const sv of document.getElementsByClassName('fzS')){if(sv.checkVisibility&&!sv.checkVisibility({visibilityProperty:true,opacityProperty:true}))continue;const o=FZ.get(sv.getAttribute('data-fz'));if(!o)continue;const i=Math.floor(now*o.fps)%o.n;if(sv._i!==i){sv._i=i;sv.setAttribute('viewBox',`${(i%o.cols)*o.cw} ${Math.floor(i/o.cols)*o.ch} ${o.cw} ${o.ch}`)}}},1000/15)}
+ /* HOME MONKEY AS PICTURES (user 2026-12-16, battery; loop 6 s, 8 pictures a second, sizes mine). Phone only. */
+ if(window.PHONE&&!window.__hmPic){window.__hmPic={c:new Map(),n:0,err:null};const HP=window.__hmPic,P=6,FPS=8,N=P*FPS;let job=0,qT=0,on=null,fT=0;
+  const css=document.createElement('style');css.textContent='.hmSprW{position:absolute;pointer-events:none;z-index:1}.hmSprW>div{position:absolute;inset:0;background-repeat:no-repeat}.hmSprW>.sh{filter:brightness(0) blur(7px);opacity:.67;transform:translateY(10px)}';document.head.appendChild(css);
+  const box=()=>document.querySelector('#home .h2monk .hm');
+  const show=(b,live)=>{const sv=b&&b.querySelector(':scope>svg'),w=b&&b.querySelector(':scope>.hmSprW');if(sv)sv.style.visibility=live?'':'hidden';if(w)w.style.display=live?'none':'';if(sv)try{live?sv.unpauseAnimations():sv.pauseAnimations()}catch(e){}};
+  const bake=async(sv,key,cw,ch)=>{const my=++job;let mk=sv.outerHTML.replace(/dur="([^"]+)"/g,(m,d)=>{const x=fzT(d);return x>0?`dur="${(P/Math.max(1,Math.round(P/x))).toFixed(4)}s"`:m});
+   mk=mk.replace(/^<svg/,`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${cw}" height="${ch}"`).replace(/<\/svg>$/,`<defs>${fzDefs(mk)}</defs></svg>`);
+   const cols=Math.max(1,Math.floor(4096/cw)),rows=Math.ceil(N/cols),cv=document.createElement('canvas');cv.width=cw*cols;cv.height=ch*rows;const g=cv.getContext('2d'),dp=document.implementation.createHTMLDocument(''),xs=new XMLSerializer();
+   for(let i=0;i<N;i++){if(my!==job)return;dp.body.innerHTML=mk;const r=dp.body.firstElementChild;if(!r||r.localName!=='svg')throw Error('parse');fzEval(r,3600+i/FPS);
+    const url=URL.createObjectURL(new Blob([xs.serializeToString(r)],{type:'image/svg+xml'})),im=new Image();try{await new Promise((res,rej)=>{im.onload=res;im.onerror=()=>rej(Error('img'));im.src=url});g.drawImage(im,(i%cols)*cw,Math.floor(i/cols)*ch,cw,ch)}finally{URL.revokeObjectURL(url)}
+    await new Promise(r=>setTimeout(r,8))}
+   const bl=await new Promise(r=>cv.toBlob(r,'image/png'));if(!bl)throw Error('blob');const o={url:URL.createObjectURL(bl),cols,cw,ch,W:cv.width,H:cv.height};
+   HP.c.set(key,o);if(HP.c.size>4){const k0=HP.c.keys().next().value;URL.revokeObjectURL(HP.c.get(k0).url);HP.c.delete(k0)}HP.n++;return o};
+  const place=async()=>{qT=0;const b=box();if(!b)return;const sv=b.querySelector(':scope>svg');if(!sv||!document.body.classList.contains('onHome'))return;const r=sv.getBoundingClientRect(),br=b.getBoundingClientRect();if(r.width<20||r.height<20)return;
+   const sc=Math.min(2.5,devicePixelRatio||2),cw=Math.round(r.width*sc),ch=Math.round(r.height*sc),key=sv.innerHTML.length+'|'+sv.innerHTML.slice(0,4000)+sv.innerHTML.slice(-4000)+'|'+cw+'x'+ch;
+   let o=HP.c.get(key);if(!o){try{o=await bake(sv,key,cw,ch)}catch(e){HP.err=String(e&&e.message||e);return}if(!o||b.querySelector(':scope>svg')!==sv)return}
+   if(getComputedStyle(b).position==='static')b.style.position='relative';let w=b.querySelector(':scope>.hmSprW');if(!w){w=document.createElement('div');w.className='hmSprW';w.innerHTML='<div class="sh"></div><div class="fr"></div>';b.appendChild(w)}
+   Object.assign(w.style,{left:(r.left-br.left)+'px',top:(r.top-br.top)+'px',width:r.width+'px',height:r.height+'px',transform:getComputedStyle(sv).transform,transformOrigin:getComputedStyle(sv).transformOrigin});
+   for(const d of w.children){d.style.backgroundImage=`url(${o.url})`;d.style.backgroundSize=`${o.W/sc}px ${o.H/sc}px`}w._o=o;w._sc=sc;w._i=-1;on=w;frame(true);show(b,false)};
+  const frame=force=>{const w=on;if(!w||!w.isConnected||!w._o)return;const o=w._o,sc=w._sc,i=Math.floor(performance.now()/1000*FPS)%N;if(i===w._i&&!force)return;
+   const pos=`${-(i%o.cols)*o.cw/sc}px ${-Math.floor(i/o.cols)*o.ch/sc}px`;w.lastChild.style.backgroundPosition=pos;if(w._i<0)w.firstChild.style.backgroundPosition=`0px 0px`;w._i=i};
+  const kick=()=>{const b=box();if(b){show(b,true);on=null}clearTimeout(qT);qT=setTimeout(place,900)};
+  let mo=null,ob=null;const watch=()=>{const b=box();if(b&&b!==ob){ob=b;mo&&mo.disconnect();mo=new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.localName==='svg'){kick();return}});mo.observe(b,{childList:true})}};
+  addEventListener('resize',()=>{if(on)kick()});
+  setInterval(()=>{if(document.hidden)return;watch();const b=box();if(!b)return;const home=document.body.classList.contains('onHome');
+   if(on&&on.isConnected&&home&&on.checkVisibility&&on.checkVisibility({visibilityProperty:true,opacityProperty:true})){const r=on.getBoundingClientRect();if(r.right>0&&r.left<innerWidth)frame()}
+   else if(!on&&home&&!qT)kick()},1000/FPS);
+  qT=0}
  const sqFrame=(fr,bg,h,hh)=>{hh=hh||h;const id='fq'+(FQ++),m=h*.5;return[fzWrap('b',bg,`<defs><clipPath id="${id}"><rect x="${-h}" y="${-hh}" width="${2*h}" height="${2*hh}" rx="${(h*.2).toFixed(1)}"/></clipPath></defs><g clip-path="url(#${id})"><g transform="scale(${(Math.max(h,hh)*1.45/15).toFixed(3)})">${FBG_SVG(bg,15)}</g></g>`,[-h,-hh,2*h,2*hh],h,hh),fzWrap('r',fr,FR_SQ(fr,h,hh),[-h-m,-hh-m,2*h+2*m,2*hh+2*m],h,hh)]};
  const frameSVG=(eq,r,rh)=>sqFrame(frOf(eq),fbOf(eq),r,rh);
  const headSVG=(fur,eq)=>{const it=sl=>{const o=ITEMS.find(q=>q.id===(eq||{})[sl]);return o?o.svg:''},[bg,ring]=frameSVG(eq,16);return`<svg class="phd" viewBox="-17.5 -17.5 35 35" aria-hidden="true">${bg}<g transform="translate(0 3.5) scale(.8)">${mh(0,0,1.05,fur,undefined,(eq||{}).skin,(eq||{}).kind)}<g transform="scale(${10.5/26}) translate(0 10)">${it('eyes')}${it('hat')}</g></g>${ring}</svg>`};
@@ -3284,7 +3312,7 @@ const GLOAD=id=>{if(!GSPLIT[id]||window.__GP[id])return Promise.resolve();return
      x.strokeStyle='#fff8';x.lineWidth=1;x.strokeRect(mx+(camX-AW/S/2)*k,my+(camY-AH/S/2)*k,AW/S*k,AH/S*k);
      for(const p of P){x.fillStyle=TC[p.tm];x.beginPath();x.arc(mx+p.x*k,my+p.y*k,p.i?3:4,0,7);x.fill();if(!p.i){x.strokeStyle='#fff';x.lineWidth=1.5;x.stroke()}}
      x.fillStyle='#fff';x.beginPath();x.arc(mx+ball.x*k,my+ball.y*k,2.6,0,7);x.fill();x.globalAlpha=1;x.setTransform(dpr*S,0,0,dpr*S,dpr*OX,dpr*OY)};
-    const CX=480,CY=270,GT=200,GB=340,GD=30,GOAL=SUN?5:3,CAP=SUN?240:120/* user 2026-12-10: shorter normal game (120 s mine) */,SZ=1.7/* user 2026-12-10: cars and ball bigger vs the pitch (x1.7 mine) */,CR=9*SZ,BR=6.5*SZ,MAXV=210,ACC=330,TC=['#2f86ff','#22b35e'],TD=['#1a4fa8','#137a3c'],TN=['כחול','ירוק'];
+    const CX=480,CY=270,GT=200,GB=340,GD=30,GOAL=SUN?5:3,CAP=SUN?180:60/* user 2026-12-10: shorter normal game; user 2026-12-16: one minute less (sun too) */,SZ=1.7/* user 2026-12-10: cars and ball bigger vs the pitch (x1.7 mine) */,CR=9*SZ,BR=6.5*SZ,MAXV=210,ACC=330,TC=['#2f86ff','#22b35e'],TD=['#1a4fa8','#137a3c'],TN=['כחול','ירוק'];
     const MAPS=[
      /* user 2026-12-10: the square-corner maps (העמודים, הכיכר) removed, the ball got stuck in the corners */
      {n:'האליפסה',el:1},
@@ -6178,7 +6206,7 @@ socjersey:()=>shB('#2f86ff','#2f86ff',`<path d="M0 15q-21 0-22 12v12q11 4.5 22 4
   const kill=setTimeout(()=>d.remove(),Math.max(5,58-T.age)*1000);
   d.querySelector('.trN').onclick=()=>{clearTimeout(kill);d.remove();trCall('kofim_tr_answer',{p_n:T.n,p_yes:false}).catch(()=>{})};
   d.querySelector('.trY').onclick=async()=>{clearTimeout(kill);d.querySelector('.trY').disabled=true;await trSync();const r=await trCall('kofim_tr_answer',{p_n:T.n,p_yes:true}).catch(()=>null);d.remove();if(r==='ok'){T.st='open';trEnter(T)}else window.achToast&&achToast({head:'🔄 החלפה',name:'ההצעה כבר לא בתוקף',desc:''})}}catch(e){}};
- setInterval(trPoll,5000);
+ setInterval(trPoll,10000);/* battery 2026-12-16: was 5 s */
  /* the offer button on a player card: f = {id, n, notr} */
  window.trBtn=f=>arenaOf(state.trophies|0)<3?'<button type="button" class="sbuy trOffer fdGrey" disabled>🔒 החלפות נפתחות בארנה 3</button>':(state.coins|0)<300?'<button type="button" class="sbuy trOffer fdGrey" disabled>🔒 צריך 300 🍌 כדי להחליף</button>':f&&f.tc===0?`<button type="button" class="sbuy trOffer fdGrey" disabled>🔒 ל${escH(String(f.n||'שחקן').slice(0,14))} אין 300 🍌 להחלפה</button>`:f&&f.tr!=null&&arenaOf(f.tr|0)<3?`<button type="button" class="sbuy trOffer fdGrey" disabled>🔒 ${escH(String(f.n||'השחקן').slice(0,14))} עוד לא בארנה 3</button>`:f&&f.notr==='1'?`<button type="button" class="sbuy trOffer fdGrey" disabled>🚫 ${escH(String(f.n||'השחקן').slice(0,14))} חסם החלפות</button>`:'<button type="button" class="sbuy trOffer">🔄 הצע החלפה</button>';
 
@@ -6348,7 +6376,7 @@ socjersey:()=>shB('#2f86ff','#2f86ff',`<path d="M0 15q-21 0-22 12v12q11 4.5 22 4
     if(r==='ok'||r==='already'){card('<p class="frEnd">🎉 נכנסת לפארטי!</p>');setTimeout(()=>d.remove(),1300)}else main(r==='notfound'?'לא מצאנו חדר עם הקוד הזה':r==='full'?'החדר הזה כבר מלא (4 שחקנים)':'אין חיבור לשרת. נסו שוב')}};
   main()};
  $('frBtn').onclick=()=>inClaude()?frOpen():frOpenP();
- if(!inClaude()){setTimeout(ptPoll,2500);let ptT=0;setInterval(()=>{ptT++;const onH=document.body.classList.contains('onHome')&&!document.hidden;if(onH||ptT%4===0)ptPoll()},2500)}
+ if(!inClaude()){setTimeout(ptPoll,2500);let ptT=0;setInterval(()=>{ptT++;const onH=document.body.classList.contains('onHome')&&!document.hidden;if(onH||ptT%2===0)ptPoll()},5000)/* battery 2026-12-16: was 2.5 s */}
  {const hb=$('frBtn');if(hb&&!$('fdBtn')){const b=document.createElement('button');b.type='button';b.className='pill';b.id='fdBtn';b.textContent='👥 החברים שלי';hb.after(b);b.onclick=()=>{if(window.hubGo&&document.querySelector('#home.hub'))hubGo(3);else fdOpen()}}}
  /* MATCH HISTORY + FRIEND REQUESTS + PUSH (user 2026-12-11 18:15): every match is saved (last 10) with each mini-game's results; home "📜 היסטוריית משחקים" -> list -> match -> player (real players: send a friend request). Requests: send / accept / decline (home card). Push: wheel waiting, new missions, friend request / new friend, party invite (outside Claude, needs the installed app on iPhone). */
  {const hb=$('fdBtn');if(hb&&!$('mhBtn')){const b=document.createElement('button');b.type='button';b.className='pill';b.id='mhBtn';b.textContent='📜 היסטוריית משחקים';hb.after(b);b.onclick=()=>mhOpen()}}
@@ -6535,18 +6563,18 @@ socjersey:()=>shB('#2f86ff','#2f86ff',`<path d="M0 15q-21 0-22 12v12q11 4.5 22 4
    for(const a of document.getAnimations()){if(a.animationName&&!CA.has(a)){const tm=a.effect&&a.effect.getTiming();if(tm&&tm.iterations===Infinity&&a.playState==='running'){a.pause();CA.add(a)}}}
    for(const a of CA)if(!a.effect||!a.effect.target||!a.effect.target.isConnected)CA.delete(a)};
   const release=()=>{for(const sv of SV)try{if(!decoOff(sv))sv.unpauseAnimations()}catch(e){}for(const a of CA)try{a.play()}catch(e){}CA.clear();owned=false};
-  const tick=t=>{raf0(tick);if(document.hidden)return;if(!calm()){if(owned)release();lastT=t;return}const f=fpsNow(t);if(t-lastT<1000/f-4)return;const dt=Math.min(.25,(t-lastT)/1000||0);lastT=t;
+  let nAn=1;const tick=()=>{const t=performance.now();if(document.hidden){setTimeout(tick,500);return}if(!calm()){setTimeout(tick,400);lastT=t;if(!owned||t-scanAt>1000){scanAt=t;scan();owned=true;/* in a game: only what is inside the game runs; hidden screens behind it stay paused (battery 2026-12-16) */for(const sv of SV)try{const inM=!!sv.closest('#match');if(inM&&sv.animationsPaused())sv.unpauseAnimations();else if(!inM&&!sv.animationsPaused())sv.pauseAnimations()}catch(e){}for(const a of CA)try{const el=a.effect&&a.effect.target;if(el&&el.closest('#match')){if(a.playState==='paused')a.play()}else if(a.playState!=='paused')a.pause()}catch(e){}}return}const f=fpsNow(t);setTimeout(tick,nAn?1000/f:250);/* battery 2026-12-16: timers, not a 60 Hz frame loop */const dt=Math.min(.25,(t-lastT)/1000||0);lastT=t;nAn=0;
    if(!owned||t-scanAt>1000){scanAt=t;scan();owned=true}
-   for(const sv of SV){try{if(!sv.animationsPaused())sv.pauseAnimations();if(decoOff(sv)||!vis(sv))continue;sv.setCurrentTime(sv.getCurrentTime()+dt)}catch(e){}}
-   for(const a of CA){const el=a.effect&&a.effect.target;if(!el||!vis(el))continue;try{if(a.playState!=='paused')a.pause();a.currentTime=(a.currentTime||0)+dt*1000*(a.playbackRate||1)}catch(e){}}};
-  raf0(tick);window.__calm={get SV(){return SV},get CA(){return CA},fpsNow}})();
+   for(const sv of SV){try{if(!sv.animationsPaused())sv.pauseAnimations();if(decoOff(sv)||!vis(sv))continue;nAn++;sv.setCurrentTime(sv.getCurrentTime()+dt)}catch(e){}}
+   for(const a of CA){const el=a.effect&&a.effect.target;if(!el||!vis(el))continue;nAn++;try{if(a.playState!=='paused')a.pause();a.currentTime=(a.currentTime||0)+dt*1000*(a.playbackRate||1)}catch(e){}}};
+  tick();window.__calm={get SV(){return SV},get CA(){return CA},fpsNow}})();
  (()=>{let mx=-1e4,my=-1e4,FL=[],ST=[],last=0,svK=null;const R=150,PUSH=34;
   addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY},{passive:true});addEventListener('pointerdown',e=>{mx=e.clientX;my=e.clientY},{passive:true});if(window.PHONE)for(const ev of['pointerup','pointercancel'])addEventListener(ev,e=>{if(e.pointerType!=='mouse')setTimeout(()=>{mx=my=-1e4},250)},{passive:true});
   document.addEventListener('pointerleave',()=>{mx=my=-1e4});addEventListener('blur',()=>{mx=my=-1e4});
   const lt=f=>{const m=/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(f||'');if(!m)return f==='white';let h=m[1];if(h.length===3)h=h.split('').map(c=>c+c).join('');const v=[0,2,4].map(i=>parseInt(h.slice(i,i+2),16));return (v[0]+v[1]+v[2])/3>170};
   const init=sv=>{const dm=sv.querySelector('#decoMid')||sv;FL=[...dm.querySelectorAll('g.float')].map(f=>{let w=f.querySelector(':scope > g.rep');if(!w){w=document.createElementNS('http://www.w3.org/2000/svg','g');w.setAttribute('class','rep');while(f.firstChild)w.appendChild(f.firstChild);f.appendChild(w)}return{el:w,dx:0,dy:0}});
    ST=[...sv.querySelectorAll('circle')].filter(c=>!c.closest('.float')&&+c.getAttribute('r')<=2.6&&lt(c.getAttribute('fill'))).sort(()=>Math.random()-.5).slice(0,window.LITE?120:window.PHONE?250:600).map(c=>({el:c,cx:+c.getAttribute('cx'),cy:+c.getAttribute('cy'),o:+(c.getAttribute('opacity')||.8),ph:Math.random()*7,sp:.25+Math.random()*.5,tw:1.2+Math.random()*2.5,dx:0,dy:0}));svK=sv;return true};
-  const step=now=>{requestAnimationFrame(step);const home=document.getElementById('home');if(window.PHONE||!home||home.hidden||document.hidden)return;const sv=home.querySelector('svg.deco');if(!sv)return;if(svK!==sv||(FL.length&&!FL[0].el.isConnected)||!ST.length||!ST[0].el.isConnected||!ST[ST.length-1].el.isConnected){if(!init(sv))return}
+  const step=now=>{if(window.PHONE)return;/* battery: phones never run this loop */requestAnimationFrame(step);const home=document.getElementById('home');if(window.PHONE||!home||home.hidden||document.hidden)return;const sv=home.querySelector('svg.deco');if(!sv)return;if(svK!==sv||(FL.length&&!FL[0].el.isConnected)||!ST.length||!ST[0].el.isConnected||!ST[ST.length-1].el.isConnected){if(!init(sv))return}
    const dt=Math.min(.05,(now-last)/1000||.016);last=now;const t=now/1000,k=Math.min(1,dt*5);
    for(const f of FL){const m=f.el.parentNode.getScreenCTM();if(!m)continue;const b=(window.PHONE&&f.bb)||(f.bb=f.el.getBBox()),u=m.a||1,sx=m.a*(b.x+b.width/2-f.dx)+m.e,sy=m.d*(b.y+b.height/2-f.dy)+m.f,ddx=sx-mx,ddy=sy-my,d=Math.hypot(ddx,ddy);let tx=0,ty=0;if(d<R){const q=(1-d/R)*PUSH/(d||1);tx=ddx*q/u;ty=ddy*q/u}f.dx+=(tx-f.dx)*k;f.dy+=(ty-f.dy)*k;{const v=`translate(${f.dx.toFixed(window.PHONE?1:2)} ${f.dy.toFixed(window.PHONE?1:2)})`;if(f.lv!==v){f.lv=v;f.el.setAttribute('transform',v)}}}
    const CT=new Map();for(const s of ST){const pn=s.el.parentNode;let m=CT.get(pn);if(m===undefined){m=s.el.getScreenCTM();CT.set(pn,m)}if(!m)continue;const u=m.a||1,bx=s.cx+Math.sin(t*s.sp+s.ph)*3,by=s.cy+Math.cos(t*s.sp*.8+s.ph)*2.5,sx=m.a*bx+m.e,sy=m.d*by+m.f,ddx=sx-mx,ddy=sy-my,d=Math.hypot(ddx,ddy);let tx=0,ty=0;if(d<R){const q=(1-d/R)*PUSH*.8/(d||1);tx=ddx*q/u;ty=ddy*q/u}s.dx+=(tx-s.dx)*k;s.dy+=(ty-s.dy)*k;
@@ -6635,5 +6663,21 @@ socjersey:()=>shB('#2f86ff','#2f86ff',`<path d="M0 15q-21 0-22 12v12q11 4.5 22 4
     '<button class="g" id="xfHere">לשחק דווקא כאן בדפדפן (משתמש בקוד)</button><button class="g" id="xfOk">הבנתי</button>');ov.querySelector('#xfOk').onclick=()=>ov.remove();ov.querySelector('#xfHere').onclick=take}else take()},600)}}
 })();
 </script>
+<script>/* mecats-pc (user 2026-12-16): computer can scroll the category row in my monkey: drag, wheel, arrows. Phones unchanged */
+(function(){if(window.PHONE)return;const el=document.getElementById('meCats');if(!el)return;
+const css=document.createElement('style');css.textContent='#home.hub #me .mecats{cursor:grab;scroll-behavior:smooth}#home.hub #me .mecats.mcDrag{cursor:grabbing;scroll-behavior:auto;user-select:none}#home.hub #me .mecats .mcArr{position:sticky;z-index:3;flex:0 0 30px;align-self:stretch;border:0;border-radius:10px;background:#1a1548f0;color:#ffd23f;font:800 22px Fredoka,system-ui,sans-serif;cursor:pointer;box-shadow:0 0 12px #000a;padding:0;display:flex;align-items:center;justify-content:center}#home.hub #me .mecats .mcArr.s{inset-inline-start:0}#home.hub #me .mecats .mcArr.e{inset-inline-end:0}#home.hub #me .mecats .mcArr[hidden]{display:none}';document.head.appendChild(css);
+const rtl=()=>getComputedStyle(el).direction==='rtl';const mk=c=>{const b=document.createElement('button');b.type='button';b.className='mcArr '+c;b.tabIndex=-1;return b};const A=mk('s'),B=mk('e');
+const upd=()=>{const r=rtl(),max=el.scrollWidth-el.clientWidth,p=Math.abs(el.scrollLeft);A.textContent=r?'›':'‹';B.textContent=r?'‹':'›';A.hidden=!(max>4&&p>4);B.hidden=!(max>4&&p<max-4)};
+const put=()=>{if(A.parentNode!==el||el.firstChild!==A)el.prepend(A);if(B.parentNode!==el||el.lastChild!==B)el.append(B);upd()};
+new MutationObserver(()=>{if(el.firstChild!==A||el.lastChild!==B)put()}).observe(el,{childList:true});
+const go=d=>{el.scrollBy({left:(rtl()?-1:1)*d*el.clientWidth*.7})};
+A.addEventListener('click',e=>{e.stopPropagation();go(-1)});B.addEventListener('click',e=>{e.stopPropagation();go(1)});
+el.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);
+el.addEventListener('wheel',e=>{const max=el.scrollWidth-el.clientWidth;if(max<=4)return;const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;if(!d)return;e.preventDefault();el.style.scrollBehavior='auto';el.scrollLeft+=(Math.abs(e.deltaX)>Math.abs(e.deltaY)?1:(rtl()?-1:1))*d;el.style.scrollBehavior=''},{passive:false});
+let dn=null,moved=false;el.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0||e.target.closest('.mcArr'))return;dn={x:e.clientX,s:el.scrollLeft};moved=false});
+addEventListener('pointermove',e=>{if(!dn)return;const dx=e.clientX-dn.x;if(!moved&&Math.abs(dx)>5){moved=true;el.classList.add('mcDrag')}if(moved)el.scrollLeft=dn.s-dx});
+addEventListener('pointerup',()=>{if(!dn)return;dn=null;el.classList.remove('mcDrag');setTimeout(()=>moved=false,0)});
+el.addEventListener('click',e=>{if(moved){e.stopPropagation();e.preventDefault()}},true);
+put();setInterval(()=>{if(el.offsetParent)upd()},700)})();</script>
 </body>
 </html>
