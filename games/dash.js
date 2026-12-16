@@ -153,7 +153,7 @@ window.__GP['dash']=function(c){
      if(p.vy<0)for(const b of N.blocks)if(p.x+HW>b.x0&&p.x-HW<b.x1&&oy-ph>=b.bot-1&&p.y-ph<b.bot){p.y=b.bot+ph;p.vy=0}
      const tol=p.gr?22:1;let fl=Infinity,on=null,osg=null,oq=null;
      for(const s of N.segs)if(p.x>=s.x0&&p.x<=s.x1){const y=s.y0+(s.y1-s.y0)*(p.x-s.x0)/(s.x1-s.x0);if(y>=oy-tol&&y<fl){fl=y;on='g';osg=s}}
-     for(const gr of N.gears){const dx=p.x-gr.x;if(Math.abs(dx)<gr.r*.95){const y=gr.y-Math.sqrt(gr.r*gr.r-dx*dx);if(y>=oy-tol&&y<fl){fl=y;on='gear';osg=null}}}
+     for(const gr of N.gears){const dx=p.x-gr.x;/* user 2026-12-16: the gear is solid from every side: feet inside it above its centre = stand on top (side hits and fast falls too), below = pushed out */const dy=p.y-gr.y,dd=Math.hypot(dx,dy),inG=dd<gr.r-.5;if(inG&&(dy>=0||p.vy<0)&&dd>0){p.x=gr.x+dx/dd*gr.r;p.y=gr.y+dy/dd*gr.r;const vn=(p.vx*dx+p.vy*dy)/dd;if(vn<0&&dy>0)p.vy-=vn*dy/dd;continue}if(Math.abs(dx)<gr.r){const y=gr.y-Math.sqrt(Math.max(0,gr.r*gr.r-dx*dx));if((y>=oy-tol||inG)&&y<fl){fl=y;on='gear';osg=null}}}
      if(p.drop<=0)for(const q of N.plats)if(vOn(q)&&p.x>=q.x0&&p.x<=q.x1&&q.y>=oy-1&&q.y<fl){fl=q.y;on='plat';oq=q}
      for(const b of N.blocks)if(p.x+HW>b.x0&&p.x-HW<b.x1&&b.top>=oy-tol&&b.top<fl){fl=b.top;on='b'}
      if(fl<Infinity&&p.vy>=0&&p.y>=fl-(p.gr?22:0)){if(!p.gr&&p.vy>500){const[fx,fy]=fxP(p.x,fl);FX.burst(fx,fy,{n:6,c:['#fff8','#ddd8'],sp:90,g:300,s:3})}p.y=fl;p.vy=0;p.gr=true;p.on=on;p.oq=oq;if(osg&&osg.slide)p.sl=.8}else{p.gr=false}
