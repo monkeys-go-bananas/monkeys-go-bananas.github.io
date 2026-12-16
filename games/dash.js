@@ -67,7 +67,7 @@ window.__GP['dash']=function(c){
     const win=(a,b)=>({segs:cut(segs,a,b),blocks:cut(blocks,a,b),plats:cut(plats,a,b),gears:cut(gears,a,b),pads:cut(pads,a,b),boxes:cut(boxes,a,b),spk:cut(spk,a,b),saws:cut(saws,a,b),belts:cut(belts,a,b),muds:cut(muds,a,b),props:cut(props,a,b),signs:cut(signs,a,b)});let V=null,N=null;
     A.style.background=TH.sky[1];A.innerHTML='<canvas style="position:absolute;inset:0;width:100%;height:100%;touch-action:none"></canvas>';
     const cv=A.firstChild,x=cv.getContext('2d'),dpr=Math.min(window.LITE?1.25:1.5,devicePixelRatio||1);let W=0,H=0,S=1,VW=0;
-    const fit=()=>{W=A.clientWidth;H=A.clientHeight;cv.width=W*dpr;cv.height=H*dpr;x.setTransform(dpr,0,0,dpr,0,0);S=H/WH;VW=W/S};fit();
+    const fit=()=>{W=A.clientWidth;H=A.clientHeight;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);x.setTransform(dpr,0,0,dpr,0,0);S=H/WH;VW=W/S};fit();
     const p={x:START,y:GY,vx:RUN,vy:0,gr:true,bt:0,fart:0,sh:0,it:null,drop:0,out:0,coy:0,run:0,knock:0,cr:0};let held=false,dh=false,jb=0,t=0,intro=0,ended=false,last=performance.now(),camX=0,best=START,hist=[],histT=0,dust=0;const IN=6;
     /* dragon health is personal per player (user): saved in state.drHP, 5 hits (mine), 1 hit per dragon map finish in regular matches */
     let drHit=0,drKO=0,hpT=state.drHP==null?6:Math.min(6,state.drHP+(state.drMx6?0:1)),hpD=hpT;

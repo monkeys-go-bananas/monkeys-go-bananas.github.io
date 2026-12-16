@@ -36,7 +36,7 @@ window.__GP['drill']=function(c){
  A.style.background='#1d3b2a';A.style.direction='ltr';
  A.innerHTML='<canvas style="position:absolute;inset:0;width:100%;height:100%;touch-action:none"></canvas>';
  const PH=matchMedia('(pointer:coarse)').matches;const cv=A.firstChild,X0=cv.getContext('2d'),dpr=Math.min(window.LITE?1.25:(PH&&window.__drillDpr)||1.75,devicePixelRatio||1);let x=X0;const FPS=window.__drillFps!=null?window.__drillFps:PH?30:0;/* user 2026-12-16: 30 frames a second on phones to save battery */const GLOW=!window.LITE&&!window.__drillNoGlow;let lastD=0;let W=0,H=0,S=1,VWW=0,VWH=0;
- const fit=()=>{W=A.clientWidth;H=A.clientHeight;cv.width=W*dpr;cv.height=H*dpr;x.setTransform(dpr,0,0,dpr,0,0);S=(Math.min(W/(SUN?1300:1120),H/(SUN?640:600))||1)*(window.__drillZoom||1)*(PH?1.38:1.2);VWW=W/S;VWH=H/S};fit();
+ const fit=()=>{W=A.clientWidth;H=A.clientHeight;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);/* fix 2026-12-16: same rounding as the resize check, or the canvas was rebuilt every frame (battery + stutter) */x.setTransform(dpr,0,0,dpr,0,0);S=(Math.min(W/(SUN?1300:1120),H/(SUN?640:600))||1)*(window.__drillZoom||1)*(PH?1.38:1.2);VWW=W/S;VWH=H/S};fit();
   const PKS={orangutan:.78,gelada:.86,gorilla:.88,snowmac:.9,howler:.93,proboscis:.94,chimp:.96,mandrill:.96,goldsnub:.96,uakari:.97};
  const segAt=(lv,px,pad=6)=>{const row=F[lv];if(!row)return null;for(const q of row)if(px>=q.x0-pad&&px<=q.x1+pad)return q;return null};
  const lvOf=e=>Math.max(0,Math.min(NF-1,Math.round(e.h/FH)));

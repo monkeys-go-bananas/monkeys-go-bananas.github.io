@@ -10,7 +10,7 @@ window.__GP['tag']=function(c){
     A.style.background='#1d3b2a';A.style.direction='ltr';
     A.innerHTML='<canvas style="position:absolute;inset:0;width:100%;height:100%;touch-action:none"></canvas>';
     const cv=A.firstChild,x=cv.getContext('2d'),dpr=Math.min(window.LITE?1.25:1.75,devicePixelRatio||1);let W=0,H=0,S=1,VWW=0,VWH=0;
-    const fit=()=>{W=A.clientWidth;H=A.clientHeight;cv.width=W*dpr;cv.height=H*dpr;x.setTransform(dpr,0,0,dpr,0,0);S=Math.min(W/600,H/340)||1;VWW=W/S;VWH=H/S};fit();
+    const fit=()=>{W=A.clientWidth;H=A.clientHeight;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);x.setTransform(dpr,0,0,dpr,0,0);S=Math.min(W/600,H/340)||1;VWW=W/S;VWH=H/S};fit();
     const PH=matchMedia('(pointer:coarse)').matches;
     const PKS={orangutan:.78,gelada:.86,gorilla:.88,snowmac:.9,howler:.93,proboscis:.94,chimp:.96,mandrill:.96,goldsnub:.96,uakari:.97};/* same per-kind size as the platformer */
 
