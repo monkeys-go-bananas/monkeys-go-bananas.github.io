@@ -5528,6 +5528,8 @@ window.DRAFTS=[
   ITEMS.push({id:'sm_katana',slot:'hand',name:'קטאנה דקה של סמוראי',p:0,bx:'s',svg:`<g transform="translate(29 27) rotate(-18)"><path d="M-1.2 4Q-2-22 2-52Q3-55 4.2-52Q1.6-24 1.4 4z" fill="#e8eef6" stroke="#6a7482" stroke-width=".9"/><path d="M1.2-48Q-.4-24 .2 2" stroke="#fff" stroke-width=".8" fill="none"/><ellipse cx=".1" cy="5.5" rx="4.6" ry="1.6" fill="#ffd23f" stroke="#8a5a00" stroke-width=".8"/><path d="M-1.6 7h3.4v16h-3.4z" fill="#1d1d24" stroke="#000" stroke-width=".6"/><path d="M-1.6 9l3.4 3M-1.6 13l3.4 3M-1.6 17l3.4 3M1.8 9l-3.4 3M1.8 13l-3.4 3M1.8 17l-3.4 3" stroke="#b51f24" stroke-width=".9"/><path d="M-1.8 23h3.8v2h-3.8z" fill="#ffd23f" stroke="#8a5a00" stroke-width=".5"/></g>`});
   /* user 2026-12-17 02:41: war fan held up in the hand (was hanging low) */
   {const o=ITEMS.find(q=>q.id==='sg_fan');if(o){const m=o.svg.match(/^<g transform="[^"]*">([\s\S]*)<\/g>$/);if(m)o.svg=`<g transform="translate(29 27) rotate(-14)"><g transform="translate(0 8) scale(.85)">${m[1]}</g></g>`}}
+  /* user 2026-12-17 02:42: shadow necro has no special eyes */
+  {const i=ITEMS.findIndex(q=>q.id==='nc_eyes');if(i>=0)ITEMS.splice(i,1)}
 
  const SET_SL=['hat','eyes','shirt','neck','feet','gloves','hand','hand2','back'];
  const setOf=id=>SETS.find(S=>'set_'+S.id===id);
