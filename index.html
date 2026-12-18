@@ -3828,7 +3828,7 @@ const GLOAD=id=>{if(!GSPLIT[id]||window.__GP[id])return Promise.resolve();return
     const spawn=L=>{const ty=SUN?TYPES[Math.floor(Math.random()*TYPES.length)]:TYPES[0];/* user 2026-12-11: logs fall from lower down = slide 110 above the tree top (was always at y 80) */L.cur={x:-ty.w/2,w:ty.w,h:ty.h,c:ty.c,birch:ty.birch,dir:1,in:false,y:Math.max(SLY,GROUND-hOf(L)-110),v:130+8*L.stack.length};
      const top=topLog(L);L.react=rnd(.6,1.6);L.aim=(top?top.x:CW/2)+(Math.random()+Math.random()+Math.random()-1.5)*L.sd*1.4};
     const drop=L=>{if(ended||!L.cur||!L.cur.in)return;const g=L.cur;L.cur=null;
-     const b=MT.Bodies.rectangle(L.i*CW+g.x,g.y,g.w,g.h,{friction:.9,frictionStatic:1.3,restitution:0,density:.002,chamfer:{radius:Math.min(3,g.h/4)},collisionFilter:{category:L.cat,mask:L.cat}});
+     const b=MT.Bodies.rectangle(L.i*CW+g.x,g.y,g.w,g.h,{friction:1,frictionStatic:4,frictionAir:.015,restitution:0,density:.002,slop:.02/* user 2026-12-18: stickier logs, tall towers slid apart */,chamfer:{radius:Math.min(3,g.h/4)},collisionFilter:{category:L.cat,mask:L.cat}});
      b.g={w:g.w,h:g.h,c:g.c,birch:g.birch};b.t0=t;b.px=topLog(L);MT.Composite.add(eng.world,b);L.stack.push(b);L.drop=b;if(!L.i)SFX.whoosh&&SFX.whoosh()};
     const W2=(wx,wy)=>[wx*S+OX,wy*S+OY];
     /* a dropped log has landed: once it rests (or after 2.5 s), the next log comes 0.5 s later */
