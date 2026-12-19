@@ -4,7 +4,7 @@ window.__GP['dash']=function(c){
     /* "מרוץ הקופים" (user 2026-12-12): auto-runner race, side view, camera follows. 4 monkeys start left after a 3 s countdown and run right by themselves; up = jump, down = crouch / fast drop / through thin planks.
        Traps send you a few steps back and you go on after 1 s. Normal: 3 easier maps (~50 s, few obstacles, only banana pickups). Sun: 5 maps (~2 min): ? boxes (banana boost, shield, trap to drop),
        dragon map (warned fireballs), gravity map (moon/earth/sun), dark map (light circle + lightning). One map per match at random. Layouts, names, numbers and looks are mine unless noted. */
-    const A=c.arena,SUN=!!c.sun,WH=600,GY=440,G=1500,JV=560,RUN=SUN?300:270,LEN=SUN?36000:13500,LIMIT=SUN?240:120,HW=11,BACK=230;
+    const A=c.arena,SUN=!!c.sun,WH=600,GY=440,G=1500,JV=560,RUN=SUN?300:270,LEN=SUN?20250:13500/* user 2026-12-19: sun 36000 -> 1.5x normal */,LIMIT=SUN?150:120,HW=11,BACK=230;
     const THEMES=SUN?[{nm:'מערת הדרקון',k:'dragon',sky:['#2a0f2e','#8a3a2a'],hill:'#4a1f30',gr:'#3a2420',top:'#b85a2a',pit:'#ff4a10'},{nm:'מפת הגרביטציה',k:'grav',sky:['#7fd0ff','#d9f6ff'],hill:'#8fd19a',gr:'#b8b0c8',top:'#eef2ff',pit:'#101020'},{nm:'יער החושך',k:'dark',sky:['#1e2550','#4a5090'],hill:'#2e3a6a',gr:'#4a3a58',top:'#6a8af0',pit:'#05060f'},{nm:'מפת הרוח',k:'wind',sky:['#9ec8e8','#e8f2fa'],hill:'#a8c8b0',gr:'#6b5a4a',top:'#7ab86a',pit:'#2a2a3a'},{nm:'הפלטפורמות הנעלמות',k:'van',sky:['#3a2a6a','#c89ae8'],hill:'#6a4a9a',gr:'#4a3a5a',top:'#e07aff',pit:'#120a20'}]
      :[{nm:'ג׳ונגל הבננות',sky:['#7fd0ff','#d9f6ff'],hill:'#8fd19a',gr:'#6b4a2a',top:'#4cc96b',pit:'#2a1a10'},{nm:'הקניון הכתום',sky:['#ffb36b','#ffe2b8'],hill:'#e08a4f',gr:'#a0522d',top:'#d9844a',pit:'#3a1a0a'},{nm:'חוף הקוקוס',sky:['#5ec8f2','#fff3c4'],hill:'#7fd6c8',gr:'#c9a06a',top:'#f2d48a',pit:'#1d6f9a'}];
     const STY={'ג׳ונגל הבננות':'jungle','הקניון הכתום':'canyon','חוף הקוקוס':'beach','מערת הדרקון':'castle','מפת הגרביטציה':'space','יער החושך':'dark','מפת הרוח':'meadow','הפלטפורמות הנעלמות':'crystal'},SLC={jungle:'#6fcf3a',canyon:'#e0a050',beach:'#4cc9f0',castle:'#c0c0c8',space:'#9ad0ff',dark:'#5a7ae0',meadow:'#ffd23f',crystal:'#e07aff'};
@@ -45,7 +45,7 @@ window.__GP['dash']=function(c){
      v:()=>{flat(150);const n=3+Math.floor(R()*3);for(let k=0;k<n;k++){plats.push({x0:cx,x1:cx+160,y:k?gy-rr(0,40):gy,van:-k*220/RUN+R()*.25});cx+=220}flat(200)},
      d:()=>{flat(120);ramp(180,-80);plats.push({x0:cx,x1:cx+480,y:gy});cx+=480;gy+=80;flat(240)}};
     /* user: normal = not too many obstacles */
-    const POOL=KD==='van'?'fgbsuwpvvvvvxFGk':SUN?'frggbbssuwwpptxxccdFFGGkk':'ffrrggbbssuwpptFGk';
+    const POOL=KD==='van'?'fgbsuwpvvvvvxFGk':SUN?'gbsuwwpptxxdFFGGkk'/* user 2026-12-19: shorter sun keeps gears/forks/pads/saws, drops plain flats, ramps, extra gaps/blocks/spikes */:'ffrrggbbssuwpptFGk';
     flat(420);let lastK='';while(cx<LEN-700){let k;do k=POOL[Math.floor(R()*POOL.length)];while(k===lastK);lastK=k;CH[k]()}
     while(cx<LEN+400)flat(200);const FIN=LEN,START=120;
     const VP=4.4,vm=q=>(((t+q.van)%VP)+VP)%VP,vOn=q=>q.van==null||vm(q)<3.6,vBl=q=>q.van!=null&&vm(q)>=2.8&&vm(q)<3.6;

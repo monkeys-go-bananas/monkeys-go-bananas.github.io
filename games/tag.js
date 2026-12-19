@@ -85,13 +85,16 @@ window.__GP['tag']=function(c){
     const myInput=()=>({l:keys.ArrowLeft||keys.KeyA||btn.l,r:keys.ArrowRight||keys.KeyD||btn.r,j:keys.Space||keys.ArrowUp||keys.KeyW||btn.j,d:keys.ArrowDown||keys.KeyS||btn.d});
 
     /* ---------- bots ---------- */
-    const nearUnder=(L,px,tx)=>{/* best x on floor L+1 that has a plank above (so a jump from floor L lands on it), close to me and a bit toward tx */
-     const row=F[L+1];if(!row)return null;let best=null,bd=1e9;for(const q of row){if(!solid(q)||q.mv)continue;let a=q.x0+40,b=q.x1-40;if(b<a){a=b=(q.x0+q.x1)/2}const cx=Math.max(a,Math.min(b,px)),d=Math.abs(cx-px)+Math.abs(cx-tx)*.25;if(d<bd){bd=d;best=cx}}return best};
+    const isBad=(e,L,x)=>!!e&&(e.ai.bad||[]).some(b=>b.L===L&&b.until>T&&Math.abs(b.x-x)<70);
+    const nearUnder=(L,px,tx,e)=>{/* best x on floor L+1 that has a plank above (so a jump from floor L lands on it), close to me and a bit toward tx */
+     const row=F[L+1];if(!row)return null;let best=null,bd=1e9;for(const q of row){if(!solid(q)||q.mv)continue;let a=q.x0+40,b=q.x1-40;if(b<a){a=b=(q.x0+q.x1)/2}for(const cx of[Math.max(a,Math.min(b,px)),a,b,(a+b)/2]){if(isBad(e,L,cx))continue;const d=Math.abs(cx-px)+Math.abs(cx-tx)*.25;if(d<bd){bd=d;best=cx}}}return best};
     const nav=(e,gL,gX)=>{const L=lv(e),o={l:0,r:0,j:0,d:0},mv=tx=>{if(tx>e.x+8)o.r=1;else if(tx<e.x-8)o.l=1};
      if(!e.on){mv(e.ai.ax!=null?e.ai.ax:gX);return o}e.ai.ax=null;
-     if(gL>L){const pd=gL-L>=2?pads.find(p=>p.lv===L&&Math.abs(p.x-e.x)<320):null;
-      if(pd){if(Math.abs(pd.x-e.x)<14){if(Math.abs(e.vx)<140){o.j=1;e.ai.ax=pd.x}}else mv(pd.x);return o}/* hop onto the pad: landing on it launches */
-      const ux=nearUnder(L,e.x,gX);if(ux==null){mv(gX);return o}if(Math.abs(ux-e.x)<16){if(Math.abs(e.vx)<140){o.j=1;e.ai.ax=ux}}else if(Math.abs(ux-e.x)<60&&Math.abs(e.vx)>200){/* brake first */}else mv(ux);return o}
+     {const jt=e.ai.jt;if(jt){e.ai.jt=null;if(L<=jt.L){(e.ai.bad=e.ai.bad||[]).push({L:jt.L,x:jt.x,until:T+10});if(e.ai.bad.length>12)e.ai.bad.shift()}}}
+     if(e.ai.dt>T&&gL>=L){mv(e.ai.dx);return o}
+     if(gL>L){const pd=gL-L>=2?pads.find(p=>p.lv===L&&Math.abs(p.x-e.x)<320&&!isBad(e,L,p.x)):null;
+      if(pd){if(Math.abs(pd.x-e.x)<14){if(Math.abs(e.vx)<140){o.j=1;e.ai.ax=pd.x;e.ai.jt={L,x:pd.x}}}else mv(pd.x);return o}/* hop onto the pad: landing on it launches */
+      const ux=nearUnder(L,e.x,gX,e);if(ux==null){mv(gX);return o}if(Math.abs(ux-e.x)<16){if(Math.abs(e.vx)<140){o.j=1;e.ai.ax=ux;e.ai.jt={L,x:ux}}}else if(Math.abs(ux-e.x)<60&&Math.abs(e.vx)>200){/* brake first */}else mv(ux);return o}
      if(gL<L){if(L>0){o.d=1;mv(gX)}return o}
      mv(gX);return o};
     const botK=e=>e===run?(SUN?.9:.88):(SUN?.96:.94);
@@ -106,6 +109,7 @@ window.__GP['tag']=function(c){
        const nq=ch.reduce((m,q)=>Math.hypot(q.x-e.x,q.h-e.h)<Math.hypot(m.x-e.x,m.h-e.h)?q:m);if(Math.abs(nq.x-e.x)<110&&Math.abs(nq.h-e.h)<FH*.5){a.gl=L<NF-1&&nearUnder(L,e.x,e.x)!=null&&Math.abs(nearUnder(L,e.x,e.x)-e.x)<60?L+1:Math.max(0,L-1)}}
       return nav(e,a.gl,a.gx)}
      if(a.t<=0){a.t=rnd(.15,.3);const lead=run.on?0:run.vx*.3,j=P.filter(q=>q!==run).indexOf(e),far=Math.abs(run.x-e.x)>220||lv(run)!==lv(e);/* pincer (mine): two chasers aim a bit past the runner on each side while far away */a.gl=Math.round(run.h/FH);a.gx=run.x+lead+(far?(j===1?140:j===2?-140:0):0)}
+     {/* user 2026-12-19: a chaser that has not got any higher for 4 s while the runner is above takes a short detour to a random spot on its floor */const L=lv(e);if(a.bG!==a.gl){a.bG=a.gl;a.best=L;a.bT=T}if(L>a.best){a.best=L;a.bT=T}if(a.gl>L&&T-a.bT>4&&e.on){a.bT=T;a.best=L;a.dt=T+1.3;a.dx=WALL+40+Math.random()*(WW-2*WALL-80)}}
      const o=nav(e,Math.max(0,Math.min(NF-1,a.gl)),a.gx);if(e.on&&lv(e)===lv(run)&&Math.abs(run.x-e.x)<70&&!run.on)o.j=1;return o};
 
     /* ---------- physics ---------- */
