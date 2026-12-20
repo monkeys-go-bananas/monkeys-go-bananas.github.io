@@ -1152,8 +1152,11 @@ const GLOAD=id=>{if(!GSPLIT[id]||window.__GP[id])return Promise.resolve();return
  // ---------- state (saved on this device) ----------
  const KEY='minigames.v1';
  const state={trophies:0,coins:0};
- try{Object.assign(state,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
- const save=()=>{try{window.ownGuard&&ownGuard()}catch(e){}try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}};window.__saveNow=save;
+ let RAW=null,BAD=0;try{RAW=localStorage.getItem(KEY)}catch(e){BAD=1}try{Object.assign(state,JSON.parse(RAW||'{}'))}catch(e){BAD=1}
+ /* user 2026-12-20: a save is never lost: a backup copy (KEY.bak) is kept; a missing, empty or broken main save is restored from it, and a broken one is kept aside before anything is written */
+ try{if(BAD&&RAW)localStorage.setItem(KEY+'.broken',RAW)}catch(e){}
+ try{const bk=localStorage.getItem(KEY+'.bak');if(bk&&(BAD||!RAW||!state.wipe1||(state.trophies||0)===0)){const B=JSON.parse(bk);if(B&&B.wipe1&&((B.trophies||0)>(state.trophies||0)||!state.wipe1)){for(const k of Object.keys(state))delete state[k];Object.assign(state,B)}}}catch(e){}
+ let bkT=0;const save=()=>{try{window.ownGuard&&ownGuard()}catch(e){}try{const J=JSON.stringify(state);localStorage.setItem(KEY,J);const n=Date.now();if(state.wipe1&&((state.trophies||0)>0||(state.owned||[]).length>3)&&n-bkT>20000){bkT=n;localStorage.setItem(KEY+'.bak',J)}}catch(e){}};window.__saveNow=save;
  /* FRESH START (user 2026-12-10 20:54): one time per device, every saved thing is wiped and the player starts from 0 (trophies, bananas, items, achievements). The test gifts were removed. To wipe again later, change wipe1 to a new name. */
  if(!state.wipe1){for(const k of Object.keys(state))delete state[k];Object.assign(state,{trophies:0,coins:0,wipe1:1});save()}
  const $=id=>document.getElementById(id);
