@@ -1030,6 +1030,7 @@ body.tr2 #arenas .ar .suntry{padding:4px 10px;font-size:12px;margin-top:5px}
 .trOv.op .trBig{animation:none}
 </style>
 <style>.cIco{width:1.15em;height:1.15em;vertical-align:-.22em;margin-inline:.08em;display:inline-block;flex:none}</style>
+<style>.awFin{position:fixed;inset:0;z-index:9000;background:#000a;display:flex;align-items:center;justify-content:center;padding:14px}.awFin>.card{max-width:440px;width:100%;max-height:94vh;overflow:auto;text-align:center}.awFin .podium{height:250px;margin:6px 0 16px}</style>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
@@ -4948,7 +4949,7 @@ window.DRAFTS=[
    timers.push(setTimeout(()=>{if(M===myM&&M.k===k1&&nx.isConnected)(last?finale:intro)()},8000))}
  }
  function finale(){
-  $('prog').textContent='סוף המשחק';const PTY=!!(M.room&&M.room.party&&!M.room.mm),MMX=!!(M.room&&M.room.mm);
+  $('prog').textContent='סוף המשחק';try{window.awFin&&awFin()}catch(e){}const PTY=!!(M.room&&M.room.party&&!M.room.mm),MMX=!!(M.room&&M.room.mm);
   const st=[0,1,2,3].sort((a,b)=>M.total[b]-M.total[a]||(a===0?-1:b===0?1:0));
   // ties (user 2026-12-09): equal totals share the place and its prize; the next place skips (1,1,3,4 or 1,2,2,4)
   const rk=pi=>[0,1,2,3].filter(q=>M.total[q]>M.total[pi]).length;
@@ -6666,10 +6667,11 @@ const rarOf=id=>{if(!id)return null;if(RAR[id])return RAR[id];if(/^uq[cb]_/.test
  const sbF=(path,opt)=>fetch(SB_URL+'/rest/v1/'+path,{...(opt||{}),headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'}}).then(r=>{if(!r.ok)throw new Error('sb '+r.status);return r.json()});
  const sbRows=code=>sbF('kofim_fr?select=id,data&room=eq.'+encodeURIComponent(code)).then(L=>L.map(x=>({...(x.data||{}),id:x.id})));
  const sbPoll=(fn,cb,err)=>{let on=1,last='';const go=()=>{if(!on)return;fn().then(v=>{const j=JSON.stringify(v);if(on&&j!==last){last=j;cb(v)}}).catch(e=>{if(on&&!last&&err)err(e)}).finally(()=>{if(on)setTimeout(go,sbPoll.ms||2500)})};go();return()=>{on=0}};
- const FDB=()=>{if(inClaude()){if(!LB)return null;const C=LB.db.collection('fr');return{id:LB.id,put:o=>C.doc(LB.id).set(o),del:()=>C.doc(LB.id).delete(),mine:()=>C.doc(LB.id).get().then(sn=>sn&&sn.exists?{...sn.data()}:null),
+ const awAdd=o=>{try{const f=state.awF;if(!f)return o;const n=Date.now();for(const k of Object.keys(f))if(n-(f[k].at||0)>864e5)delete f[k];return Object.keys(f).length?{...o,aw:f}:o}catch(e){return o}};
+ const FDB=()=>{if(inClaude()){if(!LB)return null;const C=LB.db.collection('fr');return{id:LB.id,put:o=>C.doc(LB.id).set(awAdd(o)),get:ids=>Promise.all(ids.map(id=>C.doc(id).get().then(sn=>sn&&sn.exists?{...sn.data(),id}:null))).then(L=>L.filter(Boolean)),del:()=>C.doc(LB.id).delete(),mine:()=>C.doc(LB.id).get().then(sn=>sn&&sn.exists?{...sn.data()}:null),
    room:code=>C.where('room','==',code).get().then(q=>q.docs.map(x=>({...x.data(),id:x.id}))),watchRoom:(code,cb,err)=>C.where('room','==',code).onSnapshot(q=>cb(q.docs.map(x=>({...x.data(),id:x.id}))),err),
    watchDoc:(id,cb)=>C.doc(id).onSnapshot(sn=>cb(sn&&sn.exists?{...sn.data()}:null))}}
-  const me=sbId();return{id:me.id,put:o=>sbF('rpc/kofim_fr_put',{method:'POST',body:JSON.stringify({p_id:me.id,p_tok:me.tok,p_room:String(o.room),p_data:o})}),del:()=>sbF('rpc/kofim_fr_del',{method:'POST',body:JSON.stringify({p_id:me.id,p_tok:me.tok})}),
+  const me=sbId();return{id:me.id,put:o=>sbF('rpc/kofim_fr_put',{method:'POST',body:JSON.stringify({p_id:me.id,p_tok:me.tok,p_room:String(o.room),p_data:awAdd(o)})}),get:ids=>sbF('kofim_fr?select=id,data&id=in.('+ids.map(encodeURIComponent).join(',')+')').then(L=>L.map(x=>({...(x.data||{}),id:x.id}))),del:()=>sbF('rpc/kofim_fr_del',{method:'POST',body:JSON.stringify({p_id:me.id,p_tok:me.tok})}),
    mine:()=>sbF('kofim_fr?select=data&id=eq.'+me.id).then(L=>L[0]?{...L[0].data}:null),room:sbRows,watchRoom:(code,cb,err)=>sbPoll(()=>sbRows(code),cb,err),
    watchDoc:(id,cb)=>sbPoll(()=>sbF('kofim_fr?select=data&id=eq.'+encodeURIComponent(id)).then(L=>L[0]?{...L[0].data}:null),cb)}};
  /* LIVE GHOSTS (user 2026-12-11, friend v2): each player's position is broadcast ~11 times a second over Supabase Realtime (raw websocket, Phoenix protocol, no library, no db rows); not inside Claude (other hosts blocked there) */
@@ -6704,15 +6706,35 @@ const rarOf=id=>{if(!id)return null;if(RAR[id])return RAR[id];if(/^uq[cb]_/.test
  /* AWAY = OUT (user 2026-12-15): heartbeat every 4 s while the match screen is visible; others mark a player gone after 20 s of silence; if MY screen was away more than 20 s, I am out; prize by my points when I left (user 2026-12-20) */
  {let hidAt=0;setInterval(()=>{const RM=M&&M.room;if(!RM||!RT.code)return;if(!document.hidden)RT.bc({k:M.k,s:RM.me,hb:1});const n=performance.now();if(RM.ls)for(const o of RM.others||[])if(!RM.gone[o.id]&&n-(RM.ls[o.id]||n)>20000)RM.markGone(o.id)},4000);
   const out=()=>{const RM=M&&M.room;if(!RM)return;try{RT.bc({k:M.k,s:RM.me,gone:1})}catch(e){}try{const D=FDB();if(D&&FR.me){FR.me={...FR.me,gone:1,at:Date.now()};D.put(FR.me).catch(()=>{})}}catch(e){}
-   /* user 2026-12-20: no loss; my place = by the points I had when I left (ties share), prizes as at the match end */
-   const T=(window.__awT&&window.__awT.length===4?window.__awT:(M.total||[0,0,0,0])).slice(),pl=[1,2,3].filter(q=>T[q]>T[0]).length,PTY=!!(RM.party&&!RM.mm),pay=!M.test||PTY;
-   let tr=0,co=0,gd=0,bonus=0;if(pay){if(pl===0){state.streak=(state.streak||0)+1;bonus=state.streak-1;for(const n of [10,20,30])if(state.streak>=n&&window.unlockAch)unlockAch('streak_'+n)}else state.streak=0;
-    tr=(PTY?trophiesFor(arenaOf(state.trophies))[pl]:trophiesFor(M.arena||arenaOf(state.trophies))[pl]+bonus);co=COINS[pl];gd=pl===0&&(M.arena||0)>=SUN_ARENA?(M.gal?5:3):0;
-    const t0=state.trophies|0;state.trophies=Math.max(floorOf(t0),t0+tr);tr=state.trophies-t0;state.coins+=co;if(gd)state.gold=(state.gold||0)+gd;try{if(T[0]>0)bpAdd(T[0]*(M.league?2:1))}catch(e){}try{window.dmEv&&dmEv('match',{place:pl})}catch(e){}save()}
-   window.__awT=null;
+   const A=state.awH||awInfo();delete state.awH;A.at=Date.now();state.awP=A;save();
    setTimeout(()=>{try{RT.close()}catch(e){}try{FR.fu&&FR.fu()}catch(e){}FR.fu=null},300);try{duck(false);setWide(false);clear()}catch(e){}M=null;show('home');try{render()}catch(e){}
-   setTimeout(()=>{try{const sg=v=>(v>0?'+':'')+v;achQ.push({name:pl===0?'🏆 סיימת במקום הראשון!':`🏁 סיימת במקום ${pl+1}`,desc:`המסך היה מחוץ למשחק יותר מ־20 שניות, אז בוט שיחק במקומך. המקום נקבע לפי הנקודות שהיו לך ברגע שיצאת (${T[0]} נק׳).${pay?` ${sg(tr)} גביעים, +${co} בננות${gd?`, +${gd} בננות זהובות`:''}.`:''}`});if(achQ.length===1)achShow()}catch(e){}},400)};
-  document.addEventListener('visibilitychange',()=>{if(document.hidden){hidAt=Date.now();try{window.__awT=M&&M.total?M.total.slice():null}catch(e){}return}if(hidAt&&Date.now()-hidAt>20000&&M&&M.room)out();hidAt=0})}
+   setTimeout(()=>{try{achQ.push({name:'🤖 בוט ממשיך במקומך',desc:`המסך היה מחוץ למשחק יותר מ־20 שניות. נשמרו לך ${A.P} נק׳, והמקום שלך ייקבע מולן כשהמשחק ייגמר לכולם.`});if(achQ.length===1)achShow()}catch(e){}},400);setTimeout(awChk,4000)};
+  /* user 2026-12-20 07:00: points frozen when I left, place decided against the others' FINAL totals */
+  const awInfo=()=>{const RM=M.room,T=(window.__awT&&window.__awT.length===4?window.__awT:(M.total||[0,0,0,0])),PTY=!!(RM.party&&!RM.mm);
+   return{c:RM.code,me:RM.me,P:T[0]|0,ids:(RM.others||[]).map(o=>o.id),pty:PTY,pay:!M.test||PTY,ar:M.arena||0,gal:!!M.gal,lg:!!M.league,pl:PLAYERS.map(q=>({n:q.name,c:q.color,eq:q.eq||null})),at:Date.now()}};
+  const inM=()=>!!(M&&M.room&&RT.code&&M.k<(M.games||[]).length);
+  window.awFin=()=>{const RM=M&&M.room;delete state.awH;if(!RM||!RM.gone)return;const g=Object.keys(RM.gone);if(!g.length)return;const ids=[RM.me,...(RM.others||[]).map(o=>o.id)];while(ids.length<4)ids.push(null);
+   const F={c:RM.code,t:M.total.slice(),ids,at:Date.now()};state.awF=state.awF||{};for(const id of g)state.awF[id]=F;save();try{const D=FDB();if(D&&FR.me)D.put(FR.me).catch(()=>{})}catch(e){}};
+  const awShow=(A,T,mi,pl,tr,co,gd,bonus)=>{const L=[A.me,...A.ids];let b=L.length;const loc=T.map((_,i)=>{const id=A.fin.ids[i];if(i===mi)return 0;const j=id?L.indexOf(id):-1;return j>=0?j:b++});
+   const rk=i=>T.filter((v,q)=>q!==i&&v>T[i]).length,ord=[0,1,2,3].sort((x,y)=>T[y]-T[x]||(x===mi?-1:y===mi?1:0));
+   const card=i=>{const q=A.pl[loc[i]]||A.pl[Math.min(loc[i],3)]||{n:'?',c:'#888'};return`<span class="pcard" style="--pc:${q.c}"><span class="psq">${headSVG(q.c,i===mi?state.eq:q.eq)}<b class="pnm">${escH(String(i===mi?'אני':q.n))}</b></span><span class="pscore">${T[i]}</span></span>`};
+   const pod=(i,h)=>`<div class="pod" style="height:${h}%"><div>${rk(i)+1}.</div>${card(i)}<div>${T[i]} נק׳</div></div>`;
+   const o=document.createElement('div');o.className='awFin';o.innerHTML=`<div class="card"><h2 class="ttl">${pl===0?'ניצחת!':`סיימת במקום ${pl+1}`}</h2>
+    <p class="sub">יצאת באמצע המשחק ובוט שיחק במקומך. המקום שלך נקבע לפי ${A.P} הנקודות שהיו לך כשיצאת, מול התוצאות הסופיות של כולם.</p>
+    <div class="podium">${pod(ord[1],70)}${pod(ord[0],100)}${pod(ord[2],50)}</div>
+    ${A.pay?`<p class="sub">${pl===0?'המקום הראשון שלך! הפרס:':`הגעת למקום ${pl+1}. הפרס:`}</p><div class="reward"><div class="pill"><svg aria-hidden="true"><use href="#i-trophy"/></svg><b>${tr<0?tr:'+'+tr}</b></div><div class="pill"><svg aria-hidden="true"><use href="#i-coin"/></svg><b>+${co}</b></div>${gd?`<div class="pill gpill"><svg class="gc" aria-hidden="true"><use href="#i-gcoin"/></svg><b>+${gd}</b></div>`:''}</div>${bonus>0?`<p class="sub" style="color:#ffb020;font-weight:700">🔥 רצף של ${state.streak} ניצחונות! בונוס +${bonus}</p>`:''}`:''}
+    <button class="btn awOk">חזרה למסך הבית</button></div>`;document.body.appendChild(o);o.querySelector('.awOk').onclick=()=>{o.remove();try{bump($('tPill'));bump($('cPill'))}catch(e){}}};
+  const awPay=(A,F)=>{A.fin=F;const T=F.t.slice(0,4).map(v=>+v||0);let mi=F.ids.indexOf(A.me);if(mi<0)mi=3;T[mi]=A.P;const pl=T.filter((v,q)=>q!==mi&&v>A.P).length;
+   let tr=0,co=0,gd=0,bonus=0;if(A.pay){if(pl===0){state.streak=(state.streak||0)+1;bonus=state.streak-1;for(const n of [10,20,30])if(state.streak>=n&&window.unlockAch)unlockAch('streak_'+n)}else state.streak=0;
+    tr=(A.pty?trophiesFor(arenaOf(state.trophies))[pl]:trophiesFor(A.ar||arenaOf(state.trophies))[pl]+bonus);co=COINS[pl];gd=pl===0&&A.ar>=SUN_ARENA?(A.gal?5:3):0;
+    const t0=state.trophies|0;state.trophies=Math.max(floorOf(t0),t0+tr);tr=state.trophies-t0;state.coins+=co;if(gd)state.gold=(state.gold||0)+gd;try{if(A.P>0)bpAdd(A.P*(A.lg?2:1))}catch(e){}try{window.dmEv&&dmEv('match',{place:pl})}catch(e){}}
+   delete state.awP;save();try{render()}catch(e){}awShow(A,T,mi,pl,tr,co,gd,bonus)};
+  let awBusy=0;const awChk=()=>{const A=state.awP;if(!A||awBusy||(M&&M.room))return;const D=FDB();if(!D||!D.get||!A.ids.length){if(!A.ids.length){delete state.awP;save()}return}awBusy=1;
+   D.get(A.ids).then(R=>{if(state.awP!==A)return;for(const r of R){const F=r&&r.aw&&r.aw[A.me];if(F&&F.c===A.c&&Array.isArray(F.t)){awPay(A,F);return}}
+    if(Date.now()-A.at>3*36e5){delete state.awP;save();try{achQ.push({name:'🤖 המשחק לא הסתיים',desc:'אף שחקן לא סיים את המשחק שיצאת ממנו, אז לא נקבע מקום. אין הפסד גביעים.'});if(achQ.length===1)achShow()}catch(e){}}}).catch(()=>{}).finally(()=>{awBusy=0})};
+  setInterval(()=>{if(!document.hidden)awChk()},20000);
+  setTimeout(()=>{try{const H=state.awH;if(H&&!M&&Date.now()-H.at>20000){delete state.awH;H.at=Date.now();state.awP=H;save()}else if(H&&!M){delete state.awH;save()}}catch(e){}awChk()},5000);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){hidAt=Date.now();try{window.__awT=M&&M.total?M.total.slice():null;if(inM()){state.awH=awInfo();save()}}catch(e){}return}const aw=hidAt&&Date.now()-hidAt>20000&&inM();if(aw)out();else if(state.awH){delete state.awH;save()}hidAt=0})}
  {let spC=null,spH='',spHt=0;setInterval(()=>{const RM=M&&M.room;if(!RM||!RT.code||document.hidden||!RM.wt||performance.now()-RM.wt>4000)return;const ar=document.getElementById('arena');if(!ar||ar.dataset.mirror)return;const aw=ar.clientWidth,ah=ar.clientHeight;if(aw<20||ah<20)return;
   let best=null,ba=0;ar.querySelectorAll('canvas').forEach(c=>{const r=c.getBoundingClientRect(),a=r.width*r.height;if(a>ba&&c.offsetParent!==null){ba=a;best=c}});
   if(best&&ba>=aw*ah*.55){const r=best.getBoundingClientRect();let w2=Math.min(440,Math.round(r.width*1.4)),h2=Math.round(w2*r.height/r.width);if(h2>600){h2=600;w2=Math.round(600*r.width/r.height)}if(!spC)spC=document.createElement('canvas');spC.width=w2;spC.height=h2;const g2=spC.getContext('2d');g2.fillStyle='#000';g2.fillRect(0,0,w2,h2);try{g2.drawImage(best,0,0,w2,h2);RT.bc({k:M.k,s:RM.me,v:spC.toDataURL('image/jpeg',.62),aw:Math.round(r.width),ah:Math.round(r.height)})}catch(e){}return}
