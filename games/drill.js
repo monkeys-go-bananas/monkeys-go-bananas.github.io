@@ -14,7 +14,7 @@ window.__GP['drill']=function(c){
  const srnd=(a,b)=>a+SR()*(b-a);
  /* ---------- weapons (order = gun game levels) ---------- */
  const WP={
-  pst:{nm:'אקדח בננה',mag:3,rl:1.2,gap:.28,sp:950,rng:430,kb:330,pel:1,spr:0,pref:240},
+  pst:{nm:'אקדח בננה',mag:3,rl:1.2,gap:.28,sp:950,rng:430,kb:400/* user 2026-12-20: a bit farther (was 330) */,pel:1,spr:0,pref:240},
   shot:{nm:'שוטגאן קליפות',mag:2,rl:1.5,gap:.42,sp:820,rng:200,kb:165,pel:6,spr:.34,pref:90},
   snp:{nm:'סנייפר בננה',mag:1,rl:1.7,gap:.2,sp:2300,rng:2600,kb:1050,pel:1,spr:0,pref:480},
   boom:{nm:'בומרנג זהב',mag:1,rl:0,gap:.2,sp:780,rng:0,kb:560,pel:1,spr:0,pref:230},
@@ -169,9 +169,9 @@ window.__GP['drill']=function(c){
   if(e.fall){const q=F[0][0];if(e.x<q.x0+80)o.r=1;else if(e.x>q.x1-80)o.l=1}
   if(tg&&canShoot(e)){const dx=tg.x-e.x,dh=(tg.h+24)-handH(e),d=Math.hypot(dx,dh);let aim=Math.atan2(dh,dx);
    if(k==='lnch')aim=lnchAimFor(e,tg);else if(k==='sling'){const v=900,g=G0*gm()*.3,tt=d/v;aim=Math.atan2(dh+.5*g*tt*tt,dx)}
-   e.aim=aim+rnd(-.16,.16);/* user: bots a bit weaker (was .08) */e.face=dx>0?1:-1;a.ft-=dt;
+   e.aim=aim+rnd(-.22,.22);/* user: bots a bit weaker (was .08, then .16; 2026-12-20 .22) */e.face=dx>0?1:-1;a.ft-=dt;
    const inR=k==='mall'?Math.abs(dx)<62&&Math.abs(dh)<44:k==='shot'?d<190:k==='pst'?d<420:k==='clus'?d<600:d<900;
-   if(inR&&a.ft<=0){if(fire(e,e.aim,k==='sling'?rnd(.4,1):0))a.ft=e.rf>0?RFG[k]:k==='clus'?.09:rnd(.55,1.2)}}
+   if(inR&&a.ft<=0){if(fire(e,e.aim,k==='sling'?rnd(.4,1):0))a.ft=e.rf>0?RFG[k]:k==='clus'?.12:rnd(.75,1.5)/* user 2026-12-20: bots a bit weaker, slower fire (was .55-1.2, clus .09) */}}
   return o};
  /* ---------- physics ---------- */
  const ringOut=(e,net,byN)=>{if(e.dead&&!net)return;e.dead=3;/* user: 3 s before coming back */e.boom=null;e.rf=0;for(let i=BX.length-1;i>=0;i--)if(BX[i].o===e)BX.splice(i,1);const by=net?byN:e.last&&T-e.last.t<7&&e.last.by!==e?e.last.by:null;if(!net&&LV)LV.msg('ko',{v:gs(e.pi),by:by?gs(by.pi):-1});
@@ -345,7 +345,7 @@ const wPaint=(x,k,u)=>{const OL='#2a170a';x.save();x.scale(u,u);x.lineJoin='roun
    if(!e.on&&!e.fall){let fl=-1;for(let i=Math.min(NF-1,Math.floor(e.h/FH));i>=0;i--)if(segAt(i,e.x,0)){fl=i;break}if(fl>=0){const gap=e.h-fl*FH,k=Math.max(.25,1-gap/260);x.fillStyle=`rgba(0,0,0,${.28*k})`;x.beginPath();x.ellipse(px,SY(fl*FH),16*S*k,4*S*k,0,0,7);x.fill()}}
    if(e.rf>0){x.save();x.globalAlpha=.55+.25*Math.sin(T*18);x.strokeStyle='#ff7a1a';x.lineWidth=3*S;x.setLineDash([5*S,5*S]);x.lineDashOffset=-T*40*S;x.beginPath();x.arc(px,py-28*S,38*S,0,7);x.stroke();x.restore()}
    if(e.sp>0){x.strokeStyle='#ffe066';x.lineWidth=2*S;x.beginPath();for(let k=0;k<3;k++){x.moveTo(px-e.face*(16+k*6)*S,py-(14+k*10)*S);x.lineTo(px-e.face*(30+k*6)*S,py-(14+k*10)*S)}x.stroke()}
-   const mvA=e.on?Math.min(1,Math.abs(e.vx)/120):0,WQ=e.on?Math.round(Math.sin(T*14)*mvA*2)*12:(e.vh>0?24:12),RI=window.rotImg&&(rotImg(e.eq,null,e.face>0?90:270,0,1,WQ)||rotImg(e.eq,null,e.face>0?90:270,0,1));
+   const mvA=e.on?Math.min(1,Math.abs(e.vx)/120):0,WQ=e.on?Math.round(Math.sin(T*14)*mvA*2)*12:(e.vh>0?24:12),RI=window.rotImg&&(rotImg(e.eq,null,e.face>0?90:270,0,1,WQ,1)||rotImg(e.eq,null,e.face>0?90:270,0,1,0,1));
    const PK=PKS[e.eq.kind]||1,K=.38*S*PK;
    if(RI){const sq=1-e.sq*1.5,bob=-Math.abs(Math.sin(T*14))*mvA*3*S;x.save();x.translate(px,py);if(e.kb>0)x.rotate(-e.face*Math.min(.5,e.kb));x.scale(2-sq,sq);x.drawImage(RI,-52*K,-162*K+bob+2*S,104*K,162*K);x.restore()}
    else{x.fillStyle=e.col;x.beginPath();x.ellipse(px,py-24*S,10*S,22*S,0,0,7);x.fill()}

@@ -427,6 +427,7 @@ button.arenaP:active{transform:translateY(3px);box-shadow:0 1px 0 #0002}
 .pcard.fire::after,.rrow.fire::after,.srow.fire::after{inset:-11px;background:radial-gradient(ellipse 5px 10px at 50% 100%,#fff3a0 0 30%,#ffb000 55%,#ff6a0000 75%) 0 0/11px 12px repeat-x,radial-gradient(ellipse 5px 10px at 50% 0%,#fff3a0 0 30%,#ffb000 55%,#ff6a0000 75%) 0 100%/11px 12px repeat-x,radial-gradient(ellipse 10px 5px at 100% 50%,#fff3a0 0 30%,#ffb000 55%,#ff6a0000 75%) 0 0/12px 11px repeat-y,radial-gradient(ellipse 10px 5px at 0% 50%,#fff3a0 0 30%,#ffb000 55%,#ff6a0000 75%) 100% 0/12px 11px repeat-y;animation-delay:-.16s}
 @keyframes pFl{from{opacity:.8;background-position:0 0,0 100%,0 0,100% 0}to{opacity:1;background-position:7px 0,7px 100%,0 7px,100% 7px}}
 .rrow .pcard.fire,.srow .pcard.fire{animation:none;box-shadow:none;border-color:transparent}.rrow .pcard.fire::before,.rrow .pcard.fire::after,.srow .pcard.fire::before,.srow .pcard.fire::after{display:none}
+.lbyG{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:min(400px,94%);box-sizing:border-box;margin:14px auto 8px}.lbyC{position:relative;background:#0007;border:3px solid var(--pc);border-radius:16px;padding:6px 6px 8px;display:flex;flex-direction:column;align-items:center;gap:2px;opacity:.6;transition:opacity .3s,transform .3s,box-shadow .3s}.lbyC.in{opacity:1;box-shadow:0 0 14px var(--pc)}.lbyM{height:150px;width:100%;display:flex;justify-content:center}.lbyM svg{height:100%;width:auto;overflow:visible}.lbyC b{font:700 15px Fredoka,system-ui,sans-serif;color:#fff;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lbyC i{font-style:normal;font-size:12px;color:#ffd23f}.lbyS{text-decoration:none;font-size:12px;font-weight:700;color:#fff;background:#0009;border-radius:10px;padding:2px 8px}.lbyC:not(.in) .lbyS{animation:lbyP 1s ease-in-out infinite alternate}@keyframes lbyP{to{opacity:.45}}.lbyT{text-align:center}@media(max-height:520px){.lbyG{grid-template-columns:repeat(4,1fr);max-width:none}.lbyM{height:84px}}
 .pcards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 8px;margin:12px 0 4px}
 .pcards .pcard{width:100%}
 .rrow .pcard,.srow .pcard{flex:1;padding-block:1px;border-width:2px}.srow .pcard svg.phd{height:36px}
@@ -1070,7 +1071,7 @@ addEventListener('load',()=>set(100));const tick=()=>{const el=Date.now()-t0;if(
 {
 /* phone heat (user 2026-12-14, checklist 14): PHONE = touch device; only phones get the lighter drawing, computers keep everything as it was */window.PHONE=matchMedia('(pointer:coarse)').matches;if(window.PHONE)document.documentElement.classList.add('phone');
 /* SPLIT LOADER (2026-12-14, checklist 17): mini-games listed in GSPLIT keep only their metadata here; their play() lives in games/<id>.js and is loaded on demand (preloaded during the match intro). */
-window.__GP=window.__GP||{};const GSPLIT=/*GS*/{"cats":"2add31c4","dash":"12152a9c","tag":"44c1297a","troom":"2117a3cf","drill":"1a4be606"}/*GS*/,GLP={};
+window.__GP=window.__GP||{};const GSPLIT=/*GS*/{"cats":"2add31c4","dash":"de8e1359","tag":"d7ec3d7b","troom":"2117a3cf","drill":"f65cb19d"}/*GS*/,GLP={};
 const GLOAD=id=>{if(!GSPLIT[id]||window.__GP[id])return Promise.resolve();return GLP[id]||(GLP[id]=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='games/'+id+'.js?v='+GSPLIT[id];sc.onload=()=>window.__GP[id]?res():(delete GLP[id],rej(new Error('bad '+id)));sc.onerror=()=>{delete GLP[id];sc.remove();rej(new Error('load '+id))};document.head.appendChild(sc)}))};
  // ---------- state (saved on this device) ----------
  const KEY='minigames.v1';
@@ -1299,11 +1300,11 @@ const GLOAD=id=>{if(!GSPLIT[id]||window.__GP[id])return Promise.resolve();return
    const bl=await new Promise(r=>cv.toBlob(r,'image/png'));if(!bl)throw Error('blob');const o={url:URL.createObjectURL(bl),cols,cw,ch,W:cv.width,H:cv.height};
    HP.c.set(key,o);if(HP.c.size>4){const k0=HP.c.keys().next().value;URL.revokeObjectURL(HP.c.get(k0).url);HP.c.delete(k0)}HP.n++;return o};
   const place=async()=>{qT=0;const b=box();if(!b)return;const sv=b.querySelector(':scope>svg');if(!sv||!document.body.classList.contains('onHome'))return;const r=sv.getBoundingClientRect(),br=b.getBoundingClientRect();if(r.width<20||r.height<20)return;
-   const sc=Math.min(2.5,devicePixelRatio||2),cw=Math.round(r.width*sc),ch=Math.round(r.height*sc),key=sv.innerHTML.length+'|'+sv.innerHTML.slice(0,4000)+sv.innerHTML.slice(-4000)+'|'+cw+'x'+ch;
-   let o=HP.c.get(key);if(!o){try{o=await bake(sv,key,cw,ch)}catch(e){HP.err=String(e&&e.message||e);return}if(!o||b.querySelector(':scope>svg')!==sv)return;{/* user 2026-12-16: the monkey changed size while the picture was made (screen turned / game closed): make it again */const q=sv.getBoundingClientRect();if(Math.round(q.width*sc)+'x'+Math.round(q.height*sc)!==cw+'x'+ch||!document.body.classList.contains('onHome')){kick();return}}}
+   const sc=Math.min(2.5,devicePixelRatio||2),cw=Math.round(r.width*sc),ch=Math.round(r.height*sc),kc=sv.innerHTML.length+'|'+sv.innerHTML.slice(0,4000)+sv.innerHTML.slice(-4000),key=kc+'|'+cw+'x'+ch;
+   let o=HP.c.get(key);if(!o){for(const q of HP.c.values())if(q.kc===kc&&q.cw>=cw-1&&Math.abs(q.cw/q.ch-cw/ch)<.012&&(!o||q.cw<o.cw))o=q}if(!o){try{o=await bake(sv,key,cw,ch)}catch(e){HP.err=String(e&&e.message||e);return}if(o)o.kc=kc;if(!o||b.querySelector(':scope>svg')!==sv)return;{/* user 2026-12-16: the monkey changed size while the picture was made (screen turned / game closed): make it again */const q=sv.getBoundingClientRect();if(Math.round(q.width*sc)+'x'+Math.round(q.height*sc)!==cw+'x'+ch||!document.body.classList.contains('onHome')){kick();return}}}
    let w=b.querySelector(':scope>.hmSprW');if(!w){w=document.createElement('div');w.className='hmSprW';w.innerHTML='<div class="sh"></div><div class="fr"></div>';b.appendChild(w)}
-   w._sv=sv;w._sz=cw+'x'+ch;pos(w);
-   for(const d of w.children){d.style.backgroundImage=`url(${o.url})`;d.style.backgroundSize=`${o.W/sc}px ${o.H/sc}px`}w._o=o;w._sc=sc;w._i=-1;on=w;frame(true);show(b,false)};
+   const sE=o.cw/r.width;w._sv=sv;w._sz=Math.round(r.width*sE)+'x'+Math.round(r.height*sE);pos(w);
+   for(const d of w.children){d.style.backgroundImage=`url(${o.url})`;d.style.backgroundSize=`${o.W/sE}px ${o.H/sE}px`}w._o=o;w._sc=sE;w._i=-1;on=w;frame(true);show(b,false)};
   const pos=w=>{/* user 2026-12-16: measured while the picture is shown (a hidden one has no offsetParent and landed aside), then nudged onto the monkey */const hid=w.style.display==='none';if(hid)w.style.display='';const sv=w._sv,r=sv.getBoundingClientRect(),op=w.offsetParent||document.body,o=op.getBoundingClientRect();w._r=r.left+','+r.top+','+r.width+','+r.height;Object.assign(w.style,{left:(r.left-o.left-op.clientLeft+op.scrollLeft)+'px',top:(r.top-o.top-op.clientTop+op.scrollTop)+'px',width:r.width+'px',height:r.height+'px'});
    const wr=w.getBoundingClientRect();if(Math.abs(wr.left-r.left)>.5||Math.abs(wr.top-r.top)>.5){w.style.left=parseFloat(w.style.left)+r.left-wr.left+'px';w.style.top=parseFloat(w.style.top)+r.top-wr.top+'px'}if(hid)w.style.display='none'};
   const frame=force=>{const w=on;if(!w||!w.isConnected||!w._o)return;const o=w._o,sc=w._sc,i=Math.floor(performance.now()/1000*FPS)%N;if(i===w._i&&!force)return;
@@ -1592,7 +1593,7 @@ const GLOAD=id=>{if(!GSPLIT[id]||window.__GP[id])return Promise.resolve();return
  const FX=(()=>{let cv=null,x=null,ar=null,P=[],T=[],Rg=[],fl=0,flc='#fff',sh=0,run=false,last=0,shEl=null;
   const lowEnd=(navigator.hardwareConcurrency||4)<=4,CAP=lowEnd?160:320;
   const ensure=()=>{const a=document.getElementById('arena');if(!a)return false;if(ar!==a||!cv||!cv.isConnected){ar=a;cv=document.createElement('canvas');cv.className='fxc';a.appendChild(cv);x=cv.getContext('2d');P=[];T=[];Rg=[]}
-   const w=a.offsetWidth,h=a.offsetHeight,d=Math.min(window.LITE?1.5:2,devicePixelRatio||1);if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d)}x.setTransform(d,0,0,d,0,0);
+   if(!a._fxRO&&window.ResizeObserver){a._fxRO=new ResizeObserver(()=>{a._fxW=a.offsetWidth;a._fxH=a.offsetHeight});a._fxRO.observe(a);a._fxW=a.offsetWidth;a._fxH=a.offsetHeight}const w=a._fxW!=null?a._fxW:a.offsetWidth,h=a._fxH!=null?a._fxH:a.offsetHeight,d=Math.min(window.LITE?1.5:2,devicePixelRatio||1);if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d)}x.setTransform(d,0,0,d,0,0);
    if(cv!==a.lastElementChild)a.appendChild(cv);return true};
   const go=()=>{if(run)return;run=true;last=performance.now();requestAnimationFrame(loop)};
   const loop=now=>{const dt=Math.min(.05,(now-last)/1000);last=now;if(!ensure()){run=false;P=[];T=[];Rg=[];return}
@@ -3645,7 +3646,7 @@ const GLOAD=id=>{if(!GSPLIT[id]||window.__GP[id])return Promise.resolve();return
     const PKS={orangutan:.78,gelada:.86,gorilla:.88,snowmac:.9,howler:.93,proboscis:.94,chimp:.96,mandrill:.96,goldsnub:.96,uakari:.97};
     const monkey=()=>{const p=pl,col=MYC,dk=shade(col,.7),run=p.gr?Math.sin(p.run*14)*Math.min(1,Math.abs(p.vx)/120):0,air=!p.gr;x.save();x.translate(p.x+10,p.y+p.h);if(p.rot){x.translate(0,-20);x.rotate(p.rot);x.translate(0,20)}DNCX(x,48);
      /* user 2026-12-11: the monkey looks like on the home screen (same body, face, fur and every worn item), turned left/right; size mine */
-     {/* walk (user 2026-12-11): legs and arms swing in 5 frames; swimming kicks; jump = legs apart. Big kinds drawn smaller so all look about the same size (user: orangutan too big) */const EQ=state.eq||{},mv=p.gr?Math.min(1,Math.abs(p.vx)/120):0,WQ=p.gr?Math.round(Math.sin(p.run*14)*mv*2)*12:p.sw?Math.round(Math.sin(t*(Math.abs(p.vx)+Math.abs(p.vy)>40?10:4))*2)*8:(p.vy<0?24:12);const RI=window.rotImg&&(rotImg(EQ,null,p.face>0?90:270,0,1,WQ)||rotImg(EQ,null,p.face>0?90:270,0,1));if(RI){const K=.4*(PKS[EQ.kind]||1),bob=-Math.abs(Math.sin(p.run*14))*mv*3;if(p.inv>0&&Math.floor(t*12)%2)x.globalAlpha=.5;x.drawImage(RI,-52*K,-162*K+bob+3,104*K,162*K);
+     {/* walk (user 2026-12-11): legs and arms swing in 5 frames; swimming kicks; jump = legs apart. Big kinds drawn smaller so all look about the same size (user: orangutan too big) */const EQ=state.eq||{},mv=p.gr?Math.min(1,Math.abs(p.vx)/120):0,WQ=p.gr?Math.round(Math.sin(p.run*14)*mv*2)*12:p.sw?Math.round(Math.sin(t*(Math.abs(p.vx)+Math.abs(p.vy)>40?10:4))*2)*8:(p.vy<0?24:12);const RI=window.rotImg&&(rotImg(EQ,null,p.face>0?90:270,0,1,WQ,1)||rotImg(EQ,null,p.face>0?90:270,0,1,0,1));if(RI){const K=.4*(PKS[EQ.kind]||1),bob=-Math.abs(Math.sin(p.run*14))*mv*3;if(p.inv>0&&Math.floor(t*12)%2)x.globalAlpha=.5;x.drawImage(RI,-52*K,-162*K+bob+3,104*K,162*K);
       if(p.thr>0){x.save();x.translate(p.face*13,-34);x.rotate(p.face*(1-p.thr*4));x.fillStyle='#ffd23f';x.strokeStyle='#b8860b';x.lineWidth=1;x.beginPath();x.ellipse(0,0,7,3,p.face*.6,0,7);x.fill();x.stroke();x.restore()}
       if(snork){x.save();x.scale(p.face,1);x.fillStyle='#9fe3ffcc';x.strokeStyle='#1d2340';x.lineWidth=1;x.fillRect(2,-50,11,6);x.strokeRect(2,-50,11,6);x.strokeStyle='#ff8a1f';x.lineWidth=3;x.beginPath();x.moveTo(-6,-44);x.lineTo(-8,-64);x.stroke();x.restore()}
       x.restore();return}}x.scale(p.face*.78,.78);if(p.inv>0&&Math.floor(t*12)%2)x.globalAlpha=.5;
@@ -3775,7 +3776,7 @@ const GLOAD=id=>{if(!GSPLIT[id]||window.__GP[id])return Promise.resolve();return
      [`<circle cx="60" cy="32" r="22" fill="#8fe0ff33" stroke="#8fe0ff" stroke-width="3"/>${PE(60,40,'🐒',20)}`,'מגן = חסינות'],
      [`<path d="M0 50h120" stroke="#4cc96b" stroke-width="4"/><ellipse cx="60" cy="46" rx="16" ry="5" fill="#c0303a"/><path d="M48 44l3-9 3 9 3-9 3 9 3-9 3 9" fill="#e8e8ee"/>${ph?'':'<rect x="88" y="14" width="22" height="20" rx="4" fill="#fff"/><text x="99" y="29" text-anchor="middle" font-size="14" fill="#1d2340">E</text>'}`,'מלכודת לאחרים']])},showBots:true,wide:true,arena:4,name:'מרוץ הקופים',noClock:true,ownStart:true,
    howto:'הקוף רץ ימינה לבד. קופצים מעל בורות, מכשולים וקוצים, ומתכופפים או יורדים מהר למטה. מקפצה ירוקה מעיפה למעלה, מקפצה כתומה מאיצה קדימה, ומקפצה סגולה מפילה למטה. בננה נותנת בוסט. נפילה לבור או נגיעה בקוצים מחזירה כמה צעדים אחורה. הראשון שמגיע לקו הסיום מנצח.',
-   sunHowto:'בגרסת השמש המסלולים ארוכים וקשים יותר. בקופסאות ? יש בננה (בוסט), מגן (חסינות לכמה שניות) או מלכודת שמניחים על הרצפה. 5 מפות: דרקון שיורה כדורי אש, גרביטציה שמשתנה, חושך, רוח ופלטפורמות נעלמות.',
+   sunHowto:'בגרסת השמש המסלולים ארוכים וקשים יותר. בקופסאות ? יש בננה (בוסט), מגן (חסינות לכמה שניות), מלכודת שמניחים על הרצפה, או מגנט שמושך אחורה לרגע את כל מי שלפניך. אפשר להחזיק רק מלכודת אחת או מגנט אחד. 5 מפות: דרקון שיורה כדורי אש, גרביטציה שמשתנה, חושך, רוח ופלטפורמות נעלמות.',
    botResult(){/* bots (mine): ideal run = LEN/RUN s; a bot needs 1.08x-1.5x */const sun=SUNG('dash'),base=sun?20250/300*.92:13500/270*.85;return{fin:true,time:base*rnd(1.08,1.5),d:100}},
    rank(res){const s=res.map((r,pi)=>({...r,pi})).sort((a,b)=>(b.fin-a.fin)||(a.fin?a.time-b.time:b.d-a.d));
     return s.map(r=>{const place=r.fin?s.indexOf(r):s.findIndex(q=>!q.fin&&q.d===r.d);return{pi:r.pi,place,pts:M.pts[place],text:r.fin?sec(r.time):`${r.d}% מהדרך`}})},
@@ -4681,7 +4682,7 @@ TUTS.kick=(T,sun)=>{let guided=0;return{
   M={arena,test,league,sunSet:arena>=SUN_ARENA&&!test&&leaguesSet()?new Set(GAMES.filter(g=>sunOpen(g.id,league)).map(g=>g.id)):null,pts:pointsFor(arena),games:room?frGames(room):shuffle(pool).slice(0,GAMES_PER_MATCH),k:0,total:[0,0,0,0],gal:!test&&(!room||!!room.mm)&&inGalaxy(state.trophies)};if(room)Math.random=frRng(room.seed^0x5bd1e995);dealColors();dealBots();if(room)Math.random=RND0;
   /* user 2026-12-11 real test: everyone saw themselves in the same colour; colours now belong to the seat in the room, so each player has one colour on every phone */if(room&&room.l2g){const cc=PLAYERS.map(p=>[p.color,p.cname]);PLAYERS.forEach((p,l)=>{const g=room.l2g(l);if(cc[g]){p.color=cc[g][0];p.cname=cc[g][1]}})}
   /* play with a friend (user 2026-12-11): the friend takes rival 1's place; no trophies (M.test) */if(room){M.room=room;M.test=!room.mm;(room.others||[room.fr||{}]).forEach((f,i)=>{const P=PLAYERS[i+1];if(!P)return;P.name=escH(String(f.n||'חבר').slice(0,12));P.eq=eqSafe(f.eq||{});P.tr=f.tr|0;P.streak=0})}
-  $('prog').textContent='משחק חדש';show('match');
+  $('prog').textContent='משחק חדש';show('match');const roul=()=>{
   body.innerHTML=`<h2 class="ttl">${M.league&&inGalaxy(state.trophies)?'🌌 הגלקסיה':M.league?'☀ ליגת '+LNAME(M.league):'ארנה '+M.arena}: 4 משתתפים, ${M.games.length} משחקונים</h2>
    ${pcards()}${myChip()}
    <p class="sub">המשחקונים שהוגרלו:</p>
@@ -4693,8 +4694,19 @@ TUTS.kick=(T,sun)=>{let guided=0;return{
    M.games.forEach((g,i)=>{const t=$('rt'+i);if(!t)return;if(el<stopAt[i]){all=false;const r=pool[Math.floor(Math.random()*pool.length)];t.innerHTML=`<b>${i+1}</b>${thumb(r)}<span>${r.name}</span>`}
     else if(t.classList.contains('spin')){t.classList.remove('spin');t.classList.add('land');t.innerHTML=`<b>${i+1}</b>${thumb(g)}<span>${g.name}</span>`;try{SFX.pop()}catch(e){}}});
    if(el%140===0)try{SFX.click()}catch(e){}
-   if(all){clearInterval(iv);/* user 2026-12-11: no button, 2 s to look at the drawn games, then the match starts */timers.push(setTimeout(()=>{if(M===myM)intro()},2000))}},70);
+   if(all){clearInterval(iv);/* user 2026-12-11: no button, 2 s to look at the drawn games, then the match starts */timers.push(setTimeout(()=>{if(M===myM)intro()},2000))}},70)};
+  if(room&&(room.others||[]).length&&window.RT&&RT.code&&!room.lbDone)mLobby(roul);else roul();
  }
+ /* user 2026-12-20: a lobby with the 4 players, each in a square; it waits until every real player's phone is here, then all move on to the drawn games together */
+ const mLobby=next=>{const RM=M.room,myM=M,N=RM.n||2;RM.lbIn=RM.lbIn||{};$('prog').textContent='המתמודדים';
+  const card=i=>{const p=PLAYERS[i],f=pinfo(i),real=i<N;let sv='';try{sv=monkeySVG(eqSafe(f.eq||{}),null,1)}catch(e){sv=headSVG(p.color,f.eq)}
+   return`<div class="lbyC${real&&i?'':' in'}" id="lby${i}" style="--pc:${p.color}"><div class="lbyM">${sv}</div><b>${p.name}</b><i>🏆${f.tr}</i><s class="lbyS">${!real?'🤖 בוט':i===0?'✔ אני':'⏳ מתחבר...'}</s></div>`};
+  body.innerHTML=`<h2 class="ttl">🎮 המתמודדים</h2><div class="lbyG">${[0,1,2,3].map(card).join('')}</div><p class="sub lbyT">מחכים שכולם יתחברו...</p>`;
+  const upd=()=>{for(let i=1;i<N;i++){const o=RM.others[i-1]||{},el=document.querySelector('#lby'+i+' .lbyS');if(!el)continue;const s=RM.gone[o.id]?'🤖 בוט במקומו':RM.lbIn[o.id]?'✔ מוכן':'⏳ מתחבר...';if(el.textContent!==s){el.textContent=s;el.parentNode.classList.toggle('in',!!(RM.lbIn[o.id]||RM.gone[o.id]))}}};
+  let done=0;const go=()=>{if(done||M!==myM)return;done=1;RM.lbW=null;RM.lbDone=1;try{RT.bc({s:RM.me,lgo:1})}catch(e){}upd();const t=document.querySelector('.lbyT');if(t)t.textContent='✔ כולם כאן! מתחילים...';document.querySelectorAll('#lby0~.btn,.lbyG~.btn').forEach(b=>b.remove());try{SFX.pop()}catch(e){}timers.push(setTimeout(()=>{if(M===myM)next()},1500))};
+  RM.lbW=()=>{if(M!==myM)return;upd();if(RM.lbGo||RM.others.every(o=>RM.gone[o.id]||RM.lbIn[o.id]))go()};
+  const ping=()=>{if(done||M!==myM)return;try{RT.bc({s:RM.me,lb:1})}catch(e){}timers.push(setTimeout(ping,600))};ping();
+  timers.push(setTimeout(()=>{if(M===myM&&!done)btn('להתחיל בלי לחכות',go)},20000));RM.lbW()};
  const fitShort=()=>{const a=document.getElementById('app');if(a)document.body.classList.toggle('short',a.clientHeight<600)};addEventListener('resize',fitShort);addEventListener('orientationchange',()=>setTimeout(fitShort,300));setTimeout(fitShort,0);
  const setWide=on=>{if(TUTC.cur)TUTC.cur.end();document.body.classList.toggle('wide',!!on);try{const so=screen.orientation;if(so&&so.lock&&matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<600)so.lock(on?'landscape':'portrait').catch(()=>{})}catch(e){}document.body.classList.remove('gplay','noPrw');fitShort()};
 
@@ -6328,7 +6340,7 @@ const rarOf=id=>{if(!id)return null;if(RAR[id])return RAR[id];if(/^uq[cb]_/.test
  const forSaleW=o=>!o.spec&&!o.locked&&!o.set&&!o.gp&&!o.rew&&o.p>=300;
 /* PLAY WITH A FRIEND (user 2026-12-11, version 1): one doc per player at fr/<my id>: {room code, name, look, arena, league, res:{k:{v}}}. Both get the same 5 games (seeded by the code, from the lower arena of the two) and the same random seed per game; each plays alone against bots, the friend takes rival 1's place; results meet in the room screen. Looks, texts and the 4-digit code mine */
  const RND0=Math.random;const frRng=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
- /* versions (user 2026-12-11): each side sends FR_V + its game ids; only games both have, sorted by id so old and new copies pick the same; FR_V goes up when friend-room rules change */const FR_V=5;
+ /* versions (user 2026-12-11): each side sends FR_V + its game ids; only games both have, sorted by id so old and new copies pick the same; FR_V goes up when friend-room rules change */const FR_V=6;
  const frGames=R=>{const pool=GAMES.filter(g=>g.arena<=R.arena&&(!R.gids||R.gids.includes(g.id))).sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0),r=frRng(R.seed),a=pool.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a.slice(0,GAMES_PER_MATCH)};
  /* friend rooms storage (user 2026-12-11): inside Claude = the artifact db (other hosts are blocked there); anywhere else (phone app, any browser) = Supabase table kofim_fr through 2 small functions, polled every 2.5 s. Both give: id, put, del, mine, room, watchRoom, watchDoc */
  const SB_URL='https://rmzhpuvgrgcurljlvpuz.supabase.co',SB_KEY='sb_publishable_tCq7fhdNweqe8zl-DQsLfQ_xSfnNR_k';
@@ -6358,6 +6370,20 @@ const rarOf=id=>{if(!id)return null;if(RAR[id])return RAR[id];if(/^uq[cb]_/.test
   bc(payload){if(RT.code)RT.tx({topic:'realtime:kofim-'+RT.code,event:'broadcast',payload:{type:'broadcast',event:'g',payload}})},
   close(){RT.code=null;RT.ok=false;clearTimeout(RT.jt);clearInterval(RT.hb);const ws=RT.ws;RT.ws=null;if(ws)try{ws.close()}catch(e){}}};
  window.RT=RT;
+ /* user 2026-12-20: party changes (ready, start, join, chat) reached the others only on the next 5 s check; this channel pokes everyone in the party to read it at once */
+ const PRT={ws:null,code:null,ref:0,hb:null,on:null,
+  open(code){if(PRT.code===code)return;PRT.close();if(inClaude()||!window.WebSocket)return;PRT.code=code;PRT.conn()},
+  conn(){const code=PRT.code;if(!code)return;let ws;try{ws=new WebSocket(SB_URL.replace('https://','wss://')+'/realtime/v1/websocket?apikey='+encodeURIComponent(SB_KEY)+'&vsn=1.0.0')}catch(e){return}PRT.ws=ws;const topic='realtime:kofim-'+code;
+   ws.onopen=()=>{PRT.tx({topic,event:'phx_join',payload:{config:{broadcast:{self:false,ack:false},presence:{key:''},private:false}}});PRT.jref=String(PRT.ref);clearInterval(PRT.hb);PRT.hb=setInterval(()=>PRT.tx({topic:'phoenix',event:'heartbeat',payload:{}}),25000)};
+   ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}
+    if(m&&m.topic===topic&&m.event==='phx_reply'&&m.ref===PRT.jref){if(m.payload&&m.payload.status==='ok')PRT.bc({pk:1});else setTimeout(()=>{if(PRT.ws===ws)try{ws.close()}catch(x){}},1500);return}
+    if(m&&m.topic===topic&&(m.event==='phx_error'||m.event==='phx_close')){setTimeout(()=>{if(PRT.ws===ws)try{ws.close()}catch(x){}},1500);return}
+    if(m&&m.event==='broadcast'&&m.payload&&PRT.on){try{PRT.on(m.payload.payload||{})}catch(x){}}};
+   ws.onclose=()=>{if(PRT.ws!==ws)return;PRT.ws=null;clearInterval(PRT.hb);if(PRT.code===code)setTimeout(()=>{if(PRT.code===code&&!PRT.ws)PRT.conn()},2000)}},
+  tx(o){const ws=PRT.ws;if(ws&&ws.readyState===1){o.ref=String(++PRT.ref);try{ws.send(JSON.stringify(o))}catch(e){}}},
+  bc(p){if(PRT.code)PRT.tx({topic:'realtime:kofim-'+PRT.code,event:'broadcast',payload:{type:'broadcast',event:'g',payload:p}})},
+  close(){PRT.code=null;clearInterval(PRT.hb);const ws=PRT.ws;PRT.ws=null;if(ws)try{ws.close()}catch(e){}}};
+ window.PRT=PRT;
  /* AWAY = OUT (user 2026-12-15): heartbeat every 4 s while the match screen is visible; others mark a player gone after 20 s of silence; if MY screen was away more than 20 s, I am out (last-place trophies) */
  {let hidAt=0;setInterval(()=>{const RM=M&&M.room;if(!RM||!RT.code)return;if(!document.hidden)RT.bc({k:M.k,s:RM.me,hb:1});const n=performance.now();if(RM.ls)for(const o of RM.others||[])if(!RM.gone[o.id]&&n-(RM.ls[o.id]||n)>20000)RM.markGone(o.id)},4000);
   const out=()=>{const RM=M&&M.room;if(!RM)return;try{RT.bc({k:M.k,s:RM.me,gone:1})}catch(e){}try{const D=FDB();if(D&&FR.me){FR.me={...FR.me,gone:1,at:Date.now()};D.put(FR.me).catch(()=>{})}}catch(e){}
@@ -6386,10 +6412,10 @@ const rarOf=id=>{if(!id)return null;if(RAR[id])return RAR[id];if(/^uq[cb]_/.test
   /* a gone player's results = bot results, the same on every phone (seeded by room, game and seat) */RM.fillG=id=>{if(!RM.gone[id]||!M||M.room!==RM)return;const o=RM.R[id]||(RM.R[id]={res:{},b:{},rd:-1});const seat=RM.G.indexOf(id);for(let k=0;k<=M.k&&k<M.games.length;k++){if(o.res[k]!==undefined)continue;const gk=M.games[k],R0=Math.random;Math.random=frRng((RM.seed^(k*7919+seat*104729+31))>>>0);try{o.res[k]=gk.rank?gk.botResult():gk.high?Math.round(rnd(...gk.bot)):rnd(...gk.bot)}catch(e){o.res[k]=gk.high?0:999}finally{Math.random=R0}}o.rd=1e9};
   RM.markGone=id=>{if(RM.gone[id]||!RM.others.some(o=>o.id===id))return;RM.gone[id]=1;RM.fillG(id);const wasHost=RM.host;RM.host=RM.hid()===me;
    if(RM.host&&!wasHost&&M&&M.room===RM&&RM.saved&&RM.saved[M.k]&&RM.myv&&RM.myv[M.k]!==undefined){const NN=RM.n||2;frSave(M.k,RM.myv[M.k],(M.pre||[]).slice(NN,4))}
-   RM.frd=RM.frdC();const H=RM.R[RM.hid()];if(!RM.host&&H)RM.fb=H.b||{};RM.wait&&RM.wait();RM.syncW&&RM.syncW()};
+   RM.frd=RM.frdC();const H=RM.R[RM.hid()];if(!RM.host&&H)RM.fb=H.b||{};RM.wait&&RM.wait();RM.syncW&&RM.syncW();RM.lbW&&RM.lbW()};
   RM.has=k=>RM.others.every(o=>RM.gone[o.id]?(RM.fillG(o.id),true):((RM.R[o.id]||{}).res||{})[k]!==undefined);
   RT.open(RM.code,g=>{if(g&&g.s&&M&&M.room===RM){RM.ls[g.s]=performance.now();if(g.gone){RM.markGone(g.s);return}if(g.hb)return}
-   /* user 2026-12-16 (one phone stuck at the start): ready/go are handled whatever game I am on; if I already started that game I answer go again, so a lost go or a late phone never waits */if(g&&M&&M.room===RM&&g.s&&g.s!==RM.me){if(g.rd!=null){const o=RM.R[g.s]||(RM.R[g.s]={res:{},b:{},rd:-1});o.rd=Math.max(o.rd,g.rd|0);RM.frd=RM.frdC();if(RM.sync&&RM.sync[g.rd|0]){try{RT.bc({k:g.rd|0,s:RM.me,go:1})}catch(e){}}RM.syncW&&RM.syncW();return}if(g.go){RM.goK=Math.max(RM.goK==null?-1:RM.goK,g.k|0);RM.syncW&&RM.syncW();return}}
+   /* user 2026-12-16 (one phone stuck at the start): ready/go are handled whatever game I am on; if I already started that game I answer go again, so a lost go or a late phone never waits */if(g&&M&&M.room===RM&&g.s&&g.s!==RM.me){/* lobby (user 2026-12-20) */if(g.lb||g.lgo){RM.lbIn=RM.lbIn||{};RM.lbIn[g.s]=1;if(g.lgo)RM.lbGo=1;else if(RM.lbDone)try{RT.bc({s:RM.me,lgo:1})}catch(e){}RM.lbW&&RM.lbW();return}if(g.rd!=null){const o=RM.R[g.s]||(RM.R[g.s]={res:{},b:{},rd:-1});o.rd=Math.max(o.rd,g.rd|0);RM.frd=RM.frdC();if(RM.sync&&RM.sync[g.rd|0]){try{RT.bc({k:g.rd|0,s:RM.me,go:1})}catch(e){}}RM.syncW&&RM.syncW();return}if(g.go){RM.goK=Math.max(RM.goK==null?-1:RM.goK,g.k|0);RM.syncW&&RM.syncW();return}}
    if(!g||!M||M.room!==RM||g.k!==M.k)return;const j=g.s?RM.others.findIndex(o=>o.id===g.s)+1:1;if(j<1)return;RM.gbs=RM.gbs||{};
    /* synced start (user 2026-12-15 13:32) */if(g.rd!=null){const o=RM.R[g.s]||(RM.R[g.s]={res:{},b:{},rd:-1});o.rd=Math.max(o.rd,g.rd|0);RM.frd=RM.frdC();RM.syncW&&RM.syncW();return}if(g.go){RM.goK=Math.max(RM.goK==null?-1:RM.goK,g.k);RM.syncW&&RM.syncW();return}
    /* spectate (user 2026-12-15 13:20) */if(g.w){if(g.w===1||g.w===RM.me)RM.wt=performance.now();return}if(g.v!=null){RM.vf=RM.vf||{};RM.vf[j]={src:g.v,nc:!!g.nc,hm:g.hm,st:g.st,aw:g.aw|0,ah:g.ah|0,t:performance.now()};if(RM.vfCb)try{RM.vfCb(j)}catch(x){}return}
@@ -6530,9 +6556,10 @@ const rarOf=id=>{if(!id)return null;if(RAR[id])return RAR[id];if(/^uq[cb]_/.test
  const PT={st:null,seen:{},busy:0};window.PT=PT;
  const ptMe=()=>sbId();
  window.ptInvite=async other=>{if(inClaude())return'x';await fdPush(true);const me=ptMe();const r=await fdRpc('kofim_pt_invite',{p_id:me.id,p_tok:me.tok,p_other:other}).catch(()=>null);if(r==='ok'&&window.pushSend)pushSend('inv',other);ptPoll();return r||'x'};
- const ptCall=(fn,extra)=>{const me=ptMe();return fdRpc(fn,{p_id:me.id,p_tok:me.tok,...(extra||{})}).catch(()=>null).then(r=>{ptPoll();return r})};
+ const ptCall=(fn,extra)=>{const me=ptMe();return fdRpc(fn,{p_id:me.id,p_tok:me.tok,...(extra||{})}).catch(()=>null).then(r=>{ptPoll();if(fn!=='kofim_pt_set')try{window.PRT&&PRT.bc({pk:1})}catch(e){}return r})};
  window.ptCall=ptCall;
- const ptPoll=async()=>{if(inClaude()||PT.busy||!state.name)return;PT.busy=1;try{const me=ptMe();const r=await fdRpc('kofim_pt_get',{p_id:me.id,p_tok:me.tok});if(r){PT.st=r;ptRender()}}catch(e){}finally{PT.busy=0}};
+ const ptPoll=async()=>{if(inClaude()||!state.name)return;if(PT.busy){PT.again=1;return}PT.busy=1;try{const me=ptMe();const r=await fdRpc('kofim_pt_get',{p_id:me.id,p_tok:me.tok});if(r){PT.st=r;ptRender()}}catch(e){}finally{PT.busy=0;if(PT.again){PT.again=0;setTimeout(ptPoll,30)}}};
+ window.PRT&&(PRT.on=p=>{if(p.go&&window.ptGoMsg)window.ptGoMsg(p.go);if(p.pk)ptPoll()});
  window.ptPoll=ptPoll;window.ptRender=()=>ptRender();
  const ptRender=()=>{const st=PT.st||{},H=$('home'),mk=H&&H.querySelector('.h2monk');if(!mk)return;const me=ptMe().id,pt=st.pt,prof=st.prof||{};
   /* invites */
@@ -6591,7 +6618,7 @@ const rarOf=id=>{if(!id)return null;if(RAR[id])return RAR[id];if(/^uq[cb]_/.test
   if(mine){const box=document.querySelector('#home .h2monk .hm');if(!box)return;box.innerHTML=W(monkeySVG(state.eq,null,1),dn);clearTimeout(LBY.dt);LBY.dt=setTimeout(()=>{window.homeMonkey&&homeMonkey()},3200)}
   else{const t=lbTarget(id);if(!t)return;const q=((PT.st||{}).prof||{})[id]||{};t.innerHTML=W(monkeySVG(eqSafe(q.eq||{}),null,1),dn);setTimeout(()=>{const L=document.querySelector('#home .pmL');if(L){L.dataset.k='';window.ptRender&&ptRender()}},3200)}};
  const lbEmoHTML=eid=>{const E=window.__emo&&window.__emo();const e=E&&E.EMOTES.find(x=>x.id===eid);return e?`<span class="bubE">${E.emoSVG(e)}</span>`:''};
- const PM={mine:{},sent:0,last:+(localStorage.getItem('kofimPtGo')||0)};const ptSet=v=>{Object.assign(PM.mine,v);if(window.PT&&PT.st&&PT.st.pt)return window.ptCall('kofim_pt_set',{p_val:PM.mine})};
+ const PM={mine:{},sent:0,last:+(localStorage.getItem('kofimPtGo')||0)};const ptSet=v=>{Object.assign(PM.mine,v);if(window.PT&&PT.st&&PT.st.pt){const q=window.ptCall('kofim_pt_set',{p_val:PM.mine});if(Object.keys(v).some(k=>k!=='at'&&k!=='pl'))q.then(()=>{try{window.PRT&&PRT.bc({pk:1})}catch(e){}});return q}};
  const lbSend=v=>ptSet(v);
  const lbPick=()=>{SFX.click&&SFX.click();const E=window.__emo&&window.__emo(),DN=(window.__DN||[]).filter(d=>(state.owned||[]).includes(d[0]));
   let d=document.querySelector('#app>.tryBox.lbPk');if(!d){d=document.createElement('div');d.className='tryBox lbPk';$('app').appendChild(d)}d.onclick=e=>{if(e.target===d)d.remove()};
@@ -6630,7 +6657,7 @@ const rarOf=id=>{if(!id)return null;if(RAR[id])return RAR[id];if(/^uq[cb]_/.test
   {const bar=document.querySelector('#home .ptBar');if(bar){let q=bar.querySelector('.ptBR');if(!q){q=document.createElement('span');q.className='ptBR';bar.insertBefore(q,bar.querySelector('.ptOut'))}q.textContent=(PM.mine.r?'✔ ':'')+rd.length+'/'+pt.members.length+' מוכנים'}}
   b.classList.toggle('ptGo',!!PM.mine.r)};
  $('startBtn').addEventListener('click',e=>{if(!ptOn())return;e.stopImmediatePropagation();e.preventDefault();SFX.click&&SFX.click();PM.sent=0;ptSet({r:PM.mine.r?0:1,v:FR_V});ptRdy()},true);
- const ptLaunch=(pt,st,go)=>{const D=FDB();if(!D)return;const me=ptMe().id;ptSet({r:0,pl:Date.now(),at:Date.now()});ptRdy();
+ const ptLaunch=(pt,st,go)=>{const D=FDB();if(!D)return;try{window.PRT&&PRT.close()}catch(e){}const me=ptMe().id;ptSet({r:0,pl:Date.now(),at:Date.now()});ptRdy();
   const code=String(1000000+parseInt(pt.id.slice(1,8),16)%9000000),G=go.m.filter(id=>pt.members.includes(id)),prof=st.prof||{};
   const trs=G.map(id=>id===me?state.trophies|0:((prof[id]||{}).trophies|0));
   const RM={code,party:1,mt:go.g,seed:((go.g%4294967296)^parseInt(code,10))>>>0,arena:Math.min(...trs.map(t=>arenaOf(t))),league:Math.min(...trs.map(t=>leagueOf(t)||0)),gids:GAMES.map(g=>g.id),G,host:G[0]===me,
@@ -6640,10 +6667,14 @@ const rarOf=id=>{if(!id)return null;if(RAR[id])return RAR[id];if(/^uq[cb]_/.test
  const ptMatch=st=>{ptRdy();const pt=st&&st.pt;if(!pt||pt.members.length<2||inClaude())return;const me=ptMe().id,D=pt.data||{};
   const all=pt.members.every(id=>id===me?PM.mine.r===1:(D[id]||{}).r===1&&(D[id]||{}).v===FR_V);
   const home=document.body.classList.contains('onHome');
-  if(pt.leader===me&&all&&!PM.sent&&home){PM.sent=1;ptSet({go:{g:Date.now(),m:pt.members.slice()}})}
+  if(pt.leader===me&&all&&!PM.sent&&home){PM.sent=1;const gg={g:Date.now(),m:pt.members.slice()};ptSet({go:gg});try{window.PRT&&PRT.bc({go:gg})}catch(e){}}
   const go=(pt.leader===me?PM.mine:(D[pt.leader]||{})).go;
   if(go&&go.g>PM.last&&(go.m||[]).includes(me)&&home&&(go.m||[]).filter(id=>pt.members.includes(id)).length>=2){PM.last=go.g;try{localStorage.setItem('kofimPtGo',String(go.g))}catch(e){}PM.sent=0;ptLaunch(pt,st,go)}};
- {const pa=window.ptAfter;window.ptAfter=st=>{try{pa&&pa(st)}catch(e){}ptMatch(st)}}
+ window.ptGoMsg=go=>{const st=PT.st,pt=st&&st.pt;if(!pt||!go||inClaude())return;const me=ptMe().id,home=document.body.classList.contains('onHome');if(go.g>PM.last&&(go.m||[]).includes(me)&&home&&(go.m||[]).filter(id=>pt.members.includes(id)).length>=2){PM.last=go.g;try{localStorage.setItem('kofimPtGo',String(go.g))}catch(e){}PM.sent=0;ptLaunch(pt,st,go)}};
+ {const pa=window.ptAfter;window.ptAfter=st=>{try{pa&&pa(st)}catch(e){}ptMatch(st);prtSync(st)}}
+ const prtSync=st=>{if(!window.PRT)return;const pt=st&&st.pt,want=pt&&pt.members.length>=2&&!(typeof M!=='undefined'&&M&&M.room)&&!document.hidden&&!inClaude();if(want)PRT.open('pt'+pt.id);else if(PRT.code)PRT.close()};
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){window.PRT&&PRT.close()}else if(!inClaude())setTimeout(window.ptPoll,200)});
+ setInterval(()=>{if(document.hidden||!ptOn()||!document.body.classList.contains('onHome'))return;const D=PT.st.pt.data||{};if(PM.mine.r||Object.values(D).some(x=>x&&x.r===1))window.ptPoll()},2000);
 
  /* MATCHMAKING (user 2026-12-11 21:20): outside Claude, "התחל משחק" waits 30 s (from the first player's press) for real online players in the same arena; whoever joins shares the time left; then the match starts with them and bots fill up to 4. Regular match rules (trophies, streak, missions). */
  const MMQ={q:null,off:0,t:null};

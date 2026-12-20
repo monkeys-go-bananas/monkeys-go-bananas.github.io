@@ -190,7 +190,7 @@ window.__GP['tag']=function(c){
       if(e.gl>0){x.fillStyle='#e8a21a';x.beginPath();x.ellipse(px,py,14*S,3.5*S,0,0,7);x.fill()}
       if(e.sp>0){x.strokeStyle='#ffe066';x.lineWidth=2*S;x.beginPath();for(let k=0;k<3;k++){x.moveTo(px-e.face*(16+k*6)*S,py-(14+k*10)*S);x.lineTo(px-e.face*(30+k*6)*S,py-(14+k*10)*S)}x.stroke()}
       x.globalAlpha=e.stun>0?.55:1;{/* user 2026-12-15: the real player monkeys (kind, outfit, items) seen from the side, facing the way they move, like the platformer */
-       const mvA=e.on?Math.min(1,Math.abs(e.vx)/120):0,WQ=e.on?Math.round(Math.sin(T*14)*mvA*2)*12:(e.vh>0?24:12),RI=window.rotImg&&(rotImg(e.eq,null,e.face>0?90:270,0,1,WQ)||rotImg(e.eq,null,e.face>0?90:270,0,1));
+       const mvA=e.on?Math.min(1,Math.abs(e.vx)/120):0,WQ=e.on?Math.round(Math.sin(T*14)*mvA*2)*12:(e.vh>0?24:12),RI=window.rotImg&&(rotImg(e.eq,null,e.face>0?90:270,0,1,WQ,1)||rotImg(e.eq,null,e.face>0?90:270,0,1,0,1));
        if(RI){const PK=PKS[e.eq.kind]||1,K=.38*S*PK,sq=1-e.sq*1.5,bob=-Math.abs(Math.sin(T*14))*mvA*3*S;x.save();x.translate(px,py);x.scale(2-sq,sq);x.drawImage(RI,-52*K,-162*K+bob+2*S,104*K,162*K);x.restore();
         if(e.pi===0){const by=py-(70+Math.sin(T*6)*2)*S;x.fillStyle=e.col;x.strokeStyle='#fff';x.lineWidth=2;x.beginPath();x.moveTo(px,by+9*S);x.lineTo(px-7*S,by);x.lineTo(px+7*S,by);x.closePath();x.fill();x.stroke()}}
        else monkey(px,py,e.face,1-e.sq*1.5,e.on&&Math.abs(e.vx)>20?Math.sin(T*22):0,!e.on,e.col,e.pi===0,e===run)}x.globalAlpha=1;
