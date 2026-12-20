@@ -48,8 +48,8 @@ window.__GP['drill']=function(c){
  /* ---------- players ---------- */
  const CL=c.cols||PLAYERS.map(q=>q.color),NAMES=PLAYERS.map(q=>q.name);
  const START=[[F[0][0].x0+150,0,1],[F[0][0].x1-150,0,-1],[F[1][0].x0+90,FH,1],[F[1][1].x1-90,FH,-1]];
- const P=[0,1,2,3].map(i=>({eq:(typeof pinfo==='function'?pinfo(i).eq:null)||{},pi:i,x:START[i][0],h:START[i][1],vx:0,vh:0,on:null,face:START[i][2],col:CL[i],jh:false,
-  lv:0,k:0,ammo:0,rl:0,cd:0,aim:START[i][2]>0?0:PI,chg:0,hold:false,sp:0,sh:0,spawnSh:0,kb:0,dead:0,fall:false,last:null,pc:0,swing:0,boom:null,ai:{t:0,gl:0,gx:0,ft:rnd(.4,1)},sq:0}));
+ const P=[0,1,2,3].map(i=>({eq:(typeof pinfo==='function'?pinfo(i).eq:null)||{},pi:i,x:START[gs(i)&3][0],h:START[gs(i)&3][1],vx:0,vh:0,on:null,face:START[gs(i)&3][2],col:CL[i],jh:false,
+  lv:0,k:0,ammo:0,rl:0,cd:0,aim:START[gs(i)&3][2]>0?0:PI,chg:0,hold:false,sp:0,sh:0,spawnSh:0,kb:0,dead:0,fall:false,last:null,pc:0,swing:0,boom:null,ai:{t:0,gl:0,gx:0,ft:rnd(.4,1)},sq:0}));
  P.forEach(e=>{e.on=segAt(lvOf(e),e.x);e.ammo=WP[ORD[0]].mag});
  const W_=e=>WP[ORD[Math.min(NW-1,e.lv)]],WK=e=>ORD[Math.min(NW-1,e.lv)];
  let phase='cd',pt=0,T=0,left=LIM,ended=false,winner=null,last=performance.now(),camX=0,camH=0,keys={},btn={l:0,r:0,j:0,d:0},shots=[],fx=[],pick=[],pickT=3;

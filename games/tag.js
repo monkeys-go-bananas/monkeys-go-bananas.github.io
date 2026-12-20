@@ -56,7 +56,7 @@ window.__GP['tag']=function(c){
     const lv=e=>Math.max(0,Math.min(NF-1,Math.round(e.h/FH)));
     const startRound=()=>{round++;if(round>=4){finish();return}T=0;run=P[LV?LV.loc(order[round]):order[round]];if(LV&&LV.host&&round>0)LV.msg('rs',{r:round});shield=SUN;inv=0;rt=0;phase='intro';pt=0;
      let k=0;for(const e of P){e.vx=0;e.vh=0;e.sp=0;e.gl=0;e.stun=0;e.ai={t:0,gx:0,gl:0,in:{}};
-      if(e===run){e.x=WW-WALL-60;e.h=(NF-1)*FH;e.face=-1}else{e.x=WALL+50+k*42;e.h=0;e.face=1;k++}
+      if(e===run){e.x=WW-WALL-60;e.h=(NF-1)*FH;e.face=-1}else{e.x=WALL+50+P.filter(q=>q!==run&&gs(q.pi)<gs(e.pi)).length*42;e.h=0;e.face=1;k++}
       e.on=segAt(lv(e),e.x)}
      if(SUN){ban.length=0;for(let j=0;j<3;j++)ban.push({...banAt(j,0),n:0})}
      liveCards()};
