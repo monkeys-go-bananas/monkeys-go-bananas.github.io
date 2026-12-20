@@ -126,7 +126,7 @@ window.__GP['dash']=function(c){
     const wind=()=>{for(const w of WS){if(t>=w.a&&t<w.a+1)return{d:w.d,arrow:1};if(t>=w.a+1&&t<w.b)return{d:w.d,arrow:0}}return null};const WL=Array.from({length:26},(_,i)=>({x:Math.random(),y:Math.random(),l:.5+Math.random()}));
     let btT=8,bmT=12;
     const fxP=(wx,wy)=>[(wx-camX)*S,wy*S];
-    const jump=()=>{if(ended||intro<IN||p.out>0)return;jb=.15};
+    const jump=()=>{if(ended||intro<IN||p.out>.35)return;jb=p.out>0?.5:.15};
     const down=()=>{if(ended||intro<IN||p.out>0)return;p.cr=.3;if(p.gr&&p.on==='plat'){p.drop=.25;p.gr=false;p.vy=200}else if(!p.gr)p.vy=Math.max(p.vy,950)};
     /* MAGNET (user 2026-12-20): a box item like the trap; using it pulls everyone ahead of you backward for a moment: a constant backward force (MGA px/s for MGT s), so a slow runner is flung back and a fast one is slowed hard and pulled back a little. Numbers, shield blocking it and bots using it are mine. */
     const MGA=560,MGT=1.25,mgFx=[];

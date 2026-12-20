@@ -1147,7 +1147,7 @@ addEventListener('load',()=>set(100));const tick=()=>{const el=Date.now()-t0;if(
 {
 /* phone heat (user 2026-12-14, checklist 14): PHONE = touch device; only phones get the lighter drawing, computers keep everything as it was */window.PHONE=matchMedia('(pointer:coarse)').matches;if(window.PHONE)document.documentElement.classList.add('phone');
 /* SPLIT LOADER (2026-12-14, checklist 17): mini-games listed in GSPLIT keep only their metadata here; their play() lives in games/<id>.js and is loaded on demand (preloaded during the match intro). */
-window.__GP=window.__GP||{};const GSPLIT=/*GS*/{"cats":"2add31c4","dash":"197b1e69","tag":"bc068a23","troom":"2117a3cf","drill":"5282da27"}/*GS*/,GLP={};
+window.__GP=window.__GP||{};const GSPLIT=/*GS*/{"cats":"2add31c4","dash":"872ebe35","tag":"bc068a23","troom":"2117a3cf","drill":"5282da27"}/*GS*/,GLP={};
 const GLOAD=id=>{if(!GSPLIT[id]||window.__GP[id])return Promise.resolve();return GLP[id]||(GLP[id]=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='games/'+id+'.js?v='+GSPLIT[id];sc.onload=()=>window.__GP[id]?res():(delete GLP[id],rej(new Error('bad '+id)));sc.onerror=()=>{delete GLP[id];sc.remove();rej(new Error('load '+id))};document.head.appendChild(sc)}))};
  // ---------- state (saved on this device) ----------
  const KEY='minigames.v1';
@@ -2545,7 +2545,7 @@ const GLOAD=id=>{if(!GSPLIT[id]||window.__GP[id])return Promise.resolve();return
      else if(combo>=5){x.fillStyle='#ffd23f';x.font='700 30px Fredoka,sans-serif';x.textAlign='center';x.fillText(`×${combo}`,W/2,40)}
      requestAnimationFrame(frame)};
     requestAnimationFrame(frame)}},
-  {id:'parkour',tag:'טפסו לדגל לפני שהמסך משיג אתכם!',sunTag:'100 קומות, מקפצות ולבה עולה!',ctlPh:'לוחצים על הכפתור ◀ או ▶ כדי לרוץ לאותו צד. הקוף קופץ לבד כל הזמן. לוחצים על שני הכפתורים יחד כדי לעמוד בלי לקפוץ.',ctlPC:'← → (או A D) לריצה, ↑ או רווח לקפיצה, ↓ כדי לרדת דרך מדף.',showBots:true,prow:true,arena:2,name:'פרקור',howto:'מטפסים 40 קומות עד דגל הסיום. בכל קומה יש 2 עד 4 מדפים. מדף סדוק נשבר פחות משנייה אחרי שעולים עליו. אפשר לקפוץ דרך מדף מלמטה ולנחות עליו מלמעלה. ככל שרצים מהר יותר לפני הקפיצה, קופצים גבוה יותר. אחרי 3 שניות המסך מתחיל לעלות כל הזמן. מי שנופל למטה ויוצא מהמסך נפסל. מי שמגיע ראשון לדגל מנצח, ומי שנפסל מדורג לפי הקומה הכי גבוהה שהגיע אליה.',
+  {id:'parkour',tag:'טפסו לדגל לפני שהמסך משיג אתכם!',sunTag:'100 קומות, מקפצות ולבה עולה!',ctlPh:'לוחצים על הצד הימני של המסך כדי לרוץ ימינה, ועל הצד השמאלי כדי לרוץ שמאלה. הקוף קופץ לבד כל הזמן. לוחצים על שני הצדדים יחד כדי לעמוד בלי לקפוץ.',ctlPC:'← → (או A D) לריצה, ↑ או רווח לקפיצה, ↓ כדי לרדת דרך מדף.',showBots:true,prow:true,arena:2,name:'פרקור',howto:'מטפסים 40 קומות עד דגל הסיום. בכל קומה יש 2 עד 4 מדפים. מדף סדוק נשבר פחות משנייה אחרי שעולים עליו. אפשר לקפוץ דרך מדף מלמטה ולנחות עליו מלמעלה. ככל שרצים מהר יותר לפני הקפיצה, קופצים גבוה יותר. אחרי 3 שניות המסך מתחיל לעלות כל הזמן. מי שנופל למטה ויוצא מהמסך נפסל. מי שמגיע ראשון לדגל מנצח, ומי שנפסל מדורג לפי הקומה הכי גבוהה שהגיע אליה.',
    sunHowto:'בשמש המגדל גבוה הרבה יותר: 100 קומות עד הדגל. יש גם מקפצות ירוקות (בערך אחד מכל 10 מדפים) שמזניקות 5 קומות למעלה. ובמקום המסך העולה, לבה רותחת ומהירה עולה מלמטה אחרי 3 שניות, ומי שהלבה משיגה נפסל. והמדפים הסדוקים נשברים כמעט מיד, אז נוחתים וקופצים מהם בלי לחכות.',
    noClock:true,
    botResult(){const fin=Math.random()<.5,sn=SUNG('parkour'),T=sn?100:40;return fin?{fin:true,time:sn?rnd(40,60):rnd(26,40),f:T}:{fin:false,f:Math.floor(sn?rnd(25,99):rnd(12,39)),dq:true}},
@@ -2572,12 +2572,11 @@ const GLOAD=id=>{if(!GSPLIT[id]||window.__GP[id])return Promise.resolve();return
     {const prev=F[TOP-1][0],cx=(prev.x0+prev.x1)/2,x0=Math.max(WALL,Math.min(WW-WALL-180,cx-90));F.push([{x0,x1:x0+180,fin:true}])}
     const p={x:WW/2+(c.room&&c.room.seat?[-60,-20,20,60][c.room.seat(0)&3]:0),h:0,vx:0,vh:0,on:0,face:1};window.__pk={p,F,keys:()=>keys,get secO(){return secO},get got(){return crownGot},setLava:v=>{lava=v},get lava(){return lava}};let lava=-60,scroll=0,camT=0,landH=0,broken=[],camX=WW/2-VW/2,camH=0,t=0,floor=0,ended=false,last=performance.now(),keys={},touch=new Map(),jumpHeld=false,squash=0,fx=[];
     const input=()=>{let l=keys.ArrowLeft||keys.KeyA,r=keys.ArrowRight||keys.KeyD,j=keys.Space||keys.ArrowUp||keys.KeyW,d=keys.ArrowDown||keys.KeyS;
-     /* user 2026-12-12: phone = the monkey walks to the finger's left/right spot and jumps all the time; the stand button stops the jumping */let auto=false;if(PKPH){/* user 2026-12-20: only ◀ ▶ buttons; both together = stand, no jumping */if(pkL&&pkR){l=false;r=false}else{j=true;auto=true;if(pkL)l=true;if(pkR)r=true}}return{l,r,j,d,auto}};
+     /* user 2026-12-12: phone = the monkey walks to the finger's left/right spot and jumps all the time; the stand button stops the jumping */let auto=false;if(PKPH){/* user 2026-12-20: only ◀ ▶ buttons; both together = stand, no jumping */{let L2=false,R2=false;for(const z of touch.values()){if(z<.5)L2=true;else R2=true}if(L2&&R2){l=false;r=false}else{j=true;auto=true;if(L2)l=true;if(R2)r=true}}}return{l,r,j,d,auto}};
     const PKPH=matchMedia('(pointer:coarse)').matches;let pkL=false,pkR=false;
-    /* phone buttons: ✋ = stand (no jumping), ⬇ = drop through a shelf (same as the down arrow on the computer) */if(PKPH)[['◀','left',v=>{pkL=v}],['▶','right',v=>{pkR=v}]].forEach(([t,side,set])=>{const sb=document.createElement('button');sb.textContent=t;sb.style.cssText='position:absolute;'+side+':14px;bottom:14px;width:84px;height:84px;border-radius:50%;border:3px solid #ffffff90;background:#ffffff30;color:#fff;font:32px system-ui;z-index:5;touch-action:none;-webkit-user-select:none;user-select:none';
-     const on=v=>e=>{if(e&&e.preventDefault){e.preventDefault();e.stopPropagation()}set(v);sb.style.background=v?'#ffd23fdd':'#ffffff30'};sb.addEventListener('pointerdown',e=>{try{sb.setPointerCapture(e.pointerId)}catch(_){}on(true)(e)});sb.addEventListener('pointerup',on(false));sb.addEventListener('pointercancel',on(false));sb.addEventListener('lostpointercapture',on(false));sb.addEventListener('contextmenu',e=>e.preventDefault());A.appendChild(sb)});
-    const pkX=e=>e.clientX-cv.getBoundingClientRect().left;
-    cv.onpointerdown=e=>{e.preventDefault()};
+    /* phone buttons: ✋ = stand (no jumping), ⬇ = drop through a shelf (same as the down arrow on the computer) */if(PKPH)[['◀','left'],['▶','right']].forEach(([t,side])=>{/* faint hint only, the whole half is the control */const sb=document.createElement('div');sb.textContent=t;sb.style.cssText='position:absolute;'+side+':18px;bottom:18px;color:#fff;font:30px system-ui;opacity:.35;pointer-events:none;z-index:5;text-shadow:0 1px 3px #0008';A.appendChild(sb)});
+    const pkX=e=>{const R=cv.getBoundingClientRect();return(e.clientX-R.left)/(R.width||1)};
+    cv.onpointerdown=e=>{e.preventDefault();if(!PKPH)return;try{cv.setPointerCapture(e.pointerId)}catch(_){}touch.set(e.pointerId,pkX(e))};
     cv.onpointermove=e=>{if(touch.has(e.pointerId))touch.set(e.pointerId,pkX(e))};
     cv.onpointerup=cv.onpointercancel=cv.onlostpointercapture=e=>touch.delete(e.pointerId);
     const kd=e=>{if(!c.alive()){off();return}if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space','KeyA','KeyD','KeyW','KeyS'].includes(e.code)){e.preventDefault();keys[e.code]=true}};
@@ -4802,7 +4801,7 @@ TUTS.kick=(T,sun)=>{let guided=0;return{
   let done=0;const go=()=>{if(done||M!==myM)return;done=1;RM.lbW=null;RM.lbDone=1;try{RT.bc({s:RM.me,lgo:1})}catch(e){}upd();const t=document.querySelector('.lbyT');if(t)t.textContent='✔ כולם כאן! מתחילים...';document.querySelectorAll('#lby0~.btn,.lbyG~.btn').forEach(b=>b.remove());try{SFX.pop()}catch(e){}timers.push(setTimeout(()=>{if(M===myM)next()},1500))};
   RM.lbW=()=>{if(M!==myM)return;upd();if(RM.lbGo||RM.others.every(o=>RM.gone[o.id]||RM.lbIn[o.id]))go()};
   const ping=()=>{if(done||M!==myM)return;try{RT.bc({s:RM.me,lb:1})}catch(e){}timers.push(setTimeout(ping,600))};ping();
-  timers.push(setTimeout(()=>{if(M===myM&&!done)btn('להתחיל בלי לחכות',go)},20000));RM.lbW()};
+  RM.lbW()};
  const fitShort=()=>{const a=document.getElementById('app');if(a)document.body.classList.toggle('short',a.clientHeight<600)};addEventListener('resize',fitShort);addEventListener('orientationchange',()=>setTimeout(fitShort,300));setTimeout(fitShort,0);
  const setWide=on=>{if(TUTC.cur)TUTC.cur.end();document.body.classList.toggle('wide',!!on);try{const so=screen.orientation;if(so&&so.lock&&matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<600)so.lock(on?'landscape':'portrait').catch(()=>{})}catch(e){}document.body.classList.remove('gplay','noPrw');fitShort()};
 
@@ -4853,7 +4852,7 @@ window.DRAFTS=[
    body.innerHTML=`<div class="card" style="margin:0"><h2>⏳ מחכים ל${fn}</h2><p>המשחקון ${k+1} מתוך ${M.games.length} יתחיל אצל ${(RM.n||2)>2?'כולכם':'שניכם'} יחד, ${(RM.n||2)>2?'ברגע שכולם יגיעו לכאן':'ברגע ש'+fn+' יגיע לכאן'}.</p><div class="ibar frWB"><i></i></div></div>`;
    const t0=Date.now();RM.syncW=()=>{if(M!==myM||M.k!==k||RM.sync[k])return;if(RM.frd>=k||(RM.goK!=null&&RM.goK>=k)){RM.sync[k]=1;RM.syncW=null;try{window.RT&&RT.bc({k,s:RM.me,go:1})}catch(e){}intro()}};
    const rdPing=()=>{if(M!==myM||M.k!==k||RM.sync[k])return;try{window.RT&&RT.bc({k,s:RM.me,rd:k})}catch(e){}timers.push(setTimeout(rdPing,800))};rdPing();
-   timers.push(setTimeout(()=>{if(M===myM&&M.k===k&&!RM.sync[k])btn('לשחק בלי לחכות',()=>{RM.sync[k]=1;RM.syncW=null;intro()})},30000));RM.syncW();return}
+   RM.syncW();return}
   setWide(M.games[M.k].wide);
   const g=M.games[M.k];$('prog').textContent=`משחקון ${M.k+1} מתוך ${M.games.length}`;
   const sun=SUNG(g.id)&&g.sunHowto;
@@ -4866,7 +4865,7 @@ window.DRAFTS=[
   const rEl=document.getElementById('rot'),back=!g.wide&&M.k>0&&M.games[M.k-1].wide&&matchMedia('(orientation:landscape) and (pointer:coarse)').matches;
   const rot=(g.wide&&matchMedia('(orientation:portrait) and (pointer:coarse)').matches)||back?rEl:null;
   if(rEl){rEl.classList.toggle('back',!!back);const t=rEl.querySelector('.rotT'),u=rEl.querySelector('.rotU');if(t)t.textContent=back?'סובבו את הטלפון חזרה לאורך':'סובבו את הטלפון לרוחב';if(u)u.textContent=back?'המשחקון הבא משוחק לאורך':'המשחקון הזה משוחק לרוחב'}
-  if(rot){rot.classList.add('show');T(()=>{rot.classList.remove('show');players()},2500);timers.push(setTimeout(()=>rot.classList.remove('show'),2600))}else players();
+  if(rot&&M.room){rot.classList.add('show');players();T(()=>rot.classList.remove('show'),2500);timers.push(setTimeout(()=>rot.classList.remove('show'),2600))}else if(rot){rot.classList.add('show');T(()=>{rot.classList.remove('show');players()},2500);timers.push(setTimeout(()=>rot.classList.remove('show'),2600))}else players();
  }
  const duck=on=>{inPlay=on;try{music2.volume=m2vol()*MV()}catch(e){}musicSync()};
  // live scores in the heads row (user 2026-12-10): my number read from the game's info line, rivals count up toward their drawn result
@@ -4931,7 +4930,7 @@ window.DRAFTS=[
    if(!RM.host&&RM.fb[k]){for(let i=NN;i<4;i++)M.pre[i]=RM.fb[k][i-NN]}
    const ok=()=>(RM.has?RM.has(k):(RM.fres||{})[k]!==undefined)&&(RM.host||RM.fb[k]);
    if(!RM.go[k]&&!ok()){const gg=M.games[k],myM=M,wn=(RM.others||[]).filter(o=>((RM.R[o.id]||{}).res||{})[k]===undefined).map(o=>escH(String(o.n||'חבר').slice(0,12))).join(', ')||PLAYERS[1].name;body.innerHTML=`<div class="card" style="margin:0"><div class="ilogo">${thumb(gg)}</div><h2>⏳ מחכים ל${wn}</h2><p>התוצאה שלך נשמרה. כשיגיעו התוצאות ב${gg.name}, נראה מי ניצח.</p></div>`;try{spWatch(RM,k,myM)}catch(e){}
-    /* user 2026-12-12 (ship): continuing without waiting used to give the missing player a made-up bot result (0 stages); now the button only shows once a missing player has sent no live position for 10 s (still playing = keep waiting), and a missing player is placed last as "לא סיים" */const offer=()=>{if(!(M===myM&&M.k===k&&!RM.go[k]))return;const now=performance.now(),busy=(RM.others||[]).some((o,j)=>{if(((RM.R[o.id]||{}).res||{})[k]!==undefined)return false;const B=(RM.gbs||{})[j+1],L=B&&B.k===k&&B.s[B.s.length-1];return L&&now-L.t<10000});if(busy){timers.push(setTimeout(offer,4000));return}btn('להמשיך בלי לחכות',()=>{RM.wait=null;RM.go[k]=1;finishGame(myTime)})};timers.push(setTimeout(offer,30000));RM.wait=()=>{if(M===myM&&M.k===k&&ok()){RM.wait=null;RM.go[k]=1;finishGame(myTime)}};return}
+    /* user 2026-12-12 (ship): continuing without waiting used to give the missing player a made-up bot result (0 stages); now the button only shows once a missing player has sent no live position for 10 s (still playing = keep waiting), and a missing player is placed last as "לא סיים" */const offer=()=>{if(!(M===myM&&M.k===k&&!RM.go[k]))return;const now=performance.now(),busy=(RM.others||[]).some((o,j)=>{if(((RM.R[o.id]||{}).res||{})[k]!==undefined)return false;const B=(RM.gbs||{})[j+1],L=B&&B.k===k&&B.s[B.s.length-1];return L&&now-L.t<10000});if(busy){timers.push(setTimeout(offer,4000));return}};RM.wait=()=>{if(M===myM&&M.k===k&&ok()){RM.wait=null;RM.go[k]=1;finishGame(myTime)}};return}
    RM.go[k]=1;M.miss=new Set();(RM.others||[]).forEach((o,j)=>{const v=((RM.R[o.id]||{}).res||{})[k];if(v!==undefined)M.pre[j+1]=v;else M.miss.add(j+1)})}else if(M)M.miss=null;
   const g=M.games[M.k];const lbSun=SUNG(g.id);
   let rows;
@@ -6752,6 +6751,7 @@ const rarOf=id=>{if(!id)return null;if(RAR[id])return RAR[id];if(/^uq[cbf]_/.tes
  window.PRT=PRT;
  /* AWAY = OUT (user 2026-12-15): heartbeat every 4 s while the match screen is visible; others mark a player gone after 20 s of silence; if MY screen was away more than 20 s, I am out; prize by my points when I left (user 2026-12-20) */
  {let hidAt=0;setInterval(()=>{const RM=M&&M.room;if(!RM||!RT.code)return;if(!document.hidden)RT.bc({k:M.k,s:RM.me,hb:1});const n=performance.now();if(RM.ls)for(const o of RM.others||[])if(!RM.gone[o.id]&&n-(RM.ls[o.id]||n)>20000)RM.markGone(o.id)},4000);
+  addEventListener('pagehide',()=>{const RM=M&&M.room;if(RM&&RT.code)try{RT.bc({k:M.k,s:RM.me,gone:1})}catch(e){}});
   const out=()=>{const RM=M&&M.room;if(!RM)return;try{RT.bc({k:M.k,s:RM.me,gone:1})}catch(e){}try{const D=FDB();if(D&&FR.me){FR.me={...FR.me,gone:1,at:Date.now()};D.put(FR.me).catch(()=>{})}}catch(e){}
    const A=state.awH||awInfo();delete state.awH;A.at=Date.now();state.awP=A;save();
    setTimeout(()=>{try{RT.close()}catch(e){}try{FR.fu&&FR.fu()}catch(e){}FR.fu=null},300);try{duck(false);setWide(false);clear()}catch(e){}M=null;show('home');try{render()}catch(e){}
