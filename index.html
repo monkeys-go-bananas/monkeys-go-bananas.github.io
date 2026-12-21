@@ -1033,7 +1033,7 @@ body.tr2 #arenas .ar .suntry{padding:4px 10px;font-size:12px;margin-top:5px}
 <style>.awFin{position:fixed;inset:0;z-index:9000;background:#000a;display:flex;align-items:center;justify-content:center;padding:14px}.awFin>.card{max-width:440px;width:100%;max-height:94vh;overflow:auto;text-align:center}.awFin .podium{height:250px;margin:6px 0 16px}</style>
 <style id="landHome">
 /* LANDSCAPE HOME (user 2026-12-21, ref previews/refs/wide-home-ref.jpg): HUD strip on top, monkey big in the centre, quick buttons left, screens right, bottom row = battle pass | arena | start */
-html body.wide #app{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;max-width:none!important;margin:0!important;border-radius:0!important;box-shadow:none!important}
+html body.wide #app{position:fixed!important;inset:0 env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)!important;width:auto!important;height:auto!important;max-width:none!important;margin:0!important;border-radius:0!important;box-shadow:none!important}
 @media(orientation:portrait) and (pointer:coarse){html body.wide #app{width:100dvh!important;height:100vw!important;inset:auto!important;top:0!important;left:0!important}}
 body.wide #home.v2{position:absolute!important;inset:0!important;display:block!important;padding:0!important;container-type:size;overflow:hidden}
 body.wide #home.v2 .h2top{position:absolute!important;top:6px;left:10px;right:10px;height:44px;display:block!important;z-index:5}
@@ -1068,6 +1068,12 @@ body.wide #home.v2 .hmStage{position:absolute!important;inset:0!important}
 body.wide #home.v2 .h2monk .hm svg{width:min(100cqw,calc(100cqh*.642))!important;max-width:none!important}
 body.wide #home.v2 .h2bot #bpBtn .ibB{top:-8px!important;left:-8px!important;right:auto!important}
 body.wide #home.v2 .pill.ibtn .ibI{flex:none!important}
+/* user 2026-12-21 20:40: the iPhone camera covers the left edge -> all side buttons in two columns on the right, a bit higher;
+   the monkey and the logo move left into the free space (the whole app also keeps clear of the camera via safe-area insets) */
+body.wide #home.v2 .h2col.h2r{top:14cqh!important}
+body.wide #home.v2 .h2col.h2l{left:auto!important;right:calc(22px + clamp(64px,17cqh,110px))!important;top:14cqh!important}
+body.wide #home.v2 .h2monk{left:6%!important;right:28%!important}
+body.wide #home.v2 .h2logo{left:8%!important;right:30%!important}
 /* ---- shared HUD ---- */
 #landHud{position:absolute;left:0;right:0;top:0;height:52px;z-index:40;display:flex;align-items:center;gap:10px;padding:6px 10px;pointer-events:none;direction:ltr}
 #landHud[hidden]{display:none!important}
@@ -1132,7 +1138,7 @@ body.wide #achs #alist>*{grid-column:1;direction:rtl;margin-top:0!important}
 body.wide #achs #alist>.agame:first-child{grid-column:2;grid-row:1/span 400;position:sticky;top:0}
 
 /* ---- POPUP SCREENS (friends, lucky wheel, history, leaderboard): full screen under the HUD ---- */
-body.wide #app>.tryBox.lFull{inset:0!important;padding:56px 12px 8px!important;display:block!important;background:radial-gradient(120% 90% at 50% 0%,#3b2378,#1c1040 70%)!important;z-index:30}
+body.wide #app>.tryBox.lFull{inset:0!important;padding:56px 12px 8px!important;display:block!important;background:radial-gradient(120% 90% at 50% 0%,#3b2378,#1c1040 70%)!important;z-index:20}
 body.wide #app>.tryBox.lFull>.card,body.wide #app>.tryBox.lFull>.dlyC{max-width:none!important;width:100%!important;height:100%!important;max-height:none!important;margin:0!important;border-radius:20px;box-sizing:border-box;overflow:auto}
 body.wide #app>.tryBox.lFull>*>.fdX,body.wide #app>.tryBox.lFull>*>.dlyX,body.wide #app>.tryBox.lFull>*>h2:first-of-type{display:none!important}
 body.wide #app>.tryBox.lFull ~ #landHud{z-index:41}
@@ -1187,8 +1193,46 @@ body.wide .lbyC b{font-size:17px}
 #landHud #fs svg{width:20px;height:20px}
 body.wide #shop #shopPrev>svg{width:100%!important;height:100%!important;max-width:none!important;max-height:none!important}
 html.phone #landHud #fs{display:none!important}
+
+/* ---- BETWEEN GAMES (user 2026-12-21 20:54): one screen, no scrolling.
+   Results: this game's points on the right, the match standings on the left. Final screen: podium left, prizes right. ---- */
+body.wide #mbody:has(>.rres){display:grid!important;direction:ltr;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"sub ttl" "stand res" "nx nx";column-gap:16px;row-gap:4px;overflow:hidden!important;align-content:start}
+body.wide #mbody:has(>.rres)>*{direction:rtl;margin:0!important;min-width:0}
+body.wide #mbody:has(>.rres)>.ttl{grid-area:ttl;align-self:end;font-size:20px!important;text-align:center}
+body.wide #mbody:has(>.rres)>.rsub{grid-area:sub;align-self:end;text-align:center;font-size:15px!important;font-weight:700;color:#ffd23f}
+body.wide #mbody:has(>.rres)>.rres{grid-area:res;gap:8px!important}
+body.wide #mbody:has(>.rres) .rrow{height:48px!important;box-sizing:border-box;padding-block:2px!important}
+body.wide #mbody:has(>.rres)>.rstand{grid-area:stand;height:216px!important}
+body.wide #mbody:has(>.rres)>.nxW,body.wide #mbody:has(>.rres)>.btn{grid-area:nx;justify-self:center;margin-top:2px!important}
+body.wide #mbody:has(>.rres) .srow .pcard svg.phd,body.wide #mbody:has(>.rres) .rrow .pcard svg.phd{height:32px}
+body.wide #mbody:has(>.podium){display:grid!important;direction:ltr;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-auto-flow:row;align-content:center;column-gap:18px;row-gap:6px;overflow:hidden!important}
+body.wide #mbody:has(>.podium)>*{grid-column:2;direction:rtl;margin:0 auto!important;justify-self:center;max-width:100%}
+body.wide #mbody:has(>.podium)>.podium{grid-column:1;grid-row:1/span 12;align-self:center;transform:scale(1.15);transform-origin:50% 30%}
+body.wide #mbody:has(>.podium)>.btn{position:static!important}
+
+/* ---- ARENAS (user 2026-12-21 20:57): the whole trophy road scrolls, left to right (arena 1 on the left) ---- */
+body.wide #arenas #path{direction:ltr;display:flex!important;flex-direction:row!important;align-items:center;overflow-x:auto!important;overflow-y:hidden!important;height:100%!important;max-height:none!important;position:relative;gap:0;padding:0 10px!important;margin:0!important;scroll-snap-type:none!important;scrollbar-width:none;overscroll-behavior:contain}
+body.wide #arenas #path::-webkit-scrollbar{display:none}
+body.wide #arenas #path>.ar{direction:rtl;flex:0 0 min(62cqw,560px)!important;height:min(100%,330px)!important;min-height:0!important;margin:0 4px!important}
+body.wide #arenas .trSeg{direction:ltr;flex-direction:row!important;align-items:center;padding:0 4px!important;flex:none;align-self:stretch}
+body.wide #arenas .trN{flex-direction:column!important;justify-content:center;height:auto!important;width:112px;gap:6px!important;padding:0!important}
+body.wide #arenas .trN .trS{margin:0!important;text-align:center;direction:rtl;font-size:13px!important;line-height:1.2}
+body.wide #arenas .trN .trB{margin:0!important}
+body.wide #arenas .trRail{inset:auto!important;left:-2px!important;right:-2px!important;top:calc(50% - 26px)!important;bottom:auto!important;height:10px!important;width:auto!important;margin:0!important}
+body.wide #arenas .trRail i{inset:0 auto 0 0!important;height:100%!important;width:calc(var(--f)*100%)!important}
 </style>
-<link rel="manifest" href="manifest.webmanifest">
+<style id="landFinale">.fRank{display:none}
+body.wide #mbody:has(>.podium)>.podium{display:none!important}
+body.wide #mbody:has(>.podium)>.fRank{display:flex;flex-direction:column;gap:8px;grid-column:1;grid-row:1/span 12;align-self:center;width:100%;margin:0!important}
+body.wide .fRank .rrow{height:54px;box-sizing:border-box;padding-block:2px;animation:rIn .35s ease-out both}
+body.wide .fRank .rrow:nth-child(2){animation-delay:.08s}body.wide .fRank .rrow:nth-child(3){animation-delay:.16s}body.wide .fRank .rrow:nth-child(4){animation-delay:.24s}
+body.wide .fRank .fPts{font-size:20px;white-space:nowrap;margin-inline-start:auto}
+body.wide .fRank .rmd{transform:scale(1.15)}
+body.wide #mbody .rrow .pcard .pscore,body.wide #mbody .srow .pcard .pscore{display:none!important}
+body.wide #mbody .rrow .pcard .psq,body.wide #mbody .srow .pcard .psq{position:relative;overflow:visible!important}
+body.wide #mbody .rrow .pcard .pnm,body.wide #mbody .srow .pcard .pnm{display:block!important;position:absolute!important;inset:auto!important;inset-inline-start:calc(100% + 8px)!important;top:50%!important;transform:translateY(-50%)!important;font:700 16px Fredoka,system-ui,sans-serif!important;white-space:nowrap;color:#fff!important;background:none!important;padding:0!important;max-width:150px;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px #0008}
+body.wide .fRank .pcard .pnm{font-size:19px!important}
+</style><link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-title" content="Monkeys Go Bananas">
@@ -1196,11 +1240,20 @@ html.phone #landHud #fs{display:none!important}
 <script>if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{}));</script>
 </head>
 <body class="wide">
-<div id="boot" style="position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:#2a4a1a;font-family:Fredoka,system-ui,sans-serif;transition:opacity .45s">
+<style id="bootWide">@media (orientation:landscape){
+#boot{--bw:max(100vw,177.78vh);--bh:calc(var(--bw)*.5625);--bx:calc((100vw - var(--bw))/2);--by:calc(100vh - var(--bh))}
+#boot .bootBg{object-fit:cover!important;object-position:50% 100%!important}
+#boot .bootS{display:none!important}
+#boot .bootIn{left:calc(var(--bx) + var(--bw)*.3424)!important;top:calc(var(--by) + var(--bh)*.8454)!important;bottom:auto!important;width:calc(var(--bw)*.3144)!important;transform:none!important;text-shadow:none!important}
+#boot .bootBar{height:calc(var(--bh)*.0449)!important;border-radius:999px!important;box-sizing:border-box;padding:calc(var(--bh)*.0075)!important;background:#46361f!important;box-shadow:0 0 0 calc(var(--bh)*.004) #2b2620,inset 0 0 0 calc(var(--bh)*.0045) #d9d4ca,inset 0 calc(var(--bh)*.008) calc(var(--bh)*.01) #0006!important}
+#boot .bootBar i{border-radius:999px!important;background:linear-gradient(180deg,#ffe07a 0%,#ffbe2e 35%,#ffa51c 70%,#f08a10 100%)!important;box-shadow:inset 0 calc(var(--bh)*-.004) 0 #d9720a88}
+#boot b{margin-top:calc(var(--bh)*.008)!important;font-size:calc(var(--bh)*.045)!important;line-height:1.1;color:#fff;letter-spacing:0!important;-webkit-text-stroke:calc(var(--bh)*.004) #3a2410;paint-order:stroke fill;text-shadow:0 calc(var(--bh)*.003) 0 #3a2410!important}
+#boot .bootIn::after{content:'טוען...';display:block;direction:rtl;font-weight:700;font-size:calc(var(--bh)*.022);color:#fff;-webkit-text-stroke:calc(var(--bh)*.0025) #3a2410;paint-order:stroke fill;margin-top:calc(var(--bh)*.004)}
+}</style><div id="boot" style="position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:#2a4a1a;font-family:Fredoka,system-ui,sans-serif;transition:opacity .45s">
 <style>#boot .bootBg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%}@media (min-aspect-ratio:3/4){#boot .bootBg{object-fit:contain}}#boot .bootIn{position:absolute;left:50%;bottom:max(5vh,calc(env(safe-area-inset-bottom) + 18px));transform:translateX(-50%);text-align:center;color:#fff;width:min(78vw,380px);text-shadow:0 2px 4px #000a}#boot .bootLogo{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}#boot .bootBar{background:#0007!important;box-shadow:inset 0 0 0 2px #fff6,0 2px 8px #0008!important}#boot .bootM{width:min(56vw,230px);aspect-ratio:1;border-radius:22%;display:inline-block;box-shadow:0 0 0 4px #ffffff33,0 12px 40px #7d5cff88;animation:bootB 2.4s ease-in-out infinite}@keyframes bootB{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
 #boot .bootLogo{margin:10px 0 26px;font-size:clamp(40px,12vw,54px);line-height:1.05;font-weight:700;color:#fff;text-shadow:0 4px 0 #2a1d6e,0 8px 18px #0004}#boot .bootLogo small{display:block;font-size:17px;font-weight:600;text-shadow:none;opacity:.9;margin-top:6px}#boot .bootBar{height:16px;border-radius:10px;background:#ffffff22;box-shadow:inset 0 0 0 2px #ffffff33;overflow:hidden}#boot .bootBar i{display:block;height:100%;width:0;border-radius:10px;background:linear-gradient(90deg,#ffd23f,#ff9a1f)}#boot b{display:block;margin-top:10px;font-size:22px;font-weight:700;letter-spacing:1px}
 #boot .bootS{position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(2px 2px at 12% 20%,#fff,transparent),radial-gradient(2px 2px at 80% 15%,#fff,transparent),radial-gradient(1.5px 1.5px at 30% 75%,#fff,transparent),radial-gradient(2px 2px at 65% 60%,#fff,transparent),radial-gradient(1.5px 1.5px at 90% 85%,#fff,transparent),radial-gradient(1.5px 1.5px at 45% 35%,#fff,transparent),radial-gradient(2px 2px at 8% 90%,#fff,transparent);opacity:.8}</style>
-<img class="bootBg" alt="" src="img/loading.webp" fetchpriority="high"><div class="bootIn"><h1 class="bootLogo" dir="ltr">Monkeys Go Bananas</h1><div class="bootBar"><i id="bootFill"></i></div><b id="bootPct">0%</b></div></div>
+<picture><source media="(orientation:landscape)" srcset="img/loading-wide.webp"><img class="bootBg" alt="" src="img/loading.webp" fetchpriority="high"></picture><div class="bootIn"><h1 class="bootLogo" dir="ltr">Monkeys Go Bananas</h1><div class="bootBar"><i id="bootFill"></i></div><b id="bootPct">0%</b></div></div>
 <script>/* loading screen (user 2026-12-12): game logo + loading percent while the whole game loads */(()=>{let tg=12,v=0,done=false;const t0=Date.now(),F=()=>document.getElementById('bootFill'),P=()=>document.getElementById('bootPct');
 const set=n=>{tg=Math.max(tg,n)};document.addEventListener('DOMContentLoaded',()=>{set(60);const im=[...document.images],n=im.length||1;let k=0;const one=()=>{k++;set(60+25*k/n)};im.forEach(i=>i.complete?one():(i.addEventListener('load',one),i.addEventListener('error',one)));if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>set(90))});
 addEventListener('load',()=>set(100));const tick=()=>{const el=Date.now()-t0;if(el>12000)tg=100;if(tg<60)tg=Math.min(58,tg+.15);v+=(tg-v)*.12+(tg>v?.3:0);if(v>tg)v=tg;const f=F(),pp=P();if(f)f.style.width=v+'%';if(pp)pp.textContent=Math.floor(v)+'%';
@@ -1304,7 +1357,7 @@ addEventListener('load',()=>set(100));const tick=()=>{const el=Date.now()-t0;if(
 {
 /* phone heat (user 2026-12-14, checklist 14): PHONE = touch device; only phones get the lighter drawing, computers keep everything as it was */window.PHONE=matchMedia('(pointer:coarse)').matches;if(window.PHONE)document.documentElement.classList.add('phone');
 /* SPLIT LOADER (2026-12-14, checklist 17): mini-games listed in GSPLIT keep only their metadata here; their play() lives in games/<id>.js and is loaded on demand (preloaded during the match intro). */
-window.__GP=window.__GP||{};const GSPLIT=/*GS*/{"cats":"b2fe81fb","dash":"872ebe35","tag":"bc068a23","troom":"2117a3cf","drill":"5282da27","slice":"06a4a4b0","balloons":"58817af4","reef":"da4a37c4","parkour":"68251770","match3":"97b48fc9","draw":"c9ac093f","capt":"af67a244"}/*GS*/,GLP={};
+window.__GP=window.__GP||{};const GSPLIT=/*GS*/{"cats":"b2fe81fb","dash":"872ebe35","tag":"bc068a23","troom":"2117a3cf","drill":"5282da27","slice":"06a4a4b0","balloons":"58817af4","reef":"da4a37c4","parkour":"68251770","match3":"97b48fc9","draw":"c9ac093f","capt":"a086d780"}/*GS*/,GLP={};
 const GLOAD=id=>{if(!GSPLIT[id]||window.__GP[id])return Promise.resolve();return GLP[id]||(GLP[id]=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='games/'+id+'.js?v='+GSPLIT[id];sc.onload=()=>window.__GP[id]?res():(delete GLP[id],rej(new Error('bad '+id)));sc.onerror=()=>{delete GLP[id];sc.remove();rej(new Error('load '+id))};document.head.appendChild(sc)}))};
  // ---------- state (saved on this device) ----------
  const KEY='minigames.v1';
@@ -3587,10 +3640,10 @@ const GLOAD=id=>{if(!GSPLIT[id]||window.__GP[id])return Promise.resolve();return
     /* gun game (user 2026-12-16): the winner first, then by weapon reached, then ring-outs */
     const N=SUNG('drill')?8:5;return s.map((r,i)=>{const place=s.findIndex(q=>q.w===r.w&&q.lv===r.lv&&q.k===r.k);return{pi:r.pi,place,pts:M.pts[place],text:r.w?'ניצח!':`נשק ${Math.min(N,r.lv+1)}/${N} · ${r.k} העפות`}})},
    play(c){return window.__GP['drill'].call(this,c)}},
-  {id:'capt',tag:'טפסו להגה! מי שהכי הרבה זמן קברניט מנצח',sunTag:'חביות מהירות יותר וים סוער יותר!',ctlPh:'ג׳ויסטיק משמאל: ימינה, שמאלה, למטה (ירידה מקומה) ולמעלה קפיצה. כפתור קפיצה מימין. כקברניט: לחיצה בצד ימין או שמאל של המסך מסובבת את ההגה, לחיצה ארוכה מסובבת יותר.',ctlPC:'← → לריצה, ↑ או רווח לקפיצה, ↓ לירידה מקומה. כקברניט: ← → מסובבים את ההגה (לחיצה ארוכה = יותר).',showBots:true,prow:true,wide:true,noClock:true,arena:4,name:'מרוץ הקברניט',howMs:8000,
+  {id:'capt',tag:'טפסו להגה! מי שהכי הרבה זמן קברניט מנצח',sunTag:'חביות מהירות יותר וים סוער יותר!',ctlPh:'ג׳ויסטיק משמאל: ימינה, שמאלה ולמעלה קפיצה. כפתור קפיצה מימין. כקברניט: לחיצה בצד ימין או שמאל של המסך מסובבת את ההגה, לחיצה ארוכה מסובבת יותר.',ctlPC:'← → לריצה, ↑ או רווח לקפיצה. כקברניט: ← → מסובבים את ההגה (לחיצה ארוכה = יותר).',showBots:true,prow:true,wide:true,noClock:true,arena:4,name:'מרוץ הקברניט',howMs:8000,
    rules:()=>picRules([[`<rect x="8" y="46" width="104" height="5" rx="1.5" fill="#b98a52" stroke="#4a2c12"/><rect x="30" y="22" width="70" height="5" rx="1.5" fill="#b98a52" stroke="#4a2c12"/><path d="M8 46l22 -19" stroke="#a8743c" stroke-width="4"/><g transform="translate(20 46)"><ellipse cx="0" cy="-10" rx="6" ry="9" fill="#ffd23f"/><circle cx="1" cy="-23" r="7" fill="#ffd23f"/><ellipse cx="2.5" cy="-22" rx="4" ry="3.5" fill="#e8b98a"/><path d="M-2 -2l-4 6M2 -2l4 6" stroke="#c9961a" stroke-width="3" stroke-linecap="round"/></g><g transform="translate(70 16)"><rect x="-8" y="-6" width="16" height="12" rx="4" fill="#b8322a" stroke="#4a1410"/><path d="M-4 -6v12M4 -6v12" stroke="#8a8f99" stroke-width="2"/><path d="M0 -6q2 -4 4 -5" stroke="#3a2a1a" fill="none"/><circle cx="4" cy="-11" r="2" fill="#ffd23f"/></g><path d="M58 14l-10 0" stroke="#fff" stroke-width="2" stroke-dasharray="3 3"/><text x="96" y="20" font-size="13">💥</text>`,'טפסו במגדל וקפצו מעל חביות הנפץ'],[`<rect x="30" y="40" width="60" height="5" rx="1.5" fill="#b98a52" stroke="#4a2c12"/><g transform="translate(60 22)"><circle r="9" fill="none" stroke="#8a5124" stroke-width="2.25"/><path d="M0 0L12.2 0.0" stroke="#8a5124" stroke-width="2" stroke-linecap="round"/><path d="M0 0L8.6 8.6" stroke="#8a5124" stroke-width="2" stroke-linecap="round"/><path d="M0 0L0.0 12.2" stroke="#8a5124" stroke-width="2" stroke-linecap="round"/><path d="M0 0L-8.6 8.6" stroke="#8a5124" stroke-width="2" stroke-linecap="round"/><path d="M0 0L-12.2 0.0" stroke="#8a5124" stroke-width="2" stroke-linecap="round"/><path d="M0 0L-8.6 -8.6" stroke="#8a5124" stroke-width="2" stroke-linecap="round"/><path d="M0 0L-0.0 -12.2" stroke="#8a5124" stroke-width="2" stroke-linecap="round"/><path d="M0 0L8.6 -8.6" stroke="#8a5124" stroke-width="2" stroke-linecap="round"/><circle r="2.6999999999999997" fill="#d9a43a"/></g><g transform="translate(48 40)"><ellipse cx="0" cy="-10" rx="6" ry="9" fill="#5b8cff"/><circle cx="1" cy="-23" r="7" fill="#5b8cff"/><ellipse cx="2.5" cy="-22" rx="4" ry="3.5" fill="#e8b98a"/><path d="M-2 -2l-4 6M2 -2l4 6" stroke="#2f4fa8" stroke-width="3" stroke-linecap="round"/></g><text x="84" y="34" font-size="16">⚓</text><text x="8" y="34" font-size="14">⏱</text>`,'הראשון בפלטפורמה העליונה תופס את ההגה. הכי הרבה זמן קברניט מנצח'],[`<rect x="4" y="4" width="112" height="52" rx="6" fill="#1f9fc4"/><path d="M4 4h112v10q-56 8 -112 0z" fill="#5cb85a"/><path d="M4 56h112v-10q-56 -8 -112 0z" fill="#5cb85a"/><g transform="translate(40 30) rotate(-12)"><path d="M14 0q-4 -6 -14 -6h-10v12h10q10 0 14 -6z" fill="#8a5a2b" stroke="#3a2210"/></g><circle cx="86" cy="26" r="7" fill="#7d7268" stroke="#3a332c"/><text x="94" y="42" font-size="13">💥</text><path d="M16 30h10" stroke="#fff" stroke-width="2"/>`,'הקברניט מנווט את הספינה. פגיעה בסלע או באי = חזרה להתחלה'],[`<rect x="4" y="4" width="112" height="52" rx="6" fill="#1f9fc4"/><g transform="translate(30 30)"><path d="M0 0m-6 0a6 6 0 0 1 12 0" stroke="#bff3ff" fill="none" stroke-width="2"/><path d="M0 0m-11 0a11 11 0 0 1 22 0" stroke="#bff3ff" fill="none" stroke-width="2"/><path d="M0 0m-16 0a16 16 0 0 1 32 0" stroke="#bff3ff" fill="none" stroke-width="2"/></g><path d="M66 12q10 18 0 36" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/><text x="84" y="36" font-size="13">↪️</text>`,'גלים ומערבולות מטים את הספינה, והחביות מאיצות לצד הנטייה']]),
    sunRules:()=>picRules([[`<rect x="8" y="46" width="104" height="5" rx="1.5" fill="#b98a52" stroke="#4a2c12"/><rect x="30" y="22" width="70" height="5" rx="1.5" fill="#b98a52" stroke="#4a2c12"/><path d="M8 46l22 -19" stroke="#a8743c" stroke-width="4"/><g transform="translate(20 46)"><ellipse cx="0" cy="-10" rx="6" ry="9" fill="#ffd23f"/><circle cx="1" cy="-23" r="7" fill="#ffd23f"/><ellipse cx="2.5" cy="-22" rx="4" ry="3.5" fill="#e8b98a"/><path d="M-2 -2l-4 6M2 -2l4 6" stroke="#c9961a" stroke-width="3" stroke-linecap="round"/></g><g transform="translate(70 16)"><rect x="-8" y="-6" width="16" height="12" rx="4" fill="#b8322a" stroke="#4a1410"/><path d="M-4 -6v12M4 -6v12" stroke="#8a8f99" stroke-width="2"/><path d="M0 -6q2 -4 4 -5" stroke="#3a2a1a" fill="none"/><circle cx="4" cy="-11" r="2" fill="#ffd23f"/></g><path d="M58 14l-10 0" stroke="#fff" stroke-width="2" stroke-dasharray="3 3"/><text x="96" y="20" font-size="13">💥</text>`,'חביות מהירות יותר ויוצאות מהר יותר'],[`<rect x="4" y="4" width="112" height="52" rx="6" fill="#1f9fc4"/><path d="M4 4h112v10q-56 8 -112 0z" fill="#5cb85a"/><path d="M4 56h112v-10q-56 -8 -112 0z" fill="#5cb85a"/><g transform="translate(40 30) rotate(-12)"><path d="M14 0q-4 -6 -14 -6h-10v12h10q10 0 14 -6z" fill="#8a5a2b" stroke="#3a2210"/></g><circle cx="86" cy="26" r="7" fill="#7d7268" stroke="#3a332c"/><text x="94" y="42" font-size="13">💥</text><path d="M16 30h10" stroke="#fff" stroke-width="2"/>`,'יותר סלעים ומערבולות בים']]),
-   howto:'כולם מתחילים למטה על סיפון הספינה וההגה ריק. מטפסים במגדל של 5 קומות: הולכים עד הרמפה בקצה הקומה וקופצים ממנה לקומה הבאה. חביות נפץ מתגלגלות למטה בזיגזג, וחבית שפוגעת בכם זורקת אתכם אחורה. מי שמגיע ראשון לפלטפורמה הקטנה שלמעלה תופס את ההגה והופך לקברניט, והקברניט הקודם חוזר להתחלה. הקברניט רואה את הספינה מלמעלה ומנווט בין סלעים ואיים. פגיעה בסלע מחזירה אותו להתחלה. ככל שהוא מחזיק יותר זמן, הספינה מהירה יותר. הזווית של הספינה מטה את המגדל אצל המטפסים ומאיצה או מאטה את החביות. אחרי 3 דקות מנצח מי שהיה הכי הרבה זמן קברניט.',
+   howto:'כולם מתחילים למטה על סיפון הספינה וההגה ריק. מטפסים במגדל של 5 קומות: הולכים עד הרמפה בקצה הקומה וקופצים ממנה לקומה הבאה. חביות נפץ מתגלגלות למטה בזיגזג, וחבית שפוגעת בכם זורקת אתכם אחורה. מי שמגיע ראשון לפלטפורמה הקטנה שלמעלה תופס את ההגה והופך לקברניט. הקברניט הקודם חוזר להתחלה, וכל מי שעומד באותו רגע בקומה העליונה נזרק לתחילת הקומה שמתחת. הקברניט רואה את הספינה מלמעלה ומנווט בין סלעים ואיים. פגיעה בסלע מחזירה אותו להתחלה. ככל שהוא מחזיק יותר זמן, הספינה מהירה יותר. הזווית של הספינה מטה את המגדל אצל המטפסים ומאיצה או מאטה את החביות. אחרי 3 דקות מנצח מי שהיה הכי הרבה זמן קברניט.',
    sunHowto:'בגרסת השמש החביות מהירות יותר ויוצאות בתדירות גבוהה יותר, ובים יש יותר סלעים ומערבולות.',
    botResult(){return{t:Math.round(rnd(5,45)*10)/10,f:Math.floor(rnd(1,5))}},
    rank(res){const s=res.map((r,pi)=>({t:(r&&r.t)||0,pi})).sort((a,b)=>b.t-a.t);const f=t=>Math.floor(t/60)+':'+String(Math.floor(t)%60).padStart(2,'0');
@@ -4556,7 +4609,7 @@ window.DRAFTS=[
   const before=arenaOf(state.trophies);if(!M.test||PTY){state.trophies=Math.max(floorOf(state.trophies),state.trophies+tr);state.coins+=co;save()}const bpX=M.test&&!PTY?0:M.total[0]*(M.league?2:1),bpL=bpX?bpAdd(bpX):[];render();const after=arenaOf(state.trophies);
   const pod=(pi,h,place)=>`<div class="pod" style="height:${h}%"><div>${place}.</div>${pcard(pi)}<div>${M.total[pi]} נק׳</div></div>`;
   body.innerHTML=`<h2 class="ttl">${myPlace===0?(rk(st[1])===0?'ניצחון משותף!':'ניצחון!'):w.name+' במקום הראשון'}</h2>
-   <div class="podium">${pod(st[1],70,rk(st[1])+1)}${pod(st[0],100,rk(st[0])+1)}${pod(st[2],50,rk(st[2])+1)}</div>
+   <div class="podium">${pod(st[1],70,rk(st[1])+1)}${pod(st[0],100,rk(st[0])+1)}${pod(st[2],50,rk(st[2])+1)}</div><div class="fRank">${st.map(pi=>`<div class="rrow fRow${pi?'':' me'}" style="--pc:${PLAYERS[pi].color}"><span class="rmd rm${Math.min(rk(pi)+1,4)}">${rk(pi)+1}</span>${pcard(pi)}<span class="rpt fPts">${M.total[pi]} נק׳</span></div>`).join('')}</div>
    <p class="sub">${myPlace===0?'המקום הראשון שלך!':`הגעת למקום ${myPlace+1}`}${[1,2,3].some(q=>M.total[q]===M.total[0])?' (בתיקו)':''}. הפרס:</p>
    <div class="reward"><div class="pill"><svg aria-hidden="true"><use href="#i-trophy"/></svg><b>${tr<0?tr:'+'+tr}</b></div><div class="pill"><svg aria-hidden="true"><use href="#i-coin"/></svg><b>+${co}</b></div>${gd?`<div class="pill gpill"><svg class="gc" aria-hidden="true"><use href="#i-gcoin"/></svg><b>+${gd}</b></div>`:''}</div>
    ${bonus>0?`<p class="sub" style="color:#ffb020;font-weight:700">🔥 רצף של ${state.streak} ניצחונות! בונוס +${bonus} ${bonus===1?'גביע':'גביעים'}</p>`:''}
@@ -4691,7 +4744,7 @@ window.DRAFTS=[
     <div class="lbl"><h3>${AN2[i]}</h3><p>⭐ ארנה ${n} · ${need?`מ־${need} גביעים`:'ארנת הפתיחה'}</p>
     ${n===SUN_ARENA?'<button type="button" class="suntry" id="sunTry">☀ נסו משחק בגרסת השמש (אימון)</button>':''}${sunA?'<p class="lgnote">כאן מתחילות ליגות השמש: כל ליגה פותחת משחקוני שמש חדשים ☟</p>':`<div class="chips">${gs.length?gs.map(g=>`<button type="button" class="th" data-g="${g.id}" title="${g.name}" aria-label="${g.name}">${thumb(g)}</button>`).join(''):'<span>המשחקונים יתווספו בהמשך</span>'}</div>`}</div></article>${sunA?leagueCards():''}`}).join('');
   show('arenas');
-  requestAnimationFrame(()=>{const P=$('path'),el=inGalaxy(state.trophies)?$('galaxyCard'):cur===SUN_ARENA?$('lg'+leagueOf(state.trophies)):$('ar'+cur);P.scrollTop=el.offsetTop-(P.clientHeight-el.offsetHeight)/2;const nx=P.querySelector('.trN.can')||P.querySelector('.trN.lk');if(nx)P.scrollTop=nx.offsetTop-P.clientHeight*.45});
+  requestAnimationFrame(()=>{const P=$('path'),el=inGalaxy(state.trophies)?$('galaxyCard'):cur===SUN_ARENA?$('lg'+leagueOf(state.trophies)):$('ar'+cur);P.scrollTop=el.offsetTop-(P.clientHeight-el.offsetHeight)/2;const nx=P.querySelector('.trN.can')||P.querySelector('.trN.lk');if(nx)P.scrollTop=nx.offsetTop-P.clientHeight*.45;if(document.body.classList.contains('wide')){const c=nx||el;P.scrollLeft=c.offsetLeft-(P.clientWidth-c.offsetWidth)/2;if(!P._wh){P._wh=1;P.addEventListener('wheel',e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){P.scrollLeft+=e.deltaY;e.preventDefault()}},{passive:false})}}});
  }
  $('aPill').addEventListener('click',openArenas);
  // ---------- achievements (user 2026-12-09): the user gives the list game by game ----------
@@ -7032,7 +7085,7 @@ put();setInterval(()=>{if(el.offsetParent)upd()},700)})();</script>
   new MutationObserver(upd).observe(app,{subtree:true,attributes:true,attributeFilter:['hidden']});new MutationObserver(upd).observe(document.body,{attributes:true,attributeFilter:['class']});upd()};
  if(document.readyState==='loading')addEventListener('DOMContentLoaded',()=>setTimeout(go,350));else setTimeout(go,350)})();
 /* popups that become full screens in landscape: friends, lucky wheel, history, leaderboard */
-(()=>{const K={fdh:'החברים שלי',mhh:'היסטוריית משחקים',lbh:'לוח מובילים'};
+(()=>{const K={fdh:'החברים שלי',mhh:'היסטוריית משחקים',lbh:'לוח מובילים',glb:'טבלה עולמית'};
  const pick=()=>{const app=document.getElementById('app');if(!app)return null;const L=[...app.querySelectorAll(':scope>.tryBox')].filter(d=>(d.classList.contains('dly')&&d.querySelector('.dlyW'))||Object.keys(K).some(k=>d.classList.contains(k)));return L.pop()||null};
  const upd=()=>{const d=pick(),hud=document.getElementById('landHud');document.querySelectorAll('#app>.tryBox.lFull').forEach(x=>{if(x!==d)x.classList.remove('lFull')});
   if(!d||!document.body.classList.contains('wide')){document.body.classList.remove('landPop');return}

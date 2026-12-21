@@ -48,7 +48,7 @@ window.__GP['capt']=function(c){
  const kd=e=>{if(!c.alive()){off();return}const k=e.code;if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space','KeyA','KeyD','KeyW','KeyS'].includes(k)){e.preventDefault();if(!keys[k]){if(k==='ArrowLeft'||k==='KeyA')steerTap-=1;if(k==='ArrowRight'||k==='KeyD')steerTap+=1}keys[k]=true}};
  const ku=e=>{keys[e.code]=false};
  const off=()=>{removeEventListener('keydown',kd);removeEventListener('keyup',ku)};addEventListener('keydown',kd);addEventListener('keyup',ku);
- /* phone: left half = movement stick like the platformer (right/left walk, up jump, down drop through a floor); right half = jump button. While captain: left half / right half steer */
+ /* phone: left half = movement stick like the platformer (right/left walk, up jump; down does nothing since user 21:03); right half = jump button. While captain: left half / right half steer */
  const stk={b:null,k:null},jb={b:null};
  if(PH){const b=document.createElement('div'),k=document.createElement('div');b.style.cssText='position:absolute;width:104px;height:104px;margin:-52px 0 0 -52px;border-radius:50%;background:#ffffff26;border:2px solid #ffffff70;pointer-events:none;z-index:5';
   k.style.cssText='position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:#ffffffcc';b.appendChild(k);A.appendChild(b);stk.b=b;stk.k=k;
@@ -78,7 +78,9 @@ window.__GP['capt']=function(c){
  const toStart=e=>{e.cap=false;e.x=STARTX[gs(e.pi)&3]+rnd(-10,10);e.h=0;e.on=0;e.vx=0;e.vh=0;e.stun=0;e.imm=1.2;e.face=-1;e.drop=0};
  /* captain changes (the host decides who gets the wheel; everyone applies) */
  const applyCap=(s,q,why)=>{const old=capE();capQ=q;capChgT=T;if(old&&(s<0||gs(old.pi)!==s)){if(own(old))toStart(old);else old.cap=false;if(old.pi===0){say(why==='crash'?'💥 התנגשת! חזרה להתחלה':'⚓ הדיחו אותך מההגה! חזרה להתחלה','#ff8a8a');showCtl(true)}}
-  capS=s;capRun=0;const ne=capE();if(ne){ne.cap=true;ne.x=500;ne.h=CAPY;ne.on=5;ne.vx=0;ne.vh=0;prot=2.5;/* #4: a new captain gets 2.5 s with no rock hits */
+  capS=s;capRun=0;const ne=capE();if(ne){/* user 2026-12-21 21:03: everyone else on the top floor is thrown to the start of the floor below */
+   for(const o of P){if(o===ne||o.cap||!own(o))continue;if(o.on===4||(o.on<0&&o.h>=560)){o.x=150+rnd(-15,15);o.h=470;o.on=-1;o.vx=0;o.vh=120;o.stun=.6;o.imm=1.2;o.kb=.6;fx.push({k:'poof',x:o.x,h:o.h+20,t:0});if(o.pi===0)say('💨 ההגה נתפס! נזרקת קומה למטה','#ff8a8a')}}
+   ne.cap=true;ne.x=500;ne.h=CAPY;ne.on=5;ne.vx=0;ne.vh=0;prot=2.5;/* #4: a new captain gets 2.5 s with no rock hits */
    if(ne.pi===0){say('⚓ ההגה שלך! היזהרו מהסלעים','#ffd23f');showCtl(false);homeS();jbtn=0;stick.l=stick.r=stick.j=stick.d=0}else say(`⚓ ההגה עבר ל־${NAMES[ne.pi]}!`,'#ffd23f');SFX.pop&&SFX.pop()}
   else if(why==='crash'){shake=.5;SFX.boom&&SFX.boom();if(!(old&&old.pi===0))say('💥 הספינה התנגשה! ההגה ריק','#ffd23f')}};
  const grant=s=>{if(s===capS||ended)return;const q=capQ+1;applyCap(s,q,'new');if(LV)LV.msg('cp',{s,q,x:Math.round(ship.x),y:Math.round(ship.y)})};
@@ -98,7 +100,7 @@ window.__GP['capt']=function(c){
   if(e.stun>0){e.stun-=dt;k={l:0,r:0,j:0,d:0}}
   const ax=(k.r?1:0)-(k.l?1:0);if(e.stun<=0){const tv=ax*WALK*(window.__captAuto||e.pi?e.ai.sp:1);e.vx+=(tv-e.vx)*Math.min(1,dt*(e.on>=0?14:6))}else e.vx*=1-Math.min(1,dt*.6);
   if(ax&&e.stun<=0)e.face=ax;
-  if(e.on>=0&&e.stun<=0){if(k.j&&!e.jh){e.vh=JV;e.on=-1;e.jh=true;SFX.hop&&e.pi===0&&SFX.hop()}else if(k.d&&e.on>0&&e.on<5&&slopeAt(e.on,e.x)===0){e.drop=.3;e.dropI=e.on;e.on=-1;e.vh=-40}}
+  if(e.on>=0&&e.stun<=0){if(k.j&&!e.jh){e.vh=JV;e.on=-1;e.jh=true;SFX.hop&&e.pi===0&&SFX.hop()}}/* user 2026-12-21 21:03: down no longer drops through a floor */
   if(!k.j)e.jh=false;e.drop=Math.max(0,e.drop-dt);
   e.x+=e.vx*dt;e.x=cl(e.x,44,956);
   if(e.on>=0){const hh=surfH(e.on,e.x);if(hh==null){e.on=-1;e.vh=0}else e.h=hh}
@@ -271,15 +273,16 @@ window.__GP['capt']=function(c){
  let camY2=ship.y;
  /* ---------- small windows (#3) ---------- */
  const miniShip=(mx,my,mw,mh)=>{x.save();x.beginPath();x.roundRect(mx,my,mw,mh,8);x.clip();x.translate(mx,my);const S=mh/600,ce=capE();const {SX,SY}=drawSea(ship.x-mw*.3/S,ship.y,S,mw,mh,true);drawShip(SX,SY,S*1.6,ce);x.restore();
-  x.strokeStyle='#fff';x.lineWidth=2.5;x.beginPath();x.roundRect(mx,my,mw,mh,8);x.stroke();x.font='700 11px Fredoka,system-ui';x.textAlign='left';x.fillStyle='#fff';x.strokeStyle='#0b0826';x.lineWidth=3;const t=ce?'⚓ '+NAMES[ce.pi]:'🚢 אין קברניט';x.strokeText(t,mx+6,my+mh-6);x.fillText(t,mx+6,my+mh-6)};
+  x.strokeStyle='#fff';x.lineWidth=2.5;x.beginPath();x.roundRect(mx,my,mw,mh,8);x.stroke();x.font='700 10px Fredoka,system-ui';x.textAlign='left';x.fillStyle='#fff';x.strokeStyle='#0b0826';x.lineWidth=3;const t=ce?'⚓ '+NAMES[ce.pi]:'🚢 אין קברניט';x.strokeText(t,mx+6,my+mh-6);x.fillText(t,mx+6,my+mh-6)};
  const miniTower=(mx,my,mw,mh)=>{x.save();x.fillStyle='#0b2a44cc';x.beginPath();x.roundRect(mx,my,mw,mh,8);x.fill();const sx=mw/1060,sy=(mh-10)/780,MX=v=>mx+(v+30)*sx,MY=h=>my+mh-6-(h+20)*sy;x.strokeStyle='#d8aa6a';x.lineWidth=2.5;
   for(let i=0;i<NP;i++){const p=POLY[i];x.beginPath();x.moveTo(MX(p[0][0]),MY(p[0][1]));for(const q of p)x.lineTo(MX(q[0]),MY(q[1]));x.stroke()}
   x.fillStyle='#e05a45';for(const b of barrels){x.beginPath();x.arc(MX(b.x),MY(b.h+12),2.5,0,7);x.fill()}
   for(const e of P){if(e.cap)continue;x.fillStyle=e.col;x.beginPath();x.arc(MX(e.x),MY(e.h+18),4.5,0,7);x.fill();x.strokeStyle='#fff';x.lineWidth=1.2;x.stroke()}
-  x.strokeStyle='#fff';x.lineWidth=2;x.beginPath();x.roundRect(mx,my,mw,mh,8);x.stroke();x.font='700 11px Fredoka,system-ui';x.textAlign='left';x.fillStyle='#fff';x.fillText('🐒 המטפסים',mx+6,my+14);x.restore()};
+  x.strokeStyle='#fff';x.lineWidth=2;x.beginPath();x.roundRect(mx,my,mw,mh,8);x.stroke();x.font='700 10px Fredoka,system-ui';x.textAlign='left';x.fillStyle='#fff';x.fillText('🐒 המטפסים',mx+5,my+12);x.restore()};
  /* ---------- HUD ---------- */
  const txt=(s,px,py,sz,col,al)=>{x.font=`800 ${sz}px Fredoka,system-ui`;x.textAlign=al||'center';x.lineWidth=Math.max(3,sz*.22);x.strokeStyle='#0b0826';x.fillStyle=col||'#fff';x.strokeText(s,px,py);x.fillText(s,px,py)};
- const hud=()=>{const me=P[0],ce=capE(),TOP=Math.min(66,H*.17),mw=Math.min(190,W*.24),mh=mw*.6,mx=8,my=TOP;
+ let salV=null,salT=0;const salL=()=>{if(salV==null||T-salT>2){salT=T;try{const d=document.createElement('div');d.style.cssText='position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;padding-left:env(safe-area-inset-left)';document.body.appendChild(d);const v=parseFloat(getComputedStyle(d).paddingLeft)||0;d.remove();salV=Math.max(0,v-A.getBoundingClientRect().left)}catch(_){salV=0}}return salV};
+ const hud=()=>{const me=P[0],ce=capE(),TOP=Math.min(66,H*.17),mw=Math.min(128,W*.155),mh=mw*.62,mx=6+salL(),my=Math.min(58,H*.15);/* user 2026-12-21 21:05: small window smaller and further into the top-left corner, clear of the iPhone camera cutout */
   if(me.cap){miniTower(mx,my,mw,mh);
    const bx=W/2,bw=Math.min(400,W*.52),by2=TOP+26,fz=Math.min(17,W*.022);x.fillStyle='#0b2a44cc';x.beginPath();x.roundRect(bx-bw/2,by2,bw,30,10);x.fill();x.direction='rtl';txt(`⚓ זמן קברניט: ${fmt(me.capT)}`,bx+bw/2-12,by2+21,fz,'#fff','right');txt(`מהירות: ${'x'+ship.m.toFixed(1)}`,bx-bw/2+12,by2+21,fz,'#ffd23f','left');x.direction='ltr';
    const R=Math.min(58,H*.15);wheel(W/2,H-R*.95,R,ship.a*PI/180*9,false);
