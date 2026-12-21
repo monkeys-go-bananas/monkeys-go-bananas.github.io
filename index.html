@@ -2749,7 +2749,7 @@ const GLOAD=id=>{if(!GSPLIT[id]||window.__GP[id])return Promise.resolve();return
     cars.forEach(cr=>cr.lap=0);
     /* LEVEL 3 (user 2026-12-15): in a room the host runs the bots and puts the bananas on the track for everyone; traps and missiles are shared; a hit counts on the hit car's own phone (the host for bots), which tells everyone. Choices mine */
     const LV=c.room&&c.room.msg?c.room:null,gsR=i=>LV?LV.seat(i):i,ownR=cr=>!LV||cr.pi===0||(!LV.real(cr.pi)&&LV.host),netR=cr=>!!LV&&cr.pi!==0&&!ownR(cr);let rN=0;
-    const LT=2.4;let ovLap=-1,ovWorst=0,myHits=0,fartT=0,light=0,t=0,last=performance.now(),ended=false,skids=[],dust=[],finished=[],boosts=[],nextBoost=rnd(3.5,5.5),traps=[],missiles=[];const SUN=!!c.sun,ITEMS=['boost','shield','trap','missile'];
+    const LT=2.4;let ovLap=-1,ovWorst=0,myHits=0,fartT=0,light=0,t=0,last=performance.now(),ended=false,skids=[],dust=[],finished=[],fGr=0,boosts=[],nextBoost=rnd(3.5,5.5),traps=[],missiles=[];const SUN=!!c.sun,ITEMS=['boost','shield','trap','missile'];
     // ---- sound (made in the browser): player engine follows speed, a quieter engine for the other cars, tyre screech on drift, thud on barriers ----
     const SND={};const sndInit=()=>{if(SND.ac)return;try{const ac=new (window.AudioContext||window.webkitAudioContext)();SND.ac=ac;const out=ac.createGain();out.gain.value=.5;out.connect(OUT(ac));
       const eng=(type,vol)=>{const o=ac.createOscillator(),o2=ac.createOscillator(),f=ac.createBiquadFilter(),g=ac.createGain();o.type=type;o2.type='square';f.type='lowpass';f.frequency.value=700;g.gain.value=0;
@@ -2799,7 +2799,7 @@ const GLOAD=id=>{if(!GSPLIT[id]||window.__GP[id])return Promise.resolve();return
      if(cr.stun>0&&!parked(cr)){cr.stun-=dt;const k=Math.exp(-dt*12);cr.vx*=k;cr.vy*=k;cr.x+=cr.vx*dt;cr.y+=cr.vy*dt;cr.a+=dt*7;cr.lat=0;cr.thr=0;if(cr.stun<=0&&cr.pi!==0){const q=C[cr.idx];cr.a=dir(cr.idx);cr.x+=(q[0]-cr.x)*.5;cr.y+=(q[1]-cr.y)*.5}return}
      if(parked(cr)){const k=Math.exp(-dt*10);cr.vx*=k;cr.vy*=k;cr.x+=cr.vx*dt;cr.y+=cr.vy*dt;cr.lat=0;cr.thr=0;return}const[ni,dist]=near(cr),off=dist>RW/2+.6;
      if(!cr.done){const pi=cr.idx;cr.idx=ni;{const f=(ni-pi+NPT)%NPT;if(f>0&&f<=NPT*.4)for(let k=1;k<=f;k++)cr.sec[Math.floor(((pi+k)%NPT)/(NPT/4))]=1}cr.sec[Math.floor(ni/(NPT/4))]=1;
-      if(pi>NPT*.8&&ni<NPT*.2){if(cr.sec.every(Boolean)){cr.lap++;cr.sec=[0,0,0,0];cr.sec[0]=1;if(cr.pi===0){const[fx,fy]=W2(cr.x,cr.y);if(cr.lap<LAPS)FX.text(fx,fy-40,cr.lap===LAPS-1?'הקפה אחרונה!':`הקפה ${cr.lap+1}`,{c:'#fff',sz:26,d:1.3});else{FX.confetti(fx,fy-20,{n:40});FX.text(fx,fy-50,'סיום!',{sz:32,d:1.5})}}if(cr.lap>=LAPS){cr.done=t;finished.push(cr)}}}
+      if(pi>NPT*.8&&ni<NPT*.2){if(cr.sec.every(Boolean)){cr.lap++;cr.sec=[0,0,0,0];cr.sec[0]=1;if(cr.pi===0){const[fx,fy]=W2(cr.x,cr.y);if(cr.lap<LAPS)FX.text(fx,fy-40,cr.lap===LAPS-1?'הקפה אחרונה!':`הקפה ${cr.lap+1}`,{c:'#fff',sz:26,d:1.3});else{FX.confetti(fx,fy-20,{n:40});FX.text(fx,fy-50,'סיום!',{sz:32,d:1.5})}}if(cr.lap>=LAPS){cr.done=t;finished.push(cr);if(LV)finished.sort((a,b)=>a.done-b.done||gsR(a.pi)-gsR(b.pi))}}}
       else if(pi<NPT*.2&&ni>NPT*.8)cr.sec=[0,0,0,0]}
      // grass rule (user 2026-12-09): a short cut across the grass is fine, but a full second on the grass in a row puts the car back on the road
      // at the last spot before it left, facing the driving direction (lap/sections restored too); bots follow the same rule
@@ -2858,7 +2858,7 @@ const GLOAD=id=>{if(!GSPLIT[id]||window.__GP[id])return Promise.resolve();return
      else if(!ended){t+=dt;/* live friend (user 2026-12-11): car 1 drives where the friend really drives; back to the bot if nothing comes for 4 s */const m0=cars[0];if(c.room&&!(LV&&LV.host))c.room.pos({x:m0.x,y:m0.y,a:m0.a,vx:m0.vx,vy:m0.vy,l:m0.lap,i:m0.idx,d:m0.done==null?-1:m0.done,b:m0.boost>0?1:0});if(LV&&LV.host){const st=q=>({x:+q.x.toFixed(2),y:+q.y.toFixed(2),a:+q.a.toFixed(3),vx:+q.vx.toFixed(2),vy:+q.vy.toFixed(2),l:q.lap,i:q.idx,d:q.done==null?-1:q.done,b:q.boost>0?1:0});const B={};for(const q of cars)if(q.pi&&!LV.real(q.pi))B[gsR(q.pi)]=st(q);c.room.pos({...st(m0),B})}
       const GRS=[0,1,2,3].map(i=>{if(!i||!c.room||!netR(cars[i]))return null;const g=c.room.ghost(i);return g&&g.age<4000?g:null});
       for(let k=0;k<2;k++)cars.forEach(cr=>{if(!GRS[cr.pi])step(cr,dt/2)});
-      for(const cr of cars){const GR=GRS[cr.pi];if(!GR)continue;cr.x=GR.x;cr.y=GR.y;cr.a=GR.a;cr.vx=GR.vx;cr.vy=GR.vy;cr.lap=Math.round(GR.l);cr.idx=Math.round(GR.i);cr.boost=GR.b?.1:0;if(GR.d>=0&&cr.done==null){cr.done=t;finished.push(cr)}}
+      for(const cr of cars){const GR=GRS[cr.pi];if(!GR)continue;cr.x=GR.x;cr.y=GR.y;cr.a=GR.a;cr.vx=GR.vx;cr.vy=GR.vy;cr.lap=Math.round(GR.l);cr.idx=Math.round(GR.i);cr.boost=GR.b?.1:0;if(GR.d>=0&&cr.done==null){cr.done=GR.d;finished.push(cr);finished.sort((a,b)=>a.done-b.done||gsR(a.pi)-gsR(b.pi))}}
       for(let i=0;i<4;i++)for(let j=i+1;j<4;j++){const a=cars[i],b=cars[j];if(parked(a)||parked(b))continue;const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);if(d<4&&d>0){const p=(4-d)/2,ux=dx/d,uy=dy/d;a.x-=ux*p;a.y-=uy*p;b.x+=ux*p;b.y+=uy*p;
        const rv=(b.vx-a.vx)*ux+(b.vy-a.vy)*uy;if(rv<0){a.vx+=ux*rv*.5;a.vy+=uy*rv*.5;b.vx-=ux*rv*.5;b.vy-=uy*rv*.5}}}
       // speed boost: a glowing banana appears on the track every few seconds; any car that drives over it gets a burst of speed
@@ -2878,7 +2878,7 @@ const GLOAD=id=>{if(!GSPLIT[id]||window.__GP[id])return Promise.resolve();return
       if(SND.ac){const me=cars[0],sp=Math.hypot(me.vx,me.vy);setEng(SND.me,sp,me.thr||0);const bs=cars.slice(1).reduce((a,c2)=>a+Math.hypot(c2.vx,c2.vy),0)/3;setEng(SND.bots,bs,.7);
        SND.scr.gain.setTargetAtTime(Math.min(1.4,Math.max(0,Math.abs(me.lat||0)-2.5)*.25),SND.ac.currentTime,.03)}
       {const e=document.getElementById('raceT'),L=Math.max(0,Math.ceil(RCAP-t)),v=`${Math.floor(L/60)}:${String(L%60).padStart(2,'0')}`;if(e&&e.textContent!==v){e.textContent=v;e.parentNode.classList.toggle('low',L<=10)}}
-      if(finished.length>=3||t>RCAP)finish()}
+      if(finished.length>=3||t>RCAP){if(!LV)finish();else{if(!fGr)fGr=t;if(t-fGr>1.5&&!ended)finish()}}}
      for(const sk of skids)sk.life-=dt;skids=skids.filter(s=>s.life>0).slice(-400);for(const d of dust){d.x+=d.vx*dt;d.y+=d.vy*dt;d.life-=dt;d.r+=dt*2}dust=dust.filter(d=>d.life>0);
      camUp(dt);x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,cv.width,cv.height);{const vx=-OX/S,vy=-OY/S;x.drawImage(bg,(vx+GM)*BK,(vy+GM)*BK,W/S*BK,H/S*BK,0,0,cv.width,cv.height)}x.setTransform(dpr*S,0,0,dpr*S,dpr*OX,dpr*OY);
      for(const sk of skids){x.globalAlpha=Math.min(.5,sk.life/3);x.fillStyle='#1d2340';x.save();x.translate(sk.x,sk.y);x.rotate(sk.a);x.fillRect(-1.7,-1.9,.8,.5);x.fillRect(-1.7,1.4,.8,.5);x.restore()}x.globalAlpha=1;
@@ -4375,13 +4375,13 @@ const GLOAD=id=>{if(!GSPLIT[id]||window.__GP[id])return Promise.resolve();return
       mills:[{x:340,y:475,L:115,gx:320,gy:360,gw:40,gh:80,nx:1,ny:0,w:.9},{x:640,y:55,L:115,gx:620,gy:80,gw:40,gh:90,nx:1,ny:0,w:-.9}],
       pipes:[{a:[44,420,1,0],b:[800,44,0,1]}],
       spots:[[150,250,90,16],[450,150,16,80],[480,300,90,16],[720,250,16,80],[800,300,90,16]]}]:EASY;
-    const LK='minigames.lastGolf'+(c.sun?'S':'');let last=+(localStorage.getItem(LK)??-1),ci;do ci=Math.floor(Math.random()*COURSES.length);while(ci===last&&COURSES.length>1);localStorage.setItem(LK,ci);
+    const LK='minigames.lastGolf'+(c.sun?'S':'');const GRr=c.room&&M&&M.room?frRng((M.room.seed^(M.k+23)*69069)>>>0):null;let last=+(localStorage.getItem(LK)??-1),ci;if(GRr)ci=Math.floor(GRr()*COURSES.length);else do ci=Math.floor(Math.random()*COURSES.length);while(ci===last&&COURSES.length>1);localStorage.setItem(LK,ci);
     const C=COURSES[ci],blocks=[];
     // outer border
     /* Neptune secret (user 2026-12-11): sun course המנהרה has a hidden tunnel in the right wall at the bottom-right corner; it looks like wall */const SECG=!!c.sun&&C.name==='המנהרה',/* user 2026-12-11: back to המנהרה (המבצר was a mistake) */GY0=468,GY1=506;/* user 2026-12-11: back to the original size after trying a bigger one */
     for(const r of(SECG?[[0,0,WW,30],[0,WH-30,WW,30],[0,0,30,WH],[WW-30,0,30,GY0],[WW-30,GY1,30,WH-GY1]]:[[0,0,WW,30],[0,WH-30,WW,30],[0,0,30,WH],[WW-30,0,30,WH]]))blocks.push({r,kind:'border'});
     for(const r of C.b)blocks.push({r,kind:'stone'});for(const r of C.k)blocks.push({r,kind:'crack'});
-    {const sp=C.spots.slice().sort(()=>Math.random()-.5),n=(c.sun?2:1)+Math.floor(Math.random()*2);for(const r of sp.slice(0,n))blocks.push({r,kind:'bouncy'})}
+    {const RR=GRr||Math.random,sp=C.spots.map(q=>[RR(),q]).sort((a,b)=>a[0]-b[0]).map(q=>q[1]),n=(c.sun?2:1)+Math.floor(RR()*2);for(const r of sp.slice(0,n))blocks.push({r,kind:'bouncy'})}
     const ball={x:C.start[0],y:C.start[1],vx:0,vy:0},H={x:C.hole[0],y:C.hole[1]};
     let shotT=0,strokes=0,t=0,ended=false,last2=performance.now(),aim=null,start=null,inHole=0,fx=[],msg=null,swing=0;
     /* secret room (layout mine): small gold-walled room with its own hole; shots in the room are free; sinking it gives the sea-scale armour; the way in is also the way out */
