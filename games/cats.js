@@ -21,7 +21,7 @@ window.__GP['cats']=function(c){
     const X='<svg viewBox="0 0 40 40"><path d="M13 13l14 14M27 13L13 27" stroke="#1d2340" stroke-width="3.5" stroke-linecap="round" opacity=".55"/></svg>';
     const st=Array.from({length:N},()=>Array(N).fill(0)); // 0 empty, 1 X, 2 cat
     c.arena.style.containerType='size';
-    c.arena.innerHTML=`<div class="cats"><div class="cg" style="grid-template-columns:repeat(${N},minmax(0,1fr));grid-template-rows:repeat(${N},minmax(0,1fr))">`+
+    c.arena.innerHTML=`<div class="cats" style="padding:76px 10px 8px"><div class="cg" style="width:min(100%,calc(100cqh - 84px),560px);grid-template-columns:repeat(${N},minmax(0,1fr));grid-template-rows:repeat(${N},minmax(0,1fr))">`+
      Array.from({length:N*N},(_,i)=>{const r=Math.floor(i/N),k=i%N,g=reg[r][k],bw=(a,b)=>a<0||b<0||a>=N||b>=N||reg[a][b]!==g?'3px':'0';
       return `<button class="cc" data-i="${i}" aria-label="משבצת" style="background:${pal[g]};border-top-width:${bw(r-1,k)};border-bottom-width:${bw(r+1,k)};border-left-width:${bw(r,k-1)};border-right-width:${bw(r,k+1)}"></button>`}).join('')+'</div></div>';
     const cells=[...c.arena.querySelectorAll('.cc')];
