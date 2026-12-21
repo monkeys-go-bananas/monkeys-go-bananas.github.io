@@ -12,7 +12,7 @@ window.__GP['capt']=function(c){
  const LV=c.room&&c.room.msg?c.room:null,gs=i=>LV?LV.seat(i):i,own=e=>!LV||e.pi===0||(!LV.real(e.pi)&&LV.host),netP=e=>!!LV&&!own(e),HOST=!LV||LV.host;
  let SR=Math.random;{let a=(LV?((((__K.M&&__K.M.room&&__K.M.room.seed)||777)^(((__K.M&&__K.M.k)||0)+29)*2654435761)>>>0):(Math.random()*4294967296)>>>0);SR=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
  const srnd=(a,b)=>a+SR()*(b-a);
- const LIM=window.__captLim||180,NAMES=PLAYERS.map(q=>q.name),CL=c.cols||PLAYERS.map(q=>q.color);
+ const LIM=window.__captLim||(SUN?180:110)/* user 2026-12-21 21:59: normal 1:50, sun 3:00 */,SV=SUN?225:150/* sun: the ship sails faster (user 22:09: fast, 1.5x) */,NAMES=PLAYERS.map(q=>q.name),CL=c.cols||PLAYERS.map(q=>q.color);
  /* ---------- tower (world units, h = up from the deck) ---------- */
  const CAPY=705,CAPX0=440,CAPX1=560;
  const POLY=[[[40,55],[190,0],[960,0]],[[105,150],[810,150],[960,205]],[[40,355],[190,300],[895,300]],[[105,450],[810,450],[960,505]],[[40,600],[895,600]],[[CAPX0,CAPY],[CAPX1,CAPY]]];
@@ -26,9 +26,36 @@ window.__GP['capt']=function(c){
  const L=12000,HW=200,p1=srnd(0,TAU),p2=srnd(0,TAU),p3=srnd(0,TAU);
  const cyF=v=>200*Math.sin(TAU*v/L+p1)+60*Math.sin(3*TAU*v/L+p2),safeF=v=>cyF(v)+70*Math.sin(4*TAU*v/L+p3);
  const OB=[],WV=[],WH=[];
- {let o=650;while(o<L-450){const n=SR()<(SUN?.5:.35)?2:1;for(let k=0;k<n;k++)for(let t=0;t<10;t++){const big=SR()<.28,r=big?srnd(38,50):srnd(15,26),xx=o+srnd(-40,40),y=cyF(xx)+srnd(-HW+r*.5,HW-r*.5);if(Math.abs(y-safeF(xx))<r+58)continue;if(OB.some(q=>Math.hypot(q.x-xx,q.y-y)<q.r+r+34))continue;OB.push({x:xx,y,r,big,v:Math.floor(SR()*4)});break}o+=srnd(210,330)}
+ {let o=650;while(o<L-450){const n=SR()<(SUN?.5:.35)?2:1;for(let k=0;k<n;k++)for(let t=0;t<10;t++){const big=SR()<.28,r=big?srnd(38,50):srnd(15,26),xx=o+srnd(-40,40),y=cyF(xx)+srnd(-HW+r*.5,HW-r*.5);if(Math.abs(y-safeF(xx))<r+58)continue;if(OB.some(q=>Math.hypot(q.x-xx,q.y-y)<q.r+r+34))continue;OB.push({x:xx,y,r,big,v:Math.floor(SR()*4)});break}o+=SUN?srnd(180,280):srnd(210,330)}
   o=900;while(o<L-600){WV.push({x:o,y:cyF(o)+srnd(-110,110),w:srnd(110,160),s:SR()<.5?-1:1});o+=srnd(650,1050)}
   o=1500;while(o<L-700){const y=cyF(o)+srnd(-120,120);WH.push({x:o,y,r:72,s:SR()<.5?-1:1});for(let i=OB.length-1;i>=0;i--)if(Math.hypot(OB[i].x-o,OB[i].y-y)<OB[i].r+92)OB.splice(i,1);o+=srnd(SUN?900:1100,SUN?1400:1700)}}
+ /* sun (user 2026-12-21 21:59): mystery crates on the sea, all look the same; the captain sails into one: speed or slowness for all climbing monkeys for 5 s */
+ const PU=[];if(SUN){let o=1000;while(o<L-700){const y=safeF(o)+srnd(-75,75);if(!OB.some(q=>Math.hypot(q.x-o,q.y-y)<q.r+45)&&!WH.some(q=>Math.hypot(q.x-o,q.y-y)<q.r+30))PU.push({x:o,y});o+=srnd(550,850)}}
+ /* SECRET (user 2026-12-21 22:20, sun only, no hint anywhere in the game): an opening in the right-hand bank (the bottom bank on screen) at course x KX, once per lap.
+    A captain who sails into it enters the kraken run: 10 s, very fast, many rocks and tentacles; the end = a giant rock with Neptune's trident = the trident, then back to the deck start.
+    Spot, look, speed and obstacles mine (coordinator picked ~600 m in; here the ship passes it ~27 s after the start and then every lap). */
+ const KX=6000,KW=75,KLEN=4300,KV=430,KHW=175;
+ if(SUN){const ey=cyF(KX)+HW;for(let i=OB.length-1;i>=0;i--)if(Math.abs(OB[i].x-KX)<260&&OB[i].y>cyF(OB[i].x)-20)OB.splice(i,1);
+  for(const arr of[WV,WH,PU])for(let i=arr.length-1;i>=0;i--)if(Math.abs(arr[i].x-KX)<420)arr.splice(i,1)}
+ let KR=null;
+ const krMake=()=>{const r=Math.random,ph=r()*TAU,pY=v=>95*Math.sin(v/520+ph)+40*Math.sin(v/230+ph*2),ob=[];
+  for(let v=380;v<KLEN-250;v+=rnd(95,150)){const n=r()<.55?2:1;for(let k=0;k<n;k++)for(let t=0;t<12;t++){const tent=r()<.38,rr=tent?14:rnd(16,30),y=rnd(-KHW+rr,KHW-rr);if(Math.abs(y-pY(v))<rr+52+(tent?46:0))continue;if(ob.some(q=>Math.hypot(q.x-v,q.y-y)<q.r+rr+30))continue;ob.push({x:v+rnd(-20,20),y,r:rr,tent,ph:r()*TAU,sw:tent?rnd(26,46):0});break}}
+  return{x:0,y:KHW-75,a:0,t:0,ob,pY}};
+ const krStart=()=>{KR=krMake();shake=.4;SFX.whoosh&&SFX.whoosh();say('🐙 הקרקן! שוטו מהר!','#ff9be0')};
+ const krObY=(q)=>q.tent?q.y+Math.sin(T*2.6+q.ph)*q.sw:q.y;
+ const krStep=(dt,st)=>{const k=KR;k.t+=dt;if(tapLeft){k.a+=tapLeft*3;tapLeft=0}k.a=cl(k.a+st*30*dt,-22,22);const r=k.a*PI/180;k.x+=Math.cos(r)*KV*dt;k.y+=Math.sin(r)*KV*dt;
+  /* the real ship keeps sailing down the clear line, so everyone else sees a normal voyage; its lean follows my wheel */
+  ship.x+=SV*dt;ship.y+=(safeF(ship.x+90)-ship.y)*Math.min(1,dt*1.5);ship.a=k.a;
+  if(k.x>=KLEN){krWin();return}
+  if(window.__captNoCrash)return;
+  const c0=Math.cos(r),s0=Math.sin(r);for(const d of[-22,0,22]){const px=k.x+c0*d,py=k.y+s0*d;if(Math.abs(py)>KHW-12){window.__captKrWhy='wall';KR=null;crash();return}for(const q of k.ob){if(Math.abs(q.x-px)>60)continue;if(Math.hypot(q.x-px,krObY(q)-py)<q.r*.9+9){window.__captKrWhy=(q.tent?'tent ':'rock ')+Math.round(k.x);KR=null;crash();return}}}};
+ const krWin=()=>{KR=null;const st=__K.state;try{const real=typeof __K.realM==='function'?__K.realM():true;if(st&&real&&!st.owned.includes('trident')){st.owned.push('trident');__K.save&&__K.save();setTimeout(()=>window.achToast&&achToast({name:'פריט סודי: הקלשון של נפטון',desc:'אפשר ללבוש אותו בעמוד הקוף שלי'}),400)}}catch(_){}
+  (window.__captAch=window.__captAch||[]).push('trident');FX.confetti&&FX.confetti(W/2,H*.3,{n:80});SFX.win&&SFX.win();
+  const e=capE();if(!e)return;const q=capQ+1;applyCap(-1,q,'kr');if(LV)LV.msg('cr',{s:gs(e.pi),q})};
+ const got=new Set();let puK='',puT=0;
+ /* achievements (user 2026-12-21 22:17), only for my own monkey on my own phone; unlockAch itself ignores practice/friend games */
+ const AC={n:0,term:0,steady:0,wh:0,inWh:false,clean:false};
+ const ua=id=>{(window.__captAch=window.__captAch||[]).includes(id)||window.__captAch.push(id);if(!window.unlockAch)return;const st=__K.state,had=!!(st&&st.ach&&st.ach[id]);unlockAch(id);if(!had&&st&&st.ach&&st.ach[id]){FX.confetti&&FX.confetti(W/2,H*.25,{n:70});[523,659,784,1047].forEach((f,i)=>setTimeout(()=>SFX.pluck&&SFX.pluck(f,.45),i*120))}};
  const near=(arr,x0,x1,fn)=>{const k0=Math.floor(x0/L),k1=Math.floor(x1/L);for(let k=k0;k<=k1;k++){const off=k*L;for(const q of arr){const qx=q.x+off;if(qx>=x0&&qx<=x1)fn(q,qx)}}};
  /* ---------- players ---------- */
  const PKS={orangutan:.78,gelada:.86,gorilla:.88,snowmac:.9,howler:.93,proboscis:.94,chimp:.96,mandrill:.96,goldsnub:.96,uakari:.97};
@@ -38,7 +65,7 @@ window.__GP['capt']=function(c){
  let phase='cd',pt=0,T=0,left=LIM,ended=false,last=performance.now(),camH=-120,shake=0,capS=-1,capQ=0,capChgT=-9,capRun=0,prot=0,tilt=0,barrels=[],bId=0,bT=1.2,fx=[],toast=null,warnT=0,warnTxt='';
  const ship={x:0,y:safeF(0),a:0,m:1,py:0};
  const capE=()=>capS>=0?P[LV?LV.loc(capS):capS]:null;
- window.__capt={grant:s=>grant(s),P,ship,get barrels(){return barrels},get capS(){return capS},get phase(){return phase},get ended(){return ended},OB,WV,WH,cyF,safeF,LV:!!LV,gs};
+ window.__capt={get KR(){return KR},KX,KW,krGo:()=>{if(P[0].cap)krStart()},pu:k=>applyPU(k,-1-Math.random()),PU,got,get puT(){return puT},grant:s=>grant(s),P,ship,get barrels(){return barrels},get capS(){return capS},get phase(){return phase},get ended(){return ended},OB,WV,WH,cyF,safeF,LV:!!LV,gs};
  /* ---------- input ---------- */
  const PH=matchMedia('(pointer:coarse)').matches;
  A.style.background='#7fd0ff';A.style.direction='ltr';
@@ -62,8 +89,8 @@ window.__GP['capt']=function(c){
    if(P[0].cap){const s=px<r.width/2?'l':'r';steerT[s]=e.pointerId;steerTap+=s==='l'?-1:1;return}
    if(px<r.width/2){if(LS)return;LS={id:e.pointerId,ox:px,oy:py};stk.b.style.left=px+'px';stk.b.style.top=py+'px';stk.b.style.opacity='1'}
    else{JS=e.pointerId;jbtn=1;jb.b.style.opacity='1';jb.b.style.transform='scale(.92)'}});
-  A.addEventListener('pointermove',e=>{if(!LS||LS.id!==e.pointerId)return;const r=A.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;let dx=px-LS.ox,dy=py-LS.oy;const ln=Math.hypot(dx,dy);if(ln>JR){dx*=JR/ln;dy*=JR/ln;LS.ox=px-dx;LS.oy=py-dy;stk.b.style.left=LS.ox+'px';stk.b.style.top=LS.oy+'px'}
-   stk.k.style.transform=`translate(${dx}px,${dy}px)`;const nx=dx/JR,ny=dy/JR;stick.r=nx>.35?1:0;stick.l=nx<-.35?1:0;stick.d=ny>.55?1:0;stick.j=ny<-.5?1:0});
+  A.addEventListener('pointermove',e=>{if(!LS||LS.id!==e.pointerId)return;const r=A.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;let dx=px-LS.ox,dy=0;/* user 2026-12-21 22:08: the stick only moves left/right; jump is the button on the right */if(Math.abs(dx)>JR){dx=Math.sign(dx)*JR;LS.ox=px-dx;stk.b.style.left=LS.ox+'px'}
+   stk.k.style.transform=`translate(${dx}px,${dy}px)`;const nx=dx/JR,ny=dy/JR;stick.r=nx>.35?1:0;stick.l=nx<-.35?1:0;stick.d=0;stick.j=0});
   const up=e=>{if(LS&&LS.id===e.pointerId){LS=null;homeS()}if(JS===e.pointerId){JS=null;jbtn=0;if(jb.b){jb.b.style.opacity='.8';jb.b.style.transform=''}}if(steerT.l===e.pointerId)steerT.l=0;if(steerT.r===e.pointerId)steerT.r=0};
   A.addEventListener('pointerup',up);A.addEventListener('pointercancel',up);A.addEventListener('lostpointercapture',up);A.style.touchAction='none'}
  else{/* computer: the mouse can also steer (left / right half) */
@@ -77,17 +104,17 @@ window.__GP['capt']=function(c){
  const floorOf=e=>{let b=0;for(let i=0;i<5;i++)if(e.h>=POLY[i][1][1]-30)b=i;return b};
  const toStart=e=>{e.cap=false;e.x=STARTX[gs(e.pi)&3]+rnd(-10,10);e.h=0;e.on=0;e.vx=0;e.vh=0;e.stun=0;e.imm=1.2;e.face=-1;e.drop=0};
  /* captain changes (the host decides who gets the wheel; everyone applies) */
- const applyCap=(s,q,why)=>{const old=capE();capQ=q;capChgT=T;if(old&&(s<0||gs(old.pi)!==s)){if(own(old))toStart(old);else old.cap=false;if(old.pi===0){say(why==='crash'?'💥 התנגשת! חזרה להתחלה':'⚓ הדיחו אותך מההגה! חזרה להתחלה','#ff8a8a');showCtl(true)}}
+ const applyCap=(s,q,why)=>{const old=capE();capQ=q;capChgT=T;if(old&&(s<0||gs(old.pi)!==s)){if(own(old))toStart(old);else old.cap=false;if(old.pi===0){KR=null;say(why==='kr'?'🔱 השגת את הקלשון של נפטון! חזרה לסיפון':why==='crash'?'💥 התנגשת! חזרה להתחלה':'⚓ הדיחו אותך מההגה! חזרה להתחלה',why==='kr'?'#7fe9ff':'#ff8a8a');showCtl(true)}}
   capS=s;capRun=0;const ne=capE();if(ne){/* user 2026-12-21 21:03: everyone else on the top floor is thrown to the start of the floor below */
    for(const o of P){if(o===ne||o.cap||!own(o))continue;if(o.on===4||(o.on<0&&o.h>=560)){o.x=150+rnd(-15,15);o.h=470;o.on=-1;o.vx=0;o.vh=120;o.stun=.6;o.imm=1.2;o.kb=.6;fx.push({k:'poof',x:o.x,h:o.h+20,t:0});if(o.pi===0)say('💨 ההגה נתפס! נזרקת קומה למטה','#ff8a8a')}}
-   ne.cap=true;ne.x=500;ne.h=CAPY;ne.on=5;ne.vx=0;ne.vh=0;prot=2.5;/* #4: a new captain gets 2.5 s with no rock hits */
+   ne.cap=true;ne.x=500;ne.h=CAPY;ne.on=5;ne.vx=0;ne.vh=0;prot=2.5;if(ne.pi===0){AC.term=0;AC.steady=0;AC.wh=0;AC.inWh=false;if(++AC.n>=3)ua('capt_climb3')}/* #4: a new captain gets 2.5 s with no rock hits */
    if(ne.pi===0){say('⚓ ההגה שלך! היזהרו מהסלעים','#ffd23f');showCtl(false);homeS();jbtn=0;stick.l=stick.r=stick.j=stick.d=0}else say(`⚓ ההגה עבר ל־${NAMES[ne.pi]}!`,'#ffd23f');SFX.pop&&SFX.pop()}
   else if(why==='crash'){shake=.5;SFX.boom&&SFX.boom();if(!(old&&old.pi===0))say('💥 הספינה התנגשה! ההגה ריק','#ffd23f')}};
  const grant=s=>{if(s===capS||ended)return;const q=capQ+1;applyCap(s,q,'new');if(LV)LV.msg('cp',{s,q,x:Math.round(ship.x),y:Math.round(ship.y)})};
  const claim=e=>{if(e.clT>0)return;e.clT=.35;const s=gs(e.pi);if(HOST)grant(s);else LV.msg('cl',{s})};
  const crash=()=>{const e=capE();if(!e)return;const q=capQ+1;applyCap(-1,q,'crash');ship.a=0;if(LV)LV.msg('cr',{s:gs(e.pi),q})};
  /* ---------- barrels ---------- */
- const spawnB=id=>{barrels.push({id,x:70,h:600,dir:1,on:4,vh:0,vx:0,rot:0,cx:0,ch:0});};
+ const spawnB=(id,g)=>{barrels.push({id,x:70,h:600,dir:1,on:4,vh:0,vx:0,rot:0,cx:0,ch:0,g:g?1:0});};
  const boomB=(b,v)=>{const i=barrels.indexOf(b);if(i>=0)barrels.splice(i,1);fx.push({k:'poof',x:b.x,h:b.h+14,t:0});SFX.boom&&SFX.boom()};
  const stepB=(b,dt)=>{const tf=cl(1+.75*(tilt/20)*b.dir,.35,1.9);/* ship lean: same way = faster, the other way = slower */
   if(b.on>=0){const sl=slopeAt(b.on,b.x);if(sl!==0)b.dir=sl>0?-1:1;const sp=BV*tf*(sl!==0?1.35:1);b.x+=b.dir*sp*dt;b.rot+=b.dir*sp*dt/17;const hh=surfH(b.on,b.x);if(hh==null){b.vx=b.dir*sp*.35;b.vh=0;b.on=-1}else b.h=hh}
@@ -98,7 +125,7 @@ window.__GP['capt']=function(c){
  const step=(e,k,dt)=>{e.imm=Math.max(0,e.imm-dt);e.clT=Math.max(0,e.clT-dt);e.kb=Math.max(0,e.kb-dt);e.sq=Math.max(0,e.sq-dt);
   if(e.cap){e.x=500;e.h=CAPY;e.on=5;e.vx=0;e.vh=0;return}
   if(e.stun>0){e.stun-=dt;k={l:0,r:0,j:0,d:0}}
-  const ax=(k.r?1:0)-(k.l?1:0);if(e.stun<=0){const tv=ax*WALK*(window.__captAuto||e.pi?e.ai.sp:1);e.vx+=(tv-e.vx)*Math.min(1,dt*(e.on>=0?14:6))}else e.vx*=1-Math.min(1,dt*.6);
+  const ax=(k.r?1:0)-(k.l?1:0);if(e.stun<=0){const tv=ax*WALK*(window.__captAuto||e.pi?e.ai.sp:1)*(puT>0?(puK==='f'?1.55:.5):1);e.vx+=(tv-e.vx)*Math.min(1,dt*(e.on>=0?14:6))}else e.vx*=1-Math.min(1,dt*.6);
   if(ax&&e.stun<=0)e.face=ax;
   if(e.on>=0&&e.stun<=0){if(k.j&&!e.jh){e.vh=JV;e.on=-1;e.jh=true;SFX.hop&&e.pi===0&&SFX.hop()}}/* user 2026-12-21 21:03: down no longer drops through a floor */
   if(!k.j)e.jh=false;e.drop=Math.max(0,e.drop-dt);
@@ -107,10 +134,13 @@ window.__GP['capt']=function(c){
   if(e.on<0){const ph=e.h;e.vh-=G*dt;e.h+=e.vh*dt;if(e.vh<=0)for(let i=NP-1;i>=0;i--){if(e.drop>0&&i===e.dropI)continue;const sh=surfH(i,e.x);if(sh!=null&&ph>=sh-4&&e.h<=sh){e.h=sh;e.on=i;e.vh=0;e.sq=.12;break}}
    if(e.h<-120)toStart(e)}
   e.best=Math.max(e.best,floorOf(e));
+  if(e.pi===0){if(e.on===0)AC.clean=true;if(e.on===5&&AC.clean){AC.clean=false;ua('capt_clean')}}
   if(e.on===5&&e.stun<=0&&!e.cap&&phase==='play')claim(e);
   /* barrels (whoever owns the monkey decides the hit) */
-  if(e.imm<=0&&e.stun<=0)for(const b of barrels){if(Math.abs(b.x-e.x)<26&&b.h+32>e.h+4&&b.h<e.h+50){const v=gs(e.pi);knock(e,b.dir);boomB(b);if(LV)LV.msg('bx',{id:b.id,v,d:b.dir});break}}};
- const knock=(e,d)=>{e.vx=d*330;e.vh=340;e.on=-1;e.stun=.7;e.imm=1.4;e.kb=.6;e.face=-d};
+  if(e.imm<=0)for(const b of barrels){const R2=b.g?23:17;if(Math.abs(b.x-e.x)<R2+9&&b.h+R2*1.9>e.h+4&&b.h<e.h+50){const v=gs(e.pi);
+    if(b.g){/* user 2026-12-21 22:00: the giant barrel never breaks; it throws you back faster than it rolls, so it can catch you again unless you jump */if(e.pi===0)AC.clean=false;e.vx=b.dir*470;e.vh=300;e.on=-1;e.stun=.55;e.imm=.45;e.kb=.6;e.face=-b.dir;fx.push({k:'bonk',x:e.x,h:e.h+40,t:0});SFX.boom&&e.pi===0&&SFX.boom();if(LV)LV.msg('gh',{v,d:b.dir});break}
+    if(e.stun>0)continue;knock(e,b.dir);boomB(b);if(LV)LV.msg('bx',{id:b.id,v,d:b.dir});break}}};
+ const knock=(e,d)=>{if(e.pi===0)AC.clean=false;e.vx=d*330;e.vh=340;e.on=-1;e.stun=.7;e.imm=1.4;e.kb=.6;e.face=-d};
  /* bots: walk to the ramp top of their floor and jump up; jump over barrels that come close (sometimes they miss); on the top floor go under the wheel and jump */
  const botThink=(e,dt)=>{const k={l:0,r:0,j:0,d:0},a=e.ai;if(e.cap)return k;
   if(e.on<0){if(a.air)k[a.air>0?'r':'l']=1;return k}a.air=0;
@@ -126,12 +156,12 @@ window.__GP['capt']=function(c){
  const shipPts=()=>{const r=ship.a*PI/180,c0=Math.cos(r),s0=Math.sin(r);return[-22,0,22].map(d=>[ship.x+c0*d,ship.y+s0*d])};
  const hitTest=()=>{for(const [px,py] of shipPts()){if(Math.abs(py-cyF(px))>HW-14)return true;let hit=false;near(OB,px-60,px+60,(q,qx)=>{if(Math.hypot(qx-px,q.y-py)<q.r*(q.big?.86:.92)+9)hit=true});if(hit)return true}return false};
  let botErr=0,botErrDir=0,botErrNext=rnd(7,16);
- const botSteer=dt=>{const look=ship.x+150*ship.m*.95,ty=safeF(look),want=cl(Math.atan2(ty-ship.y,150*ship.m*.95)*180/PI,-20,20);
+ const botSteer=dt=>{const look=ship.x+SV*ship.m*.95;let ty=safeF(look);near(PU,ship.x+60,ship.x+380,(q,qx)=>{if(!got.has(Math.round(qx))&&Math.abs(q.y-ship.y)<130)ty=q.y});const want=cl(Math.atan2(ty-ship.y,SV*ship.m*.95)*180/PI,-20,20);
   botErrNext-=dt;if(botErrNext<=0&&botErr<=0){botErr=rnd(.5,1.2)*(.8+ship.m*.35);botErrDir=Math.random()<.5?-1:1;botErrNext=rnd(6,15)}
   if(botErr>0){botErr-=dt;return botErrDir}const d=want-ship.a;return Math.abs(d)<1.5?0:Math.sign(d)};
  let tapLeft=0;
  const stepShip=(dt,mine,st)=>{/* mine: I run the ship. st: -1..1 steering (null = empty wheel: the ship sails itself straight down the clear line, 0 lean) */
-  const v=150*ship.m;
+  const v=SV*ship.m;
   if(st===null){const look=ship.x+v*.6;ship.y+=(safeF(look)-ship.y)*Math.min(1,dt*1.2);ship.a+=(0-ship.a)*Math.min(1,dt*3);ship.x+=v*dt;ship.py=0;return}
   if(tapLeft){ship.a+=tapLeft*3;tapLeft=0}
   ship.a+=st*24*dt;ship.a=cl(ship.a,-20,20);
@@ -139,7 +169,10 @@ window.__GP['capt']=function(c){
   /* waves push the angle and the path, whirlpools turn and pull (no crash) */
   near(WV,ship.x-v*dt-1,ship.x,(q,qx)=>{if(Math.abs(ship.y-q.y)<q.w){ship.a=cl(ship.a+q.s*8,-20,20);ship.py+=q.s*75;if(capE()&&capE().pi===0)say('🌊 גל!','#bff3ff');SFX.whoosh&&SFX.whoosh()}});
   near(WH,ship.x-90,ship.x+90,(q,qx)=>{const d=Math.hypot(qx-ship.x,q.y-ship.y);if(d<q.r){const k=1-d/q.r;ship.a=cl(ship.a+q.s*34*k*dt,-20,20);ship.y+=(q.y-ship.y)*.9*k*dt}});
+  if(mine&&capE()&&phase==='play')near(PU,ship.x-50,ship.x+50,(q,qx)=>{const id=Math.round(qx);if(!got.has(id)&&Math.hypot(qx-ship.x,q.y-ship.y)<36){const r0=Math.random(),k=r0<1/3?'f':r0<2/3?'s':'g';applyPU(k,id);if(LV)LV.msg('pu',{x:id,k})}});
+  if(mine&&SUN&&!KR&&phase==='play'&&capE()&&capE().pi===0){const kx=((ship.x%L)+L)%L;if(Math.abs(kx-KX)<KW&&ship.y>cyF(ship.x)+HW-34){krStart();return}}
   if(mine&&prot<=0&&phase==='play'&&!window.__captNoCrash&&hitTest())crash()};
+ const applyPU=(k,id)=>{got.add(id);if(k==='g'){/* giant barrel (user 22:00) */say('🛢️ הקברניט אסף תיבה: חבית ענקית בדרך!','#ffb03a');SFX.pop&&SFX.pop();if(HOST){bId++;spawnB(bId,1);if(LV)LV.msg('bs',{id:bId,g:1})}return}puK=k;puT=5;say(k==='f'?'⚡ הקברניט אסף תיבה: כל הקופים מהירים ל־5 שניות!':'🐌 הקברניט אסף תיבה: כל הקופים איטיים ל־5 שניות!',k==='f'?'#ffe066':'#9fd8ff');SFX.pop&&SFX.pop()};
  /* ---------- drawing: shared bits ---------- */
  const drawMonkey=(e,px,py,K,face)=>{const RI=window.rotImg&&(rotImg(e.eq,null,face>0?90:270,0,1,e.on>=0&&Math.abs(e.vx)>20?Math.round(Math.sin(T*14)*2)*12:(e.on<0?24:12),1)||rotImg(e.eq,null,face>0?90:270,0,1,0,1));
   if(RI){const PK=PKS[e.eq.kind]||1,k2=K*PK,sq=1-e.sq*1.5;x.save();x.translate(px,py);if(e.kb>0)x.rotate(-face*Math.min(.6,e.kb));x.scale(2-sq,sq);x.drawImage(RI,-52*k2,-162*k2+2,104*k2,162*k2);x.restore()}
@@ -149,12 +182,12 @@ window.__GP['capt']=function(c){
    x.strokeStyle='#8a5124';x.lineWidth=R*.09;x.beginPath();x.moveTo(0,0);x.lineTo(c0*R*.9,s0*R*.9);x.stroke()}
   x.shadowBlur=0;x.strokeStyle='#5a3212';x.lineWidth=R*.2;x.beginPath();x.arc(0,0,R*.86,0,7);x.stroke();x.strokeStyle='#b8783a';x.lineWidth=R*.11;x.stroke();
   x.fillStyle='#d9a43a';x.beginPath();x.arc(0,0,R*.22,0,7);x.fill();x.strokeStyle='#6b4a10';x.lineWidth=R*.05;x.stroke();x.fillStyle='#fff3c0';x.beginPath();x.arc(-R*.06,-R*.06,R*.07,0,7);x.fill();x.restore()};
- const barrelDraw=(px,py,s,rot)=>{/* user 2026-12-21 19:37: barrels roll sideways, so we see the round end turning */x.save();x.translate(px,py);const r=17*s;
+ const barrelDraw=(px,py,s,rot,gi)=>{/* user 2026-12-21 19:37: barrels roll sideways, so we see the round end turning */x.save();x.translate(px,py);const r=17*s;
   x.fillStyle='#00000033';x.beginPath();x.ellipse(0,r*.98,r*.9,r*.22,0,0,7);x.fill();
-  x.rotate(rot);x.fillStyle='#b8322a';x.strokeStyle='#4a1410';x.lineWidth=1.6*s;x.beginPath();x.arc(0,0,r,0,7);x.fill();x.stroke();
-  x.strokeStyle='#8a8f99';x.lineWidth=2.6*s;x.beginPath();x.arc(0,0,r*.82,0,7);x.stroke();
-  x.fillStyle='#d9533f';x.beginPath();x.arc(0,0,r*.66,0,7);x.fill();x.strokeStyle='#7a2018';x.lineWidth=1.1*s;for(let k=-2;k<=2;k++){x.beginPath();x.moveTo(k*r*.24,-Math.sqrt(Math.max(0,r*r*.43-(k*r*.24)**2)));x.lineTo(k*r*.24,Math.sqrt(Math.max(0,r*r*.43-(k*r*.24)**2)));x.stroke()}
-  x.fillStyle='#3a2a1a';x.beginPath();x.arc(0,0,r*.13,0,7);x.fill();
+  x.rotate(rot);x.fillStyle=gi?'#6b3d17':'#b8322a';x.strokeStyle='#4a1410';x.lineWidth=1.6*s;x.beginPath();x.arc(0,0,r,0,7);x.fill();x.stroke();
+  x.strokeStyle=gi?'#d9a43a':'#8a8f99';x.lineWidth=2.6*s;x.beginPath();x.arc(0,0,r*.82,0,7);x.stroke();
+  x.fillStyle=gi?'#9a6534':'#d9533f';x.beginPath();x.arc(0,0,r*.66,0,7);x.fill();x.strokeStyle=gi?'#5a3416':'#7a2018';x.lineWidth=1.1*s;for(let k=-2;k<=2;k++){x.beginPath();x.moveTo(k*r*.24,-Math.sqrt(Math.max(0,r*r*.43-(k*r*.24)**2)));x.lineTo(k*r*.24,Math.sqrt(Math.max(0,r*r*.43-(k*r*.24)**2)));x.stroke()}
+  x.fillStyle='#3a2a1a';x.beginPath();x.arc(0,0,r*.13,0,7);x.fill();if(gi){x.restore();return}
   x.strokeStyle='#3a2a1a';x.lineWidth=1.8*s;x.beginPath();x.moveTo(0,-r*.82);x.quadraticCurveTo(r*.3,-r*1.2,r*.15,-r*1.45);x.stroke();const fl=.7+.3*Math.sin(T*30+px);x.fillStyle='#ffd23f';x.beginPath();x.arc(r*.15,-r*1.5,3.4*s*fl,0,7);x.fill();x.fillStyle='#fff6c0';x.beginPath();x.arc(r*.15,-r*1.5,1.5*s,0,7);x.fill();x.restore()};
  /* ---------- climbers view ---------- */
  const VHW=window.__captVH||440;let camX=500;/* world height shown */
@@ -229,13 +262,14 @@ window.__GP['capt']=function(c){
   x.drawImage(tower.c,LX(tower.X0),LY(tower.H1),tower.w*S1,tower.h*S1);
   const ce=capE();wheel(LX(500),LY(CAPY+60),15*S1,ship.a*PI/180*8,!ce);
   if(!ce){x.font=`900 ${16*S1}px Fredoka,system-ui`;x.textAlign='center';x.fillStyle='#ffd23f';x.strokeStyle='#0b0826';x.lineWidth=3;const yy=LY(CAPY+100)+Math.sin(T*4)*3*S1;x.strokeText('⬇ ההגה ריק!',LX(500),yy);x.fillText('⬇ ההגה ריק!',LX(500),yy)}
-  for(const b of barrels)barrelDraw(LX(b.x),LY(b.h+17),S1,b.rot);
+  for(const b of barrels)barrelDraw(LX(b.x),LY(b.h+(b.g?23:17)),S1*(b.g?1.35:1),b.rot,b.g);
   for(const e of P){let px=LX(e.x),py=LY(e.h);if(e.cap){px=LX(500);py=LY(CAPY)}
    if(e.imm>0&&!e.cap&&Math.sin(T*30)>0)x.globalAlpha=.5;drawMonkey(e,px,py,.38*S1,e.cap?1:e.face);x.globalAlpha=1;
+   if(puT>0&&!e.cap){x.font=`${15*S1}px system-ui`;x.textAlign='center';x.fillText(puK==='f'?'⚡':'🐌',px+16*S1,py-40*S1)}
    if(e.stun>0){x.font=`${14*S1}px system-ui`;x.textAlign='center';x.fillText('💫',px,py-66*S1)}
    const lb=(NAMES[e.pi]||'')+(e.cap?' ⚓':''),ly=py-(e.pi===0?80:70)*S1;x.font=`700 ${13*S1}px Fredoka,sans-serif`;x.textAlign='center';x.lineWidth=3;x.strokeStyle='#0b0826';x.fillStyle=e.col;x.strokeText(lb,px,ly);x.fillText(lb,px,ly);
    if(e.pi===0&&!e.cap){const by=py-(94+Math.sin(T*6)*2)*S1;x.fillStyle=e.col;x.strokeStyle='#fff';x.lineWidth=2;x.beginPath();x.moveTo(px,by+9*S1);x.lineTo(px-7*S1,by);x.lineTo(px+7*S1,by);x.closePath();x.fill();x.stroke()}}
-  for(const f of fx)if(f.k==='poof'){const u=f.t/.6,px=LX(f.x),py=LY(f.h);x.save();x.globalAlpha=1-u;x.fillStyle='#ffe066';x.strokeStyle='#e0601a';x.lineWidth=2;x.beginPath();for(let i=0;i<16;i++){const a=i*PI/8,r=(i%2?14:30)*S1*(.6+u);x.lineTo(px+Math.cos(a)*r,py+Math.sin(a)*r)}x.closePath();x.fill();x.stroke();
+  for(const f of fx)if(f.k==='bonk'){const u=f.t/.6,px=LX(f.x),py=LY(f.h)-u*20*S1;x.globalAlpha=1-u;x.font=`900 ${15*S1}px Fredoka,sans-serif`;x.textAlign='center';x.fillStyle='#ffd23f';x.strokeStyle='#5a3416';x.lineWidth=3;x.strokeText('BONK!',px,py);x.fillText('BONK!',px,py);x.globalAlpha=1}else if(f.k==='poof'){const u=f.t/.6,px=LX(f.x),py=LY(f.h);x.save();x.globalAlpha=1-u;x.fillStyle='#ffe066';x.strokeStyle='#e0601a';x.lineWidth=2;x.beginPath();for(let i=0;i<16;i++){const a=i*PI/8,r=(i%2?14:30)*S1*(.6+u);x.lineTo(px+Math.cos(a)*r,py+Math.sin(a)*r)}x.closePath();x.fill();x.stroke();
    x.fillStyle='#ccc';for(let i=0;i<5;i++){const a=i*1.3;x.beginPath();x.arc(px+Math.cos(a)*36*S1*u*1.3,py+Math.sin(a)*24*S1*u-10*S1*u,7*S1*(1-u*.5),0,7);x.fill()}
    x.font=`900 ${13*S1}px Fredoka,sans-serif`;x.textAlign='center';x.fillStyle='#ff4a2a';x.strokeStyle='#fff';x.lineWidth=3;x.strokeText('POOF!',px,py+4*S1);x.fillText('POOF!',px,py+4*S1);x.restore()}
   x.restore()};
@@ -255,22 +289,47 @@ window.__GP['capt']=function(c){
    x.strokeStyle='#e9fbff';x.lineWidth=6*S;x.beginPath();x.moveTo(px+6*S,py-w);x.quadraticCurveTo(px+40*S,py,px+6*S,py+w);x.stroke();
    if(!mini){x.fillStyle='#fff';const n=Math.max(3,Math.round(q.w/22));for(let i=0;i<=n;i++){const u=i/n,yy=py-w+2*w*u,xx=px+6*S+34*S*(1-(2*u-1)*(2*u-1))*.5+Math.sin(T*3+i)*2*S;x.beginPath();x.arc(xx+4*S,yy,5*S,PI*.5,PI*1.5,true);x.fill()}
     x.globalAlpha=.8;x.font=`900 ${15*S}px system-ui`;x.textAlign='center';x.fillText(q.s>0?'⬇':'⬆',px-6*S,py+5*S);x.globalAlpha=1}});
+  near(PU,x0-40,x1+40,(q,qx)=>{if(got.has(Math.round(qx)))return;const px=SX(qx),py=SY(q.y)+Math.sin(T*3+qx)*2*S,z=20*S;x.save();x.translate(px,py);x.rotate(Math.sin(T*1.7+qx)*.15);x.fillStyle='#ffffff66';x.beginPath();x.arc(0,0,z*1.5,0,7);x.fill();x.fillStyle='#c8862e';x.strokeStyle='#5a3416';x.lineWidth=Math.max(1,2*S);x.fillRect(-z,-z,2*z,2*z);x.strokeRect(-z,-z,2*z,2*z);x.beginPath();x.moveTo(-z,-z);x.lineTo(z,z);x.moveTo(z,-z);x.lineTo(-z,z);x.stroke();
+   x.fillStyle='#ffd23f';x.strokeStyle='#0b0826';x.lineWidth=Math.max(2,3*S);x.font=`900 ${26*S}px Fredoka,system-ui`;x.textAlign='center';x.textBaseline='middle';x.strokeText('?',0,1*S);x.fillText('?',0,1*S);x.textBaseline='alphabetic';x.restore()});
   near(OB,x0-60,x1+60,(q,qx)=>{const px=SX(qx),py=SY(q.y);if(q.big){x.fillStyle='#5fd0d6';x.beginPath();x.arc(px,py,(q.r+10)*S,0,7);x.fill();x.fillStyle='#f2d58c';x.beginPath();x.arc(px,py,q.r*S,0,7);x.fill();rock(px-q.r*.2*S,py+q.r*.1*S,q.r*.62,q.v,S);x.fillStyle='#5cb85a';x.beginPath();x.arc(px+q.r*.15*S,py-q.r*.2*S,q.r*.5*S,0,7);x.fill();if(!mini)palm(px+q.r*.2*S,py-q.r*.25*S,30*S,q.v)}else rock(px,py,q.r,q.v,S)});
   return{SX,SY}};
  const drawShip=(SX,SY,S,ce)=>{const px=SX(ship.x),py=SY(ship.y);x.save();x.translate(px,py);x.rotate(ship.a*PI/180);
   x.strokeStyle='#ffffffaa';x.lineWidth=3*S;x.beginPath();x.moveTo(-28*S,-9*S);x.quadraticCurveTo(-70*S,-22*S,-120*S,-36*S);x.moveTo(-28*S,9*S);x.quadraticCurveTo(-70*S,22*S,-120*S,36*S);x.stroke();
-  if(prot>0&&ce&&Math.sin(T*20)>0)x.globalAlpha=.55;
+  if(prot>0&&ce&&Math.sin(T*16)>0)x.globalAlpha=.3;/* user 22:09: a new captain's ship just blinks while protected, no text */
   x.fillStyle='#8a5a2b';x.strokeStyle='#3a2210';x.lineWidth=2*S;x.beginPath();x.moveTo(36*S,0);x.quadraticCurveTo(24*S,-14*S,-6*S,-13*S);x.lineTo(-28*S,-11*S);x.quadraticCurveTo(-33*S,0,-28*S,11*S);x.lineTo(-6*S,13*S);x.quadraticCurveTo(24*S,14*S,36*S,0);x.fill();x.stroke();
   x.fillStyle='#c99a5e';x.beginPath();x.moveTo(28*S,0);x.quadraticCurveTo(18*S,-9*S,-6*S,-9*S);x.lineTo(-24*S,-8*S);x.lineTo(-24*S,8*S);x.lineTo(-6*S,9*S);x.quadraticCurveTo(18*S,9*S,28*S,0);x.fill();
   x.strokeStyle='#a8743c';x.lineWidth=1*S;for(let k=-6;k<=6;k+=4){x.beginPath();x.moveTo(-23*S,k*S);x.lineTo(20*S,k*S*.8);x.stroke()}
   x.strokeStyle='#5a3416';x.lineWidth=2.5*S;x.beginPath();x.moveTo(6*S,-16*S);x.lineTo(6*S,16*S);x.stroke();x.fillStyle='#3a2210';x.beginPath();x.arc(6*S,0,3.5*S,0,7);x.fill();
   x.fillStyle=ce?ce.col:'#f3e6c0';x.beginPath();x.moveTo(-20*S,0);x.lineTo(-34*S,-6*S);x.lineTo(-34*S,6*S);x.closePath();x.fill();
   if(ce){x.fillStyle=ce.col;x.strokeStyle='#fff';x.lineWidth=1.5*S;x.beginPath();x.arc(-15*S,0,5*S,0,7);x.fill();x.stroke()}
-  x.globalAlpha=1;if(prot>0&&ce){x.strokeStyle='#8fe0ff';x.lineWidth=2.5*S;x.globalAlpha=.6+.3*Math.sin(T*12);x.beginPath();x.ellipse(0,0,46*S,26*S,0,0,7);x.stroke();x.globalAlpha=1}
+  x.globalAlpha=1;
   x.restore()};
  const drawCapt=()=>{S2=Math.min(H/560,W/1000);const ce=capE();
   const cx0=ship.x-W*.3/S2;camY2+=(ship.y-camY2)*.08;const {SX,SY}=drawSea(cx0,camY2,S2,W,H,false);drawShip(SX,SY,S2*1.25,ce)};
  let camY2=ship.y;
+ const krDraw=()=>{const k=KR,S=Math.min(H/(2*KHW+90),W/900),cx0=k.x-W*.28/S,SX=v=>(v-cx0)*S,SY=v=>v*S+H/2;
+  x.fillStyle='#123a5a';x.fillRect(0,0,W,H);const gr=x.createLinearGradient(0,0,W,0);gr.addColorStop(0,'#2a0f3a');gr.addColorStop(.35,'#0f3f66');gr.addColorStop(1,'#145a80');x.fillStyle=gr;x.fillRect(0,SY(-KHW),W,2*KHW*S);
+  x.strokeStyle='#5fb4d8';x.globalAlpha=.4;x.lineWidth=1.5;x.beginPath();const g0=Math.floor((cx0-40)/90)*90;for(let gx=g0;gx<cx0+W/S+90;gx+=90)for(let gy=-KHW+30;gy<KHW;gy+=70){const px=SX(gx+((gy*7)%45)),py=SY(gy);x.moveTo(px-12*S,py);x.quadraticCurveTo(px,py-6*S,px+12*S,py)}x.stroke();x.globalAlpha=1;
+  /* dark rocky walls */
+  for(const sd of[-1,1]){x.fillStyle='#2b2630';x.beginPath();x.moveTo(0,sd<0?0:H);for(let px=0;px<=W+30;px+=30){const v=cx0+px/S,j=Math.abs(Math.sin(Math.floor(v/30)*12.9898+sd)*43758.5)%1;x.lineTo(px,SY(sd*(KHW+4+j*16)))}x.lineTo(W+30,sd<0?0:H);x.closePath();x.fill();x.strokeStyle='#5a5060';x.lineWidth=2;x.stroke()}
+  /* rocks and tentacles */
+  for(const q of k.ob){const px=SX(q.x);if(px<-80||px>W+80)continue;const py=SY(krObY(q));
+   if(q.tent){const by=SY(q.y+Math.sign(q.y||1)*(KHW+20)*0)+0,base=SY(Math.sign(q.y-krObY(q))*0+(q.y>0?KHW:-KHW));x.strokeStyle='#7a2d86';x.lineCap='round';x.lineWidth=q.r*1.6*S;x.beginPath();x.moveTo(px+Math.sin(T*3+q.ph)*10*S,base);x.quadraticCurveTo(px+Math.sin(T*2+q.ph)*30*S,(base+py)/2,px,py);x.stroke();x.lineWidth=q.r*1.1*S;x.strokeStyle='#a447b4';x.stroke();
+    x.fillStyle='#f0b8f4';for(let i=0;i<4;i++){const u=.25+i*.2,yy=base+(py-base)*u;x.beginPath();x.arc(px+3*S,yy,2.4*S,0,7);x.fill()}x.fillStyle='#a447b4';x.beginPath();x.arc(px,py,q.r*.8*S,0,7);x.fill()}
+   else rock(px,py,q.r,Math.floor(q.ph*3)%4,S)}
+  /* the giant rock with the trident at the end */
+  {const px=SX(KLEN+120),py=SY(0),R=110*S;if(px<W+R*1.5){x.fillStyle='#6f6672';x.strokeStyle='#2a242c';x.lineWidth=4*S;x.beginPath();x.moveTo(px-R,py+R*.9);x.lineTo(px-R*.8,py-R*.5);x.lineTo(px-R*.2,py-R);x.lineTo(px+R*.6,py-R*.75);x.lineTo(px+R,py+R*.2);x.lineTo(px+R*.5,py+R);x.closePath();x.fill();x.stroke();
+    x.save();x.translate(px-R*.1,py-R*.2);x.rotate(-.3);x.scale(S,S);x.shadowColor='#3cf0ff';x.shadowBlur=16+8*Math.sin(T*5);x.lineCap='round';x.lineJoin='round';
+    const tri=()=>{x.beginPath();x.moveTo(0,40);x.lineTo(0,-62);x.moveTo(-22,-58);x.quadraticCurveTo(-22,-40,0,-38);x.quadraticCurveTo(22,-40,22,-58);x.stroke();for(const tx of[-22,0,22]){x.beginPath();x.moveTo(tx-6,tx?-56:-60);x.lineTo(tx,tx?-74:-80);x.lineTo(tx+6,tx?-56:-60);x.closePath();x.fill();x.stroke()}};
+    x.strokeStyle='#8a6a00';x.fillStyle='#ffd23f';x.lineWidth=9;tri();x.shadowBlur=0;x.strokeStyle='#ffd23f';x.lineWidth=5;tri();x.fillStyle='#3cf0ff';x.beginPath();x.arc(0,-38,4,0,7);x.fill();x.restore()}}
+  /* the kraken chasing from behind */
+  {const kx=Math.min(SX(k.x)-W*.2,W*.05)-Math.sin(T*1.7)*8,ky=H/2+Math.sin(T*1.3)*14*S,R=Math.min(H*.3,95*S);x.fillStyle='#7a2d86';for(let i=0;i<5;i++){const a=-1+i*.5;x.save();x.translate(kx,ky);x.rotate(a+Math.sin(T*3+i)*.15);x.beginPath();x.ellipse(R*1.05,0,R*.95,R*.13,0,0,7);x.fill();x.restore()}
+   x.fillStyle='#8e379b';x.beginPath();x.ellipse(kx-R*.35,ky,R*.75,R*.62,0,0,7);x.fill();x.strokeStyle='#4a1550';x.lineWidth=3;x.stroke();
+   for(const sd of[-1,1]){x.fillStyle='#fff6b0';x.beginPath();x.ellipse(kx+R*.05,ky+sd*R*.25,R*.13,R*.1,0,0,7);x.fill();x.fillStyle='#1a0a1a';x.beginPath();x.ellipse(kx+R*.1,ky+sd*R*.25,R*.045,R*.08,0,0,7);x.fill()}}
+  /* my ship */
+  const sx=ship.x,sy=ship.y;ship.x=k.x;ship.y=k.y;drawShip(v=>SX(v),v=>SY(v),S*1.25,capE());ship.x=sx;ship.y=sy;
+  /* progress bar to the trident */
+  const bw=Math.min(300,W*.4),bx=W/2-bw/2,by=H-22;x.fillStyle='#0b0826aa';x.beginPath();x.roundRect(bx,by,bw,10,5);x.fill();x.fillStyle='#7fe9ff';x.beginPath();x.roundRect(bx,by,bw*cl(k.x/KLEN,0,1),10,5);x.fill();x.font='16px system-ui';x.textAlign='center';x.fillText('🔱',bx+bw+14,by+10)};
  /* ---------- small windows (#3) ---------- */
  const miniShip=(mx,my,mw,mh)=>{x.save();x.beginPath();x.roundRect(mx,my,mw,mh,8);x.clip();x.translate(mx,my);const S=mh/600,ce=capE();const {SX,SY}=drawSea(ship.x-mw*.3/S,ship.y,S,mw,mh,true);drawShip(SX,SY,S*1.6,ce);x.restore();
   x.strokeStyle='#fff';x.lineWidth=2.5;x.beginPath();x.roundRect(mx,my,mw,mh,8);x.stroke();x.font='700 10px Fredoka,system-ui';x.textAlign='left';x.fillStyle='#fff';x.strokeStyle='#0b0826';x.lineWidth=3;const t=ce?'⚓ '+NAMES[ce.pi]:'🚢 אין קברניט';x.strokeText(t,mx+6,my+mh-6);x.fillText(t,mx+6,my+mh-6)};
@@ -287,16 +346,17 @@ window.__GP['capt']=function(c){
    const bx=W/2,bw=Math.min(400,W*.52),by2=TOP+26,fz=Math.min(17,W*.022);x.fillStyle='#0b2a44cc';x.beginPath();x.roundRect(bx-bw/2,by2,bw,30,10);x.fill();x.direction='rtl';txt(`⚓ זמן קברניט: ${fmt(me.capT)}`,bx+bw/2-12,by2+21,fz,'#fff','right');txt(`מהירות: ${'x'+ship.m.toFixed(1)}`,bx-bw/2+12,by2+21,fz,'#ffd23f','left');x.direction='ltr';
    const R=Math.min(58,H*.15);wheel(W/2,H-R*.95,R,ship.a*PI/180*9,false);
    for(const sd of[-1,1]){const ax=W/2+sd*(R*1.9+Math.min(120,W*.16)),ay=H-R*.8,on=sd<0?(steerT.l||keys.ArrowLeft||keys.KeyA):(steerT.r||keys.ArrowRight||keys.KeyD);x.save();x.translate(ax,ay);x.scale(sd,1);x.globalAlpha=on?.9:.4;x.fillStyle='#eaf6ff';x.strokeStyle='#5a7a99';x.lineWidth=2;x.beginPath();x.moveTo(34,0);x.lineTo(6,-24);x.lineTo(6,-11);x.lineTo(-30,-11);x.lineTo(-30,11);x.lineTo(6,11);x.lineTo(6,24);x.closePath();x.fill();x.stroke();x.restore()}x.globalAlpha=1;
-   if(prot>0)txt(`🛡️ מוגן ${prot.toFixed(1)}`,W/2,TOP+80,20,'#8fe0ff');
-   if(T-capChgT<3.5)txt(PH?'לחצו בצד ימין או שמאל כדי לסובב את ההגה':'← → כדי לסובב את ההגה',W/2,H*.3,Math.min(20,W*.028),'#fff')}
+   
+   if(T-capChgT<3.5)txt(PH?'לחצו בצד ימין או שמאל כדי לסובב את ההגה':'← → כדי לסובב את ההגה',W/2,TOP+84,Math.min(20,W*.028),'#fff')}
   else{miniShip(mx,my,mw,mh);
    if(!ce)txt('ההגה ריק! טפסו למעלה ⬆',W/2,TOP+44,Math.min(20,W*.026),'#ffd23f');else txt(`⚓ ${NAMES[ce.pi]} בהגה · ${fmt(ce.capT)}`,W/2,TOP+44,Math.min(18,W*.024),ce.col);
    if(warnT>0&&Math.sin(T*10)>-.3)txt(warnTxt,W/2,TOP+74,Math.min(22,W*.03),'#ffb03a');
    if(Math.abs(tilt)>3){const a=tilt*.45*PI/180;x.save();x.translate(W-70,H*.42);x.strokeStyle='#fff';x.lineWidth=3;x.globalAlpha=.8;x.beginPath();x.arc(0,0,24,PI+.2,TAU-.2);x.stroke();x.rotate(a);x.strokeStyle='#ffd23f';x.lineWidth=4;x.beginPath();x.moveTo(0,0);x.lineTo(0,-22);x.stroke();x.restore();txt(tilt>0?'נוטה ימינה':'נוטה שמאלה',W-70,H*.42+18,12,'#fff')}}
+  if(puT>0)txt(`${puK==='f'?'⚡ כולם מהירים':'🐌 כולם איטיים'} · ${Math.ceil(puT)}`,W/2,H-24,Math.min(20,W*.026),puK==='f'?'#ffe066':'#9fd8ff');
   if(toast){x.globalAlpha=Math.min(1,toast.t*2);txt(toast.txt,W/2,H*.5,Math.min(26,W*.034),toast.col);x.globalAlpha=1}
   if(phase==='cd'){x.fillStyle='#0b0826aa';x.fillRect(0,H*.3,W,H*.3);txt('מרוץ הקברניט',W/2,H*.43,Math.min(44,H*.1),'#fff');txt('טפסו להגה! מי שהכי הרבה זמן קברניט מנצח',W/2,H*.53,Math.min(20,H*.05),'#ffd23f')}};
  const draw=()=>{x.setTransform(dpr,0,0,dpr,0,0);if(shake>0){x.translate((Math.random()-.5)*14*shake/.5,(Math.random()-.5)*14*shake/.5)}
-  if(P[0].cap)drawCapt();else drawClimb();x.setTransform(dpr,0,0,dpr,0,0);hud()};
+  if(P[0].cap)(KR?krDraw:drawCapt)();else drawClimb();x.setTransform(dpr,0,0,dpr,0,0);hud()};
  const fit=()=>{W=A.clientWidth;H=A.clientHeight;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);tower=null;buildBg();homeS();homeJ()};fit();
  /* ---------- finish ---------- */
  const liveCards=()=>{if(!c.live)return;for(const e of P)c.live(`<span class="shl">⚓ ${fmt(e.capT)}</span>`,e.pi)};
@@ -309,37 +369,42 @@ window.__GP['capt']=function(c){
  /* ---------- network ---------- */
  const netSt=e=>({x:Math.round(e.x),h:Math.round(e.h),vx:Math.round(e.vx),f:e.face,o:e.on,st:e.stun>0?1:0,im:e.imm>0?1:0,ct:Math.round(e.capT*10)/10,bf:e.best});
  let netT=0;const shipMine=()=>{const ce=capE();return ce?own(ce):HOST};
- const netSend=()=>{if(!LV)return;const o=netSt(P[0]);if(HOST){o.hs=1;o.cs=capS;o.cq=capQ;o.B={};for(let i=1;i<4;i++)if(!LV.real(i))o.B[gs(i)]=netSt(P[i]);o.bl=barrels.map(b=>[b.id,Math.round(b.x),Math.round(b.h)])}
+ const netSend=()=>{if(!LV)return;const o=netSt(P[0]);if(HOST){o.hs=1;o.cs=capS;o.cq=capQ;o.B={};for(let i=1;i<4;i++)if(!LV.real(i))o.B[gs(i)]=netSt(P[i]);o.bl=barrels.map(b=>[b.id,b.g,Math.round(b.x),Math.round(b.h)])}
   if(shipMine()){o.so=1;o.bx=Math.round(ship.x*10)/10;o.by=Math.round(ship.y*10)/10;o.ba=Math.round(ship.a*10)/10;o.bm=+ship.m.toFixed(2);o.bp=+prot.toFixed(1)}LV.pos(o)};
  const hostJ=()=>{for(let j=1;j<4;j++)if(LV.real(j)){const g=LV.ghost(j);if(g&&g.hs&&g.age<4000)return j}return -1};
  const netApply=e=>{const g=LV.ghost(e.pi);if(!g||g.age>5000)return;if(!e.cap){e.x=g.x;e.h=g.h;e.vx=g.vx||0;e.face=g.f||1;e.on=g.o==null?0:g.o;e.stun=g.st?.2:0;e.imm=g.im?.2:0}e.best=Math.max(e.best,g.bf|0)};
  let lastCq=0;
  const netRead=()=>{const hj=hostJ();const hg=hj>=0?LV.ghost(hj):null;
   if(hg&&!HOST){if(hg.cq>capQ&&hg.cs!==capS)applyCap(hg.cs,hg.cq,hg.cs<0?'crash':'new');
-   if(hg.bl){const seen=new Set();for(const [id,bx,bh] of hg.bl){seen.add(id);let b=barrels.find(q=>q.id===id);if(!b&&id>bId){bId=id;spawnB(id);b=barrels[barrels.length-1];b.x=bx;b.h=bh;b.on=-1;b.vh=0;b.vx=0}if(b){const dx=bx-b.x,dh=bh-b.h;if(Math.abs(dx)>3||Math.abs(dh)>3){b.cx=dx*.5;b.ch=dh*.5}}}const mx=Math.max(0,...hg.bl.map(q=>q[0]));barrels=barrels.filter(b=>b.id>mx||seen.has(b.id))}}
+   if(hg.bl){const seen=new Set();for(const [id,bg,bx,bh] of hg.bl){seen.add(id);let b=barrels.find(q=>q.id===id);if(!b&&id>bId){bId=id;spawnB(id,bg);b=barrels[barrels.length-1];b.x=bx;b.h=bh;b.on=-1;b.vh=0;b.vx=0}if(b){const dx=bx-b.x,dh=bh-b.h;if(Math.abs(dx)>3||Math.abs(dh)>3){b.cx=dx*.5;b.ch=dh*.5}}}const mx=Math.max(0,...hg.bl.map(q=>q[0]));barrels=barrels.filter(b=>b.id>mx||seen.has(b.id))}}
   if(!shipMine()){const ce=capE();let g=null;if(ce&&LV.real(ce.pi))g=LV.ghost(ce.pi);else g=hg;if(g&&g.so&&g.bx!=null){ship.x=g.bx;ship.y=g.by;ship.a=g.ba;ship.m=g.bm||1;prot=g.bp||0}
    if(HOST&&ce&&LV.real(ce.pi)){const gg=LV.ghost(ce.pi);if(!gg||gg.age>3500)crash()}}};
  if(LV)LV.onMsg((j,ty,d)=>{if(!d||ended)return;
-  if(ty==='bs'){if(!barrels.some(b=>b.id===d.id)){spawnB(d.id);bId=Math.max(bId,d.id)}}
+  if(ty==='gh'){const e=P[LV.loc(d.v)];if(e&&!own(e)){e.kb=.6;fx.push({k:'bonk',x:e.x,h:e.h+40,t:0})}}
+  else if(ty==='bs'){if(!barrels.some(b=>b.id===d.id)){spawnB(d.id,d.g);bId=Math.max(bId,d.id)}}
   else if(ty==='bx'){const b=barrels.find(q=>q.id===d.id);if(b)boomB(b);const e=P[LV.loc(d.v)];if(e&&!own(e)){e.stun=.3;e.kb=.6}}
   else if(ty==='cl'){if(HOST&&phase==='play')grant(d.s)}
   else if(ty==='cp'){if(d.q>capQ){applyCap(d.s,d.q,'new')}}
-  else if(ty==='cr'){if(d.q>capQ)applyCap(-1,d.q,'crash')}});
+  else if(ty==='cr'){if(d.q>capQ)applyCap(-1,d.q,'crash')}
+  else if(ty==='pu'){if(!got.has(d.x))applyPU(d.k,d.x)}});
  /* ---------- main loop ---------- */
  const frame=now=>{if(!c.alive()){off();return}if(FPS&&now-lastD<1000/FPS-3){requestAnimationFrame(frame);return}lastD=now;const dr=Math.min(.05,(now-last)/1000),NS=dr>.026?2:1,dt=dr/NS;last=now;
   if(A.clientWidth>0&&A.clientHeight>0&&(Math.round(A.clientWidth*dpr)!==cv.width||Math.round(A.clientHeight*dpr)!==cv.height))fit();
   if(!ended){pt+=dr;if(phase==='cd'&&pt>=1.6){phase='play';pt=0;SFX.go&&SFX.go()}
-   for(let sub=0;sub<(window.__captFast||1)*NS&&phase==='play';sub++){T+=dt;left-=dt;shake=Math.max(0,shake-dt);prot=Math.max(0,prot-dt);warnT=Math.max(0,warnT-dt);if(toast){toast.t-=dt;if(toast.t<=0)toast=null}
+   for(let sub=0;sub<(window.__captFast||1)*NS&&phase==='play';sub++){T+=dt;left-=dt;shake=Math.max(0,shake-dt);prot=Math.max(0,prot-dt);puT=Math.max(0,puT-dt);warnT=Math.max(0,warnT-dt);if(toast){toast.t-=dt;if(toast.t<=0)toast=null}
     if(LV)netRead();
     const ce=capE();
     /* ship */
     if(shipMine()){if(ce){capRun+=dt;ship.m=Math.min(2.2,1+.07*Math.floor(capRun/5));/* faster every 5 s at the wheel */
-      const st=ce.pi===0&&!window.__captAuto?mySteer():botSteer(dt);if(ce.pi===0&&!window.__captAuto){tapLeft+=steerTap;steerTap=0}stepShip(dt,true,st)}else{ship.m=1;stepShip(dt,true,null)}}
+      const st=ce.pi===0&&!window.__captAuto?mySteer():botSteer(dt);if(ce.pi===0&&!window.__captAuto){tapLeft+=steerTap;steerTap=0}if(KR&&ce.pi===0)krStep(dt,window.__captKrSt!=null?window.__captKrSt(KR):st);else stepShip(dt,true,st)}else{ship.m=1;stepShip(dt,true,null)}}
     else{steerTap=0}
     tilt+=((ce?ship.a:0)-tilt)*Math.min(1,dt*6);
     if(ce)ce.capT+=dt;
+    if(ce&&ce.pi===0&&phase==='play'){AC.term+=dt;if(AC.term>=30)ua('capt_light');if(ce.capT>=60)ua('capt_king');
+     if(Math.abs(ship.a)<=5){AC.steady+=dt;if(AC.steady>=15)ua('capt_steady')}else AC.steady=0;
+     let inW=false;near(WH,ship.x-80,ship.x+80,(q,qx)=>{if(Math.hypot(qx-ship.x,q.y-ship.y)<q.r)inW=true});if(AC.inWh&&!inW&&++AC.wh>=3)ua('capt_whirl');AC.inWh=inW}
     /* warning for climbers: a wave or whirlpool will reach the ship soon, or a strong lean */
-    if(ce){let w='';const ahead=150*ship.m*1.3;near(WV,ship.x,ship.x+ahead,(q)=>{if(Math.abs(q.y-ship.y)<q.w+40)w='⚠️ גל מתקרב! הספינה תיטה'});near(WH,ship.x,ship.x+ahead+60,(q)=>{if(Math.abs(q.y-ship.y)<q.r+30)w='⚠️ מערבולת מתקרבת!'});if(!w&&Math.abs(ship.a)>14)w='⚠️ הספינה נוטה חזק!';if(w){warnT=.3;warnTxt=w}}
+    if(ce){let w='';const ahead=SV*ship.m*1.3;near(WV,ship.x,ship.x+ahead,(q)=>{if(Math.abs(q.y-ship.y)<q.w+40)w='⚠️ גל מתקרב! הספינה תיטה'});near(WH,ship.x,ship.x+ahead+60,(q)=>{if(Math.abs(q.y-ship.y)<q.r+30)w='⚠️ מערבולת מתקרבת!'});if(!w&&Math.abs(ship.a)>14)w='⚠️ הספינה נוטה חזק!';if(w){warnT=.3;warnTxt=w}}
     /* barrels: the host makes them, everyone rolls them */
     if(HOST){bT-=dt;if(bT<=0){bT=ce?rnd(1,2):rnd(2.5,3);if(SUN)bT*=.85;bId++;spawnB(bId);if(LV)LV.msg('bs',{id:bId})}}
     barrels=barrels.filter(b=>stepB(b,dt));
