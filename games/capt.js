@@ -21,7 +21,7 @@ window.__GP['capt']=function(c){
  const slopeAt=(i,px)=>{const p=POLY[i];for(let k=0;k<p.length-1;k++){const a=p[k],b=p[k+1];if(px<=b[0])return(b[1]-a[1])/(b[0]-a[0]||1)}return 0};
  const RAMP=[{x:48,j:1},{x:952,j:-1},{x:48,j:1},{x:952,j:-1}];/* ramp top spot per floor and the way to jump */
  const G=1500,JV=595,WALK=190,BV=(SUN?165:145)*(window.__captBV||1);
- const STARTX=[905,870,835,800];
+ const STARTX=[880,880,880,880];/* user 2026-12-21 23:04: everyone starts at the same spot (players can't touch each other) */
  /* ---------- sea course (periodic, the same on every phone) ---------- */
  const L=12000,HW=200,p1=srnd(0,TAU),p2=srnd(0,TAU),p3=srnd(0,TAU);
  const cyF=v=>200*Math.sin(TAU*v/L+p1)+60*Math.sin(3*TAU*v/L+p2),safeF=v=>cyF(v)+70*Math.sin(4*TAU*v/L+p3);
@@ -102,7 +102,7 @@ window.__GP['capt']=function(c){
  const fmt=t=>{t=Math.max(0,Math.floor(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
  const say=(txt,col)=>{toast={txt,col:col||'#fff',t:2.2}};
  const floorOf=e=>{let b=0;for(let i=0;i<5;i++)if(e.h>=POLY[i][1][1]-30)b=i;return b};
- const toStart=e=>{e.cap=false;e.x=STARTX[gs(e.pi)&3]+rnd(-10,10);e.h=0;e.on=0;e.vx=0;e.vh=0;e.stun=0;e.imm=1.2;e.face=-1;e.drop=0};
+ const toStart=e=>{e.cap=false;e.x=STARTX[gs(e.pi)&3];e.h=0;e.on=0;e.vx=0;e.vh=0;e.stun=0;e.imm=1.2;e.face=-1;e.drop=0};
  /* captain changes (the host decides who gets the wheel; everyone applies) */
  const applyCap=(s,q,why)=>{const old=capE();capQ=q;capChgT=T;if(old&&(s<0||gs(old.pi)!==s)){if(own(old))toStart(old);else old.cap=false;if(old.pi===0){KR=null;say(why==='kr'?'🔱 השגת את הקלשון של נפטון! חזרה לסיפון':why==='crash'?'💥 התנגשת! חזרה להתחלה':'⚓ הדיחו אותך מההגה! חזרה להתחלה',why==='kr'?'#7fe9ff':'#ff8a8a');showCtl(true)}}
   capS=s;capRun=0;const ne=capE();if(ne){/* user 2026-12-21 21:03: everyone else on the top floor is thrown to the start of the floor below */
@@ -265,7 +265,7 @@ window.__GP['capt']=function(c){
   const ce=capE();wheel(LX(500),LY(CAPY+60),15*S1,ship.a*PI/180*8,!ce);
   if(!ce){x.font=`900 ${16*S1}px Fredoka,system-ui`;x.textAlign='center';x.fillStyle='#ffd23f';x.strokeStyle='#0b0826';x.lineWidth=3;const yy=LY(CAPY+100)+Math.sin(T*4)*3*S1;x.strokeText('⬇ ההגה ריק!',LX(500),yy);x.fillText('⬇ ההגה ריק!',LX(500),yy)}
   for(const b of barrels)barrelDraw(LX(b.x),LY(b.h+(b.g?23:17)),S1*(b.g?1.35:1),b.rot,b.g);
-  for(const e of P){let px=LX(e.x),py=LY(e.h);if(e.cap){px=LX(500);py=LY(CAPY)}
+  for(const e of [P[1],P[2],P[3],P[0]]){/* my own monkey drawn last = in front */let px=LX(e.x),py=LY(e.h);if(e.cap){px=LX(500);py=LY(CAPY)}
    if(e.imm>0&&!e.cap&&Math.sin(T*30)>0)x.globalAlpha=.5;drawMonkey(e,px,py,.38*S1,e.cap?1:e.face);x.globalAlpha=1;
    if(puT>0&&!e.cap){x.font=`${15*S1}px system-ui`;x.textAlign='center';x.fillText(puK==='f'?'⚡':'🐌',px+16*S1,py-40*S1)}
    if(e.stun>0){x.font=`${14*S1}px system-ui`;x.textAlign='center';x.fillText('💫',px,py-66*S1)}

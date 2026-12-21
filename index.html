@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><style id="landRotCss">#rot,#rot.show,.rotL,.rotP,body.wide .rotL{display:none!important}
 @media (orientation:portrait) and (pointer:coarse){html{overflow:hidden!important;height:100%;overscroll-behavior:none}
-html body{position:fixed!important;top:0!important;left:0!important;margin:0!important;width:100vh!important;width:100dvh!important;height:100vw!important;overflow:hidden!important;transform-origin:0 0!important;transform:translateX(100vw) rotate(90deg)!important}}</style>
+html body{position:fixed!important;top:0!important;left:0!important;margin:0!important;width:100vh!important;width:100dvh!important;width:var(--rotW,100dvh)!important;height:100vw!important;height:var(--rotH,100vw)!important;overflow:hidden!important;transform-origin:0 0!important;transform:translateX(var(--rotH,100vw)) rotate(90deg)!important}
+html body.wide #app#app{position:fixed!important;inset:auto!important;left:var(--rsT,0px)!important;right:var(--rsB,0px)!important;top:var(--rsR,0px)!important;bottom:var(--rsL,0px)!important;width:auto!important;height:auto!important}}</style>
 <script id="landRot">/* always landscape: while the phone is upright the page is turned 90deg; make everything see landscape */
 (()=>{const MM=window.matchMedia.bind(window),mq=MM('(orientation:portrait) and (pointer:coarse)');const on=()=>mq.matches;window.ROT90=on;
  const VW=()=>document.documentElement.clientWidth||screen.width;
@@ -35,10 +36,15 @@ html body{position:fixed!important;top:0!important;left:0!important;margin:0!imp
   for(const sh of document.styleSheets){const id=sh.ownerNode&&sh.ownerNode.id;if(id==='landRotCss')continue;try{scan(sh.cssRules)}catch(e){}}
   if(mode){for(let i=n0;i<media.length;i++)try{media[i][0].media.mediaText=media[i][2]}catch(e){}for(let i=d0;i<decl.length;i++){const [st,k,o,w,pr]=decl[i];try{st.setProperty(k,w,pr)}catch(e){}}}};
  const apply=()=>{pass();const m=on();if(m!==mode){mode=m;setM(m)}};
- window.landRotApply=apply;
- mq.addEventListener?mq.addEventListener('change',()=>{apply();setTimeout(()=>dispatchEvent(new Event('resize')),50)}):mq.addListener(apply);
- document.addEventListener('DOMContentLoaded',()=>{apply();new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.nodeName==='STYLE'||n.nodeName==='LINK'){setTimeout(apply,0);return}}).observe(document.documentElement,{childList:true,subtree:true})});
- addEventListener('load',apply);
+ /* real sizes (iPhone 2026-12-21: dvh in the home-screen app left strips; env sides must be measured, not guessed) */
+ let pr=null;const meas=()=>{const R=document.documentElement.style;if(!on()){for(const k of['--rotW','--rotH','--rsT','--rsB','--rsL','--rsR'])R.removeProperty(k);return}
+  if(!pr&&document.body){pr=document.createElement('div');pr.style.cssText='position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)';document.documentElement.appendChild(pr)}
+  const w=document.documentElement.clientWidth||screen.width,h=H0&&H0.get?H0.get.call(window):screen.height;R.setProperty('--rotW',h+'px');R.setProperty('--rotH',w+'px');
+  if(pr){const c=getComputedStyle(pr);R.setProperty('--rsT',c.paddingTop);R.setProperty('--rsB',c.paddingBottom);R.setProperty('--rsL',c.paddingLeft);R.setProperty('--rsR',c.paddingRight)}};
+ window.landRotApply=()=>{meas();apply()};addEventListener('resize',()=>meas());
+ mq.addEventListener?mq.addEventListener('change',()=>{meas();apply();setTimeout(()=>dispatchEvent(new Event('resize')),50)}):mq.addListener(apply);
+ document.addEventListener('DOMContentLoaded',()=>{meas();apply();new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.nodeName==='STYLE'||n.nodeName==='LINK'){setTimeout(apply,0);return}}).observe(document.documentElement,{childList:true,subtree:true})});
+ addEventListener('load',()=>{meas();apply()});
 })();</script>
 <title>Monkeys Go Bananas</title>
 <meta name="claude:search" content="משחק מובייל בעברית שמורכב מהרבה משחקונים קטנים. מסך הבית מציג מונה גביעים ומונה בננות למעלה וכפתור גדול להתחלת משחק. יש 5 ארנות שנפתחות לפי מספר הגביעים, וכל ארנה מוסיפה משחקונים, כמו קפיצה לרוחק, חיתוך פירות, הפלת מגדל ברוגטקה ריצה בשונית מתחת למים, משחק הקצב רוקסטאר, מרוץ מכוניות וחידת היגיון של חתולים במפה צבעונית. לחיצה על צג הארנה פותחת מסלול אנכי של כל הארנות, כל אחת בעיצוב משלה. כל משחק מגריל 5 משחקונים, 4 משתתפים צוברים נקודות לפי סדר הגעה, והמנצח מקבל גביעים ובננות. עיצוב צבעוני בסגנון ארקייד עם קוביות, כוכבים ומטבעות מרחפים, מותאם לטלפון במצב לאורך ולמחשב בלחיצת עכבר.">
@@ -1394,7 +1400,7 @@ addEventListener('load',()=>set(100));const tick=()=>{const el=Date.now()-t0;if(
 {
 /* phone heat (user 2026-12-14, checklist 14): PHONE = touch device; only phones get the lighter drawing, computers keep everything as it was */window.PHONE=matchMedia('(pointer:coarse)').matches;if(window.PHONE)document.documentElement.classList.add('phone');
 /* SPLIT LOADER (2026-12-14, checklist 17): mini-games listed in GSPLIT keep only their metadata here; their play() lives in games/<id>.js and is loaded on demand (preloaded during the match intro). */
-window.__GP=window.__GP||{};const GSPLIT=/*GS*/{"cats":"b2fe81fb","dash":"872ebe35","tag":"bc068a23","troom":"2117a3cf","drill":"5282da27","slice":"06a4a4b0","balloons":"58817af4","reef":"da4a37c4","parkour":"68251770","match3":"97b48fc9","draw":"c9ac093f","capt":"a0323b16"}/*GS*/,GLP={};
+window.__GP=window.__GP||{};const GSPLIT=/*GS*/{"cats":"b2fe81fb","dash":"872ebe35","tag":"bc068a23","troom":"2117a3cf","drill":"5282da27","slice":"06a4a4b0","balloons":"58817af4","reef":"da4a37c4","parkour":"68251770","match3":"97b48fc9","draw":"c9ac093f","capt":"9db7ea9c"}/*GS*/,GLP={};
 const GLOAD=id=>{if(!GSPLIT[id]||window.__GP[id])return Promise.resolve();return GLP[id]||(GLP[id]=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='games/'+id+'.js?v='+GSPLIT[id];sc.onload=()=>window.__GP[id]?res():(delete GLP[id],rej(new Error('bad '+id)));sc.onerror=()=>{delete GLP[id];sc.remove();rej(new Error('load '+id))};document.head.appendChild(sc)}))};
  // ---------- state (saved on this device) ----------
  const KEY='minigames.v1';
@@ -6878,7 +6884,12 @@ put();setInterval(()=>{if(el.offsetParent)upd()},700)})();</script>
   document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#landBack')&&pick()&&document.body.classList.contains('wide')){e.stopImmediatePropagation();e.preventDefault();window.landPopClose()}},true)};
  if(document.readyState==='loading')addEventListener('DOMContentLoaded',start);else start()})();
 </script>
-<style id="landHome2">
+<style id="landFit">
+@container (max-height:365px){body.wide #mbody:has(>.rres)>.rres,body.wide #mbody:has(>.rres)>.rstand{zoom:.86}}
+@container (max-height:335px){body.wide #mbody:has(>.rres)>.rres,body.wide #mbody:has(>.rres)>.rstand{zoom:.76}}
+@container (max-height:305px){body.wide #mbody:has(>.rres)>.rres,body.wide #mbody:has(>.rres)>.rstand{zoom:.66}}
+@container (max-height:275px){body.wide #mbody:has(>.rres)>.rres,body.wide #mbody:has(>.rres)>.rstand{zoom:.56}}
+</style><style id="landHome2">
 body.wide #home.v2 .h2bot #aPill{left:0!important;right:auto!important;width:27%!important;height:100%!important;bottom:0!important}
 body.wide #home.v2 .h2bot #bpBtn{left:0!important;width:27%!important;height:100%!important;bottom:calc(100% + max(8px,2.2cqh))!important;top:auto!important}
 body.wide #home.v2 .h2monk{left:29%!important;right:29%!important;top:12cqh!important;bottom:1cqh!important;z-index:3}
