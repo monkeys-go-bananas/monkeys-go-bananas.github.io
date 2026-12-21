@@ -79,7 +79,7 @@ window.__GP['capt']=function(c){
  const stk={b:null,k:null},jb={b:null};
  if(PH){const b=document.createElement('div'),k=document.createElement('div');b.style.cssText='position:absolute;width:104px;height:104px;margin:-52px 0 0 -52px;border-radius:50%;background:#ffffff26;border:2px solid #ffffff70;pointer-events:none;z-index:5';
   k.style.cssText='position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:#ffffffcc';b.appendChild(k);A.appendChild(b);stk.b=b;stk.k=k;
-  const j=document.createElement('div');j.style.cssText='position:absolute;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#ffe58a,#f5a623);border:3px solid #fff;box-shadow:0 4px 0 #b86d00;pointer-events:none;z-index:5;display:flex;align-items:center;justify-content:center;font:900 15px Fredoka,system-ui;color:#7a3c00';j.textContent='קפיצה';A.appendChild(j);jb.b=j}
+  const j=document.createElement('div');j.style.cssText='position:absolute;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#ffe58a,#f5a623);border:3px solid #fff;box-shadow:0 4px 0 #b86d00;pointer-events:none;z-index:5;display:flex;align-items:center;justify-content:center;font:900 15px Fredoka,system-ui;color:#7a3c00';/* user 2026-12-21 22:41: just an up arrow, no text */j.innerHTML='<svg viewBox="0 0 24 24" width="40" height="40" aria-hidden="true"><path d="M12 3L3 13h6v8h6v-8h6z" fill="#fff" stroke="#7a3c00" stroke-width="2" stroke-linejoin="round"/></svg>';A.appendChild(j);jb.b=j}
  let LS=null,JS=null;const JR=46;
  const homeS=()=>{if(!stk.b)return;stk.b.style.left='84px';stk.b.style.top=(A.clientHeight-84)+'px';stk.b.style.opacity='.55';stk.k.style.transform='';stick.l=stick.r=stick.j=stick.d=0};
  const homeJ=()=>{if(!jb.b)return;jb.b.style.left=(A.clientWidth-78)+'px';jb.b.style.top=(A.clientHeight-78)+'px';jb.b.style.opacity='.8'};
@@ -106,9 +106,10 @@ window.__GP['capt']=function(c){
  /* captain changes (the host decides who gets the wheel; everyone applies) */
  const applyCap=(s,q,why)=>{const old=capE();capQ=q;capChgT=T;if(old&&(s<0||gs(old.pi)!==s)){if(own(old))toStart(old);else old.cap=false;if(old.pi===0){KR=null;say(why==='kr'?'🔱 השגת את הקלשון של נפטון! חזרה לסיפון':why==='crash'?'💥 התנגשת! חזרה להתחלה':'⚓ הדיחו אותך מההגה! חזרה להתחלה',why==='kr'?'#7fe9ff':'#ff8a8a');showCtl(true)}}
   capS=s;capRun=0;const ne=capE();if(ne){/* user 2026-12-21 21:03: everyone else on the top floor is thrown to the start of the floor below */
-   for(const o of P){if(o===ne||o.cap||!own(o))continue;if(o.on===4||(o.on<0&&o.h>=560)){o.x=150+rnd(-15,15);o.h=470;o.on=-1;o.vx=0;o.vh=120;o.stun=.6;o.imm=1.2;o.kb=.6;fx.push({k:'poof',x:o.x,h:o.h+20,t:0});if(o.pi===0)say('💨 ההגה נתפס! נזרקת קומה למטה','#ff8a8a')}}
+   shake=Math.max(shake,.45);/* user 2026-12-21 22:44: a shake throws everyone on the last floor AND the one before it; they really fly through the air (no teleport) to the start of the floor before the last one */
+   for(const o of P){if(o===ne||o.cap||!own(o))continue;if(o.on===4||o.on===3||(o.on<0&&o.h>=430)){const tx=150+rnd(-12,12);o.fly={x0:o.x,h0:o.h,tx,t:0,T:.42+Math.abs(tx-o.x)/3000};o.on=-1;o.vx=0;o.vh=0;o.face=Math.sign(tx-o.x)||-1;o.stun=0;o.imm=o.fly.T+.9;o.kb=o.fly.T;fx.push({k:'poof',x:o.x,h:o.h+20,t:0});if(o.pi===0)say('💨 ההגה נתפס! הספינה רעדה ועפת אחורה','#ff8a8a')}}
    ne.cap=true;ne.x=500;ne.h=CAPY;ne.on=5;ne.vx=0;ne.vh=0;prot=2.5;if(ne.pi===0){AC.term=0;AC.steady=0;AC.wh=0;AC.inWh=false;if(++AC.n>=3)ua('capt_climb3')}/* #4: a new captain gets 2.5 s with no rock hits */
-   if(ne.pi===0){say('⚓ ההגה שלך! היזהרו מהסלעים','#ffd23f');showCtl(false);homeS();jbtn=0;stick.l=stick.r=stick.j=stick.d=0}else say(`⚓ ההגה עבר ל־${NAMES[ne.pi]}!`,'#ffd23f');SFX.pop&&SFX.pop()}
+   if(ne.pi===0){/* user 22:51: no text */showCtl(false);homeS();jbtn=0;stick.l=stick.r=stick.j=stick.d=0}else say(`⚓ ההגה עבר ל־${NAMES[ne.pi]}!`,'#ffd23f');SFX.pop&&SFX.pop()}
   else if(why==='crash'){shake=.5;SFX.boom&&SFX.boom();if(!(old&&old.pi===0))say('💥 הספינה התנגשה! ההגה ריק','#ffd23f')}};
  const grant=s=>{if(s===capS||ended)return;const q=capQ+1;applyCap(s,q,'new');if(LV)LV.msg('cp',{s,q,x:Math.round(ship.x),y:Math.round(ship.y)})};
  const claim=e=>{if(e.clT>0)return;e.clT=.35;const s=gs(e.pi);if(HOST)grant(s);else LV.msg('cl',{s})};
@@ -124,6 +125,7 @@ window.__GP['capt']=function(c){
  /* ---------- climbers ---------- */
  const step=(e,k,dt)=>{e.imm=Math.max(0,e.imm-dt);e.clT=Math.max(0,e.clT-dt);e.kb=Math.max(0,e.kb-dt);e.sq=Math.max(0,e.sq-dt);
   if(e.cap){e.x=500;e.h=CAPY;e.on=5;e.vx=0;e.vh=0;return}
+  if(e.fly){/* thrown by the shake: a fast fixed arc to the start of the floor before the last (user 22:44-22:45) */const f=e.fly;f.t+=dt;const u=Math.min(1,f.t/f.T),th=surfH(3,f.tx);e.x=f.x0+(f.tx-f.x0)*u;e.h=f.h0+(th-f.h0)*u+70*4*u*(1-u);if(u>=1){e.fly=null;e.on=3;e.h=th;e.sq=.12;e.stun=.25}return}
   if(e.stun>0){e.stun-=dt;k={l:0,r:0,j:0,d:0}}
   const ax=(k.r?1:0)-(k.l?1:0);if(e.stun<=0){const tv=ax*WALK*(window.__captAuto||e.pi?e.ai.sp:1)*(puT>0?(puK==='f'?1.55:.5):1);e.vx+=(tv-e.vx)*Math.min(1,dt*(e.on>=0?14:6))}else e.vx*=1-Math.min(1,dt*.6);
   if(ax&&e.stun<=0)e.face=ax;
@@ -159,7 +161,7 @@ window.__GP['capt']=function(c){
  const botSteer=dt=>{const look=ship.x+SV*ship.m*.95;let ty=safeF(look);near(PU,ship.x+60,ship.x+380,(q,qx)=>{if(!got.has(Math.round(qx))&&Math.abs(q.y-ship.y)<130)ty=q.y});const want=cl(Math.atan2(ty-ship.y,SV*ship.m*.95)*180/PI,-20,20);
   botErrNext-=dt;if(botErrNext<=0&&botErr<=0){botErr=rnd(.5,1.2)*(.8+ship.m*.35);botErrDir=Math.random()<.5?-1:1;botErrNext=rnd(6,15)}
   if(botErr>0){botErr-=dt;return botErrDir}const d=want-ship.a;return Math.abs(d)<1.5?0:Math.sign(d)};
- let tapLeft=0;
+ let tapLeft=0,wvIn=null;const WVW=60,WVV=200;
  const stepShip=(dt,mine,st)=>{/* mine: I run the ship. st: -1..1 steering (null = empty wheel: the ship sails itself straight down the clear line, 0 lean) */
   const v=SV*ship.m;
   if(st===null){const look=ship.x+v*.6;ship.y+=(safeF(look)-ship.y)*Math.min(1,dt*1.2);ship.a+=(0-ship.a)*Math.min(1,dt*3);ship.x+=v*dt;ship.py=0;return}
@@ -167,7 +169,7 @@ window.__GP['capt']=function(c){
   ship.a+=st*24*dt;ship.a=cl(ship.a,-20,20);
   const r=ship.a*PI/180;ship.x+=Math.cos(r)*v*dt;ship.y+=Math.sin(r)*v*dt+ship.py*dt;ship.py*=1-Math.min(1,dt*1.6);
   /* waves push the angle and the path, whirlpools turn and pull (no crash) */
-  near(WV,ship.x-v*dt-1,ship.x,(q,qx)=>{if(Math.abs(ship.y-q.y)<q.w){ship.a=cl(ship.a+q.s*8,-20,20);ship.py+=q.s*75;if(capE()&&capE().pi===0)say('🌊 גל!','#bff3ff');SFX.whoosh&&SFX.whoosh()}});
+  /* user 2026-12-21 22:50: a drift strip carries the ship along fast and smoothly while it is inside (no kick, no lean) */{let inW=null;near(WV,ship.x-WVW,ship.x+WVW,(q,qx)=>{if(Math.abs(ship.x-qx)<WVW&&Math.abs(ship.y-q.y)<q.w)inW=q});if(inW){ship.y+=inW.s*WVV*dt;if(wvIn!==inW){wvIn=inW;SFX.whoosh&&SFX.whoosh()}}else wvIn=null}
   near(WH,ship.x-90,ship.x+90,(q,qx)=>{const d=Math.hypot(qx-ship.x,q.y-ship.y);if(d<q.r){const k=1-d/q.r;ship.a=cl(ship.a+q.s*34*k*dt,-20,20);ship.y+=(q.y-ship.y)*.9*k*dt}});
   if(mine&&capE()&&phase==='play')near(PU,ship.x-50,ship.x+50,(q,qx)=>{const id=Math.round(qx);if(!got.has(id)&&Math.hypot(qx-ship.x,q.y-ship.y)<36){const r0=Math.random(),k=r0<1/3?'f':r0<2/3?'s':'g';applyPU(k,id);if(LV)LV.msg('pu',{x:id,k})}});
   if(mine&&SUN&&!KR&&phase==='play'&&capE()&&capE().pi===0){const kx=((ship.x%L)+L)%L;if(Math.abs(kx-KX)<KW&&ship.y>cyF(ship.x)+HW-34){krStart();return}}
@@ -285,10 +287,11 @@ window.__GP['capt']=function(c){
   for(const sd of[-1,1]){for(const [off,col] of[[-22,'#5fd0d6'],[0,'#f2d58c'],[28,'#5cb85a'],[80,'#3f9a45']]){x.fillStyle=col;x.beginPath();x.moveTo(SX(x0),sd<0?-10:h+10);for(let v=x0;v<=x1+st;v+=st){const e=cyF(v)+sd*(HW+off);x.lineTo(SX(v),SY(e))}x.lineTo(SX(x1+st),sd<0?-10:h+10);x.closePath();x.fill()}
    if(!mini){const i0=Math.floor(x0/170),i1=Math.ceil(x1/170);for(let i=i0;i<=i1;i++){const hs=Math.abs(Math.sin(i*12.9898+sd*4.1)*43758.5)%1,v=i*170+hs*60,e=cyF(v)+sd*(HW+40+hs*70);if(hs<.25)rock(SX(v),SY(cyF(v)+sd*(HW+6)),12+hs*30,hs*6,S);else palm(SX(v),SY(e),(26+hs*10)*S,hs*6)}}}
   near(WH,x0-80,x1+80,(q,qx)=>{const px=SX(qx),py=SY(q.y);x.save();x.translate(px,py);x.fillStyle='#1a86a8';x.beginPath();x.arc(0,0,q.r*S,0,7);x.fill();x.strokeStyle='#bff3ff';x.lineWidth=Math.max(1,2.4*S);for(let k=0;k<3;k++){x.beginPath();for(let u=0;u<1;u+=.05){const a=u*5+k*TAU/3+T*2.2*q.s,r=q.r*S*(1-u)*.95;x.lineTo(Math.cos(a)*r,Math.sin(a)*r)}x.stroke()}x.restore()});
-  near(WV,x0-40,x1+40,(q,qx)=>{const px=SX(qx),py=SY(q.y),w=q.w*S;x.lineCap='round';x.fillStyle='#167fa3';x.beginPath();x.moveTo(px-26*S,py-w);x.quadraticCurveTo(px+10*S,py,px-26*S,py+w);x.lineTo(px+6*S,py+w);x.quadraticCurveTo(px+40*S,py,px+6*S,py-w);x.closePath();x.fill();
-   x.strokeStyle='#e9fbff';x.lineWidth=6*S;x.beginPath();x.moveTo(px+6*S,py-w);x.quadraticCurveTo(px+40*S,py,px+6*S,py+w);x.stroke();
-   if(!mini){x.fillStyle='#fff';const n=Math.max(3,Math.round(q.w/22));for(let i=0;i<=n;i++){const u=i/n,yy=py-w+2*w*u,xx=px+6*S+34*S*(1-(2*u-1)*(2*u-1))*.5+Math.sin(T*3+i)*2*S;x.beginPath();x.arc(xx+4*S,yy,5*S,PI*.5,PI*1.5,true);x.fill()}
-    x.globalAlpha=.8;x.font=`900 ${15*S}px system-ui`;x.textAlign='center';x.fillText(q.s>0?'⬇':'⬆',px-6*S,py+5*S);x.globalAlpha=1}});
+  near(WV,x0-40,x1+40,(q,qx)=>{/* user 2026-12-21 22:48: a drift that flows the way it pushes, no arrow */const px=SX(qx),py=SY(q.y),w=q.w*S,hw=WVW*S,sd=q.s;x.lineCap='round';
+   x.fillStyle='#14789c88';x.beginPath();x.roundRect(px-hw,py-w,2*hw,2*w,hw);x.fill();
+   const n=mini?3:Math.max(4,Math.round(q.w/26));for(const cx of mini?[0]:[-38,-13,13,38])for(let i=0;i<n;i++){const u=((i+(Math.abs(cx)<20?.5:0))/n+T*1.1*sd+(sd<0?1e3:0))%1,yy=py-w+2*w*u,a=Math.sin(u*PI),bw=11*S,bd=6*S*sd;
+    x.globalAlpha=a*.95;x.strokeStyle='#e9fbff';x.lineWidth=(mini?4:3.2)*S;x.beginPath();x.moveTo(px+cx*S-bw,yy-bd);x.quadraticCurveTo(px+cx*S,yy+bd,px+cx*S+bw,yy-bd);x.stroke()}
+   x.globalAlpha=1});
   near(PU,x0-40,x1+40,(q,qx)=>{if(got.has(Math.round(qx)))return;const px=SX(qx),py=SY(q.y)+Math.sin(T*3+qx)*2*S,z=20*S;x.save();x.translate(px,py);x.rotate(Math.sin(T*1.7+qx)*.15);x.fillStyle='#ffffff66';x.beginPath();x.arc(0,0,z*1.5,0,7);x.fill();x.fillStyle='#c8862e';x.strokeStyle='#5a3416';x.lineWidth=Math.max(1,2*S);x.fillRect(-z,-z,2*z,2*z);x.strokeRect(-z,-z,2*z,2*z);x.beginPath();x.moveTo(-z,-z);x.lineTo(z,z);x.moveTo(z,-z);x.lineTo(-z,z);x.stroke();
    x.fillStyle='#ffd23f';x.strokeStyle='#0b0826';x.lineWidth=Math.max(2,3*S);x.font=`900 ${26*S}px Fredoka,system-ui`;x.textAlign='center';x.textBaseline='middle';x.strokeText('?',0,1*S);x.fillText('?',0,1*S);x.textBaseline='alphabetic';x.restore()});
   near(OB,x0-60,x1+60,(q,qx)=>{const px=SX(qx),py=SY(q.y);if(q.big){x.fillStyle='#5fd0d6';x.beginPath();x.arc(px,py,(q.r+10)*S,0,7);x.fill();x.fillStyle='#f2d58c';x.beginPath();x.arc(px,py,q.r*S,0,7);x.fill();rock(px-q.r*.2*S,py+q.r*.1*S,q.r*.62,q.v,S);x.fillStyle='#5cb85a';x.beginPath();x.arc(px+q.r*.15*S,py-q.r*.2*S,q.r*.5*S,0,7);x.fill();if(!mini)palm(px+q.r*.2*S,py-q.r*.25*S,30*S,q.v)}else rock(px,py,q.r,q.v,S)});
@@ -347,7 +350,8 @@ window.__GP['capt']=function(c){
    const R=Math.min(58,H*.15);wheel(W/2,H-R*.95,R,ship.a*PI/180*9,false);
    for(const sd of[-1,1]){const ax=W/2+sd*(R*1.9+Math.min(120,W*.16)),ay=H-R*.8,on=sd<0?(steerT.l||keys.ArrowLeft||keys.KeyA):(steerT.r||keys.ArrowRight||keys.KeyD);x.save();x.translate(ax,ay);x.scale(sd,1);x.globalAlpha=on?.9:.4;x.fillStyle='#eaf6ff';x.strokeStyle='#5a7a99';x.lineWidth=2;x.beginPath();x.moveTo(34,0);x.lineTo(6,-24);x.lineTo(6,-11);x.lineTo(-30,-11);x.lineTo(-30,11);x.lineTo(6,11);x.lineTo(6,24);x.closePath();x.fill();x.stroke();x.restore()}x.globalAlpha=1;
    
-   if(T-capChgT<3.5)txt(PH?'לחצו בצד ימין או שמאל כדי לסובב את ההגה':'← → כדי לסובב את ההגה',W/2,TOP+84,Math.min(20,W*.028),'#fff')}
+   /* user 2026-12-21 22:49: distance the ship has sailed since the start (all captains together); 10 world units = 1 m, so the secret opening is at 600 m (+1200 m per lap) */{const m=Math.max(0,Math.floor(ship.x/10));const od=x.direction;x.direction='rtl';txt(`🧭 ${m.toLocaleString('en-US')} מ׳`,14+salL(),H-20,Math.min(24,W*.03),'#fff','left');x.direction=od}
+  /* user 2026-12-21 22:51: no steering hint text */}
   else{miniShip(mx,my,mw,mh);
    if(!ce)txt('ההגה ריק! טפסו למעלה ⬆',W/2,TOP+44,Math.min(20,W*.026),'#ffd23f');else txt(`⚓ ${NAMES[ce.pi]} בהגה · ${fmt(ce.capT)}`,W/2,TOP+44,Math.min(18,W*.024),ce.col);
    if(warnT>0&&Math.sin(T*10)>-.3)txt(warnTxt,W/2,TOP+74,Math.min(22,W*.03),'#ffb03a');
@@ -404,7 +408,7 @@ window.__GP['capt']=function(c){
      if(Math.abs(ship.a)<=5){AC.steady+=dt;if(AC.steady>=15)ua('capt_steady')}else AC.steady=0;
      let inW=false;near(WH,ship.x-80,ship.x+80,(q,qx)=>{if(Math.hypot(qx-ship.x,q.y-ship.y)<q.r)inW=true});if(AC.inWh&&!inW&&++AC.wh>=3)ua('capt_whirl');AC.inWh=inW}
     /* warning for climbers: a wave or whirlpool will reach the ship soon, or a strong lean */
-    if(ce){let w='';const ahead=SV*ship.m*1.3;near(WV,ship.x,ship.x+ahead,(q)=>{if(Math.abs(q.y-ship.y)<q.w+40)w='⚠️ גל מתקרב! הספינה תיטה'});near(WH,ship.x,ship.x+ahead+60,(q)=>{if(Math.abs(q.y-ship.y)<q.r+30)w='⚠️ מערבולת מתקרבת!'});if(!w&&Math.abs(ship.a)>14)w='⚠️ הספינה נוטה חזק!';if(w){warnT=.3;warnTxt=w}}
+    if(ce){let w='';const ahead=SV*ship.m*1.3;near(WV,ship.x,ship.x+ahead,(q)=>{if(Math.abs(q.y-ship.y)<q.w+40)w='⚠️ זרם מתקרב! הספינה תיסחף'});near(WH,ship.x,ship.x+ahead+60,(q)=>{if(Math.abs(q.y-ship.y)<q.r+30)w='⚠️ מערבולת מתקרבת!'});if(!w&&Math.abs(ship.a)>14)w='⚠️ הספינה נוטה חזק!';if(w){warnT=.3;warnTxt=w}}
     /* barrels: the host makes them, everyone rolls them */
     if(HOST){bT-=dt;if(bT<=0){bT=ce?rnd(1,2):rnd(2.5,3);if(SUN)bT*=.85;bId++;spawnB(bId);if(LV)LV.msg('bs',{id:bId})}}
     barrels=barrels.filter(b=>stepB(b,dt));
