@@ -52,17 +52,18 @@ const svgImg=(html,cache,key)=>{let o=cache.get(key);if(o)return o.ok?o.im:null;
  let s=String(html||'').trim();if(!/xmlns=/.test(s))s=s.replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"');s=s.replace(/class="[^"]*"/,'');
  o.im.onload=()=>{o.ok=1};o.im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);return null};
 
+const IC=n=>window.SCU&&SCU.i?SCU.i(n):'',OK=()=>window.GART?GART.em('ok'):'';
 function open(T0,K){
  if(!document.getElementById('trCss')){const st=document.createElement('style');st.id='trCss';st.textContent=CSS;document.head.appendChild(st)}
  const st=K.state,role=T0.role==='b'?'b':'a',orole=role==='a'?'b':'a',onm=String(T0.on||'שחקן').slice(0,14),E=K.escH;
  let T=T0,alive=true,dpr=Math.min(2,window.devicePixelRatio||1),W=0,H=0,A=40,ox=0,oy=0,bg=null,bgA=0,last=performance.now(),tm=0,pick=null,ended=false;
  const ICON=new Map();
  const root=document.createElement('div');root.className='trRoom';
- root.innerHTML=`<canvas></canvas><button type="button" class="trLeave">🚪 עזיבה</button><div class="trTop"><b>🔄 חדר ההחלפות</b><span class="trCoins"></span></div><div class="trHint"></div><div class="trPanel" hidden></div>
-  <div class="trChat"><div class="trMsgs"></div><form class="trBar"><input maxlength="80" placeholder="כתבו הודעה..." autocomplete="off"><div class="trEmo"></div><button type="button" class="trDance" title="ריקוד">💃</button></form></div>`;
+ root.innerHTML=`<canvas></canvas><button type="button" class="trLeave">יציאה</button><div class="trTop"><span class="trCoins"></span></div><div class="trHint"></div><div class="trPanel" hidden></div>
+  <div class="trChat"><div class="trMsgs"></div><form class="trBar"><input maxlength="80" placeholder="כתבו הודעה..." autocomplete="off"><div class="trEmo"></div><button type="button" class="trDance" title="ריקוד" aria-label="ריקוד">${IC('dance')}</button></form></div>`;
  document.body.appendChild(root);document.body.classList.add('trOn');
  const cv=root.querySelector('canvas'),x=cv.getContext('2d'),hint=root.querySelector('.trHint'),panel=root.querySelector('.trPanel'),msgs=root.querySelector('.trMsgs'),form=root.querySelector('.trBar'),inp=form.querySelector('input');
- const coinsEl=root.querySelector('.trCoins');const coinsDraw=()=>{coinsEl.textContent=K.fmt(st.coins|0)+' 🍌'};coinsDraw();
+ const coinsEl=root.querySelector('.trCoins');const coinsDraw=()=>{coinsEl.innerHTML=IC('ban')+K.fmt(st.coins|0)};coinsDraw();
  const mk=(r,eq,nm)=>({u:SP[r].u,v:SP[r].v,tu:null,tv:null,yaw:0,s:0,walk:0,mv:0,eq:eq||{},nm,role:r,emo:null,emoT:0,say:'',sayT:0,dn:null,dnT:0,probe:null});
  const meM=mk(role,st.eq||{},String(st.name||'אני').slice(0,14)),oM=mk(orole,T0.oe||{},onm);oM.seen=false;
  /* ---------- geometry ---------- */
@@ -250,7 +251,7 @@ function open(T0,K){
  /* ---------- chat, emotes, dance ---------- */
  const chatAdd=(who,t,me,sys)=>{const d=document.createElement('div');if(sys){d.className='sys';d.textContent=t}else{d.className=me?'me':'';d.innerHTML=`<b>${E(who)}:</b> ${E(t)}`}msgs.appendChild(d);while(msgs.children.length>40)msgs.firstChild.remove();msgs.scrollTop=msgs.scrollHeight};
  const say=t=>chatAdd('',t,false,true);
- chatAdd('','ברוכים הבאים לחדר ההחלפות! לכו לכיסא שלכם כדי להתחיל.',false,true);
+ chatAdd('','לכו לכיסא שלכם כדי להתחיל',false,true);
  form.onsubmit=e=>{e.preventDefault();const t=K.chatFilter(String(inp.value||'').trim()).slice(0,80);if(!t)return;inp.value='';chatAdd(meM.nm,t,true);meM.say=t;meM.sayT=4;net.send({t:'c',m:t})};
  const emoBox=root.querySelector('.trEmo');{const L=(K.emoL()||[]).slice(0,6);emoBox.innerHTML=L.map(id=>{const e=K.EMOTES.find(q=>q.id===id);return e?`<button type="button" data-e="${E(id)}" title="${E(e.n||'')}">${K.emoSVG(e)}</button>`:''}).join('')}
  emoBox.onclick=e=>{const b=e.target.closest('[data-e]');if(!b)return;meM.emo=b.dataset.e;meM.emoT=2.6;meM.dn=null;K.SFX.pop&&K.SFX.pop();net.send({t:'e',id:meM.emo})};
@@ -259,13 +260,12 @@ function open(T0,K){
   let an=null;try{an=pr.getAnimations?pr.getAnimations()[0]:null;if(an)an.pause()}catch(e){an=null}m.anim=an};
  root.querySelector('.trDance').onclick=()=>{const id=(st.eq&&st.eq.dance)||'dn_hop';dance(meM,id);K.SFX.monkey&&K.SFX.monkey();net.send({t:'d',id})};
  /* ---------- the trade (server) ---------- */
- const hintDraw=()=>{if(ended||!meM.s){hint.hidden=true;return}hint.hidden=false;hint.textContent=!meM.s?'לחצו על הרצפה כדי ללכת, ועל הכיסא שלכם כדי לשבת ולהחליף':T.myx?`מחכים ש${oM.nm} ילחץ "בצע החלפה"`:T.myok&&T.theirok?'שניכם אישרתם! עכשיו לוחצים "בצע החלפה"':T.myok?`מחכים ש${oM.nm} יאשר`:'לחצו על משבצת כדי לשים פריט מהתיק שלכם'};
+ const hintDraw=()=>{if(ended||!meM.s){hint.hidden=true;return}hint.hidden=false;hint.textContent=!meM.s?'לחצו על הרצפה כדי ללכת, ועל הכיסא שלכם כדי לשבת ולהחליף':T.myx?`מחכים ל${oM.nm}`:T.myok&&T.theirok?'שניכם אישרתם! עכשיו מחליפים':T.myok?`מחכים ל${oM.nm}`:'לחצו על + כדי לשים פריט'};
  const tile=(id,ro,i)=>{if(!id)return`<button type="button" class="trS e${ro?' ro':''}" data-i="${i}">${ro?'':'+'}</button>`;const o=K.ITEMS.find(q=>q.id===id);const r=K.rarOf(id);return`<button type="button" class="trS${r?' r-'+r:''}${ro?' ro':''}" data-i="${i}" title="${o?E(o.name):''}">${o?K.itemSVG(o):'?'}${ro?'':'<span class="x">✕</span>'}</button>`};
  const panelDraw=()=>{if(!meM.s||ended){panel.hidden=true;return}panel.hidden=false;const c=st.coins|0,rich=c>=300,both=T.myok&&T.theirok;
-  panel.innerHTML=`<div class="trTab"><h4>אני נותן <span>${E(meM.nm)}</span></h4><div class="trSl me">${[0,1,2,3].map(i=>tile(T.mine[i],T.myx,i)).join('')}</div>
-   <div class="trFee${rich?'':' no'}">עמלת החלפה: 300 🍌 ${rich?`(יש לך ${K.fmt(c)})`:`· חסרות לך ${K.fmt(300-c)} בננות`}</div>
-   <div class="trBtns"><button type="button" class="trOk1${T.myok?' ok':''}"${T.myok||!rich||!(T.mine.length+T.theirs.length)?' disabled':''}>${T.myok?'✔ אישרת':'✔ אישור'}</button><button type="button" class="trEx${T.myx?' ok':''}"${!both||T.myx||!rich?' disabled':''}>${T.myx?'✔ מחכים...':'🤝 בצע החלפה'}</button></div></div>
-   <div class="trTab"><h4>${E(oM.nm)} נותן <span>${T.theirx?'✔ לחץ בצע':T.theirok?'✔ אישר':'עוד לא אישר'}</span></h4><div class="trSl">${[0,1,2,3].map(i=>tile(T.theirs[i],true,i)).join('')}</div><div class="trSt">${T.theirs.length?'':`${E(oM.nm)} עוד לא שם פריטים`}</div></div>`;
+  panel.innerHTML=`<div class="trTab"><h4><b>אני נותן</b><span class="trF${rich?'':' no'}">${IC('ban')}300</span></h4><div class="trSl me">${[0,1,2,3].map(i=>tile(T.mine[i],T.myx,i)).join('')}</div>
+   <div class="trBtns"><button type="button" class="trOk1${T.myok?' ok':''}"${T.myok||!rich||!(T.mine.length+T.theirs.length)?' disabled':''}>${T.myok?OK()+'אישרת':'אישור'}</button><button type="button" class="trEx${T.myx?' ok':''}"${!both||T.myx||!rich?' disabled':''}>${T.myx?'מחכים...':IC('swap')+'להחליף'}</button></div></div>
+   <div class="trTab"><h4><b>${E(oM.nm)}</b><span class="trV${T.theirx||T.theirok?' y':''}">${T.theirx||T.theirok?OK()+'אישור':IC('clock')}</span></h4><div class="trSl">${[0,1,2,3].map(i=>tile(T.theirs[i],true,i)).join('')}</div></div>`;
   panel.querySelectorAll('.trSl.me .trS').forEach(b=>b.onclick=()=>{if(T.myx)return;const i=+b.dataset.i,id=T.mine[i];if(id){setMine(T.mine.filter(q=>q!==id))}else openPick()});
   const o1=panel.querySelector('.trOk1');o1.onclick=async()=>{o1.disabled=true;const r=await K.call('kofim_tr_ok',{p_n:T.n,p_coins:st.coins|0}).catch(()=>null);if(r==='coins')say('צריך לפחות 300 בננות לעמלה');else if(r==='empty')say('שימו לפחות פריט אחד בהחלפה');net.send({t:'r'});refresh()};
   const ex=panel.querySelector('.trEx');ex.onclick=async()=>{ex.disabled=true;const r=await K.call('kofim_tr_exec',{p_n:T.n,p_coins:st.coins|0}).catch(()=>null);net.send({t:'r'});if(r==='done'){finish('done')}else{if(r==='notready')say('צריך ששניכם תאשרו קודם');refresh()}}};
@@ -275,7 +275,7 @@ function open(T0,K){
   setBusy=false;if(r==='locked')say('את הפריט הזה אי אפשר להחליף');else if(r==='notown')say('הפריט הזה כבר לא אצלך');else if(r==='theyown')say(onm+' כבר מחזיק בפריט הזה');else if(r!=='ok')say('לא הצלחנו לעדכן, נסו שוב');net.send({t:'r'});refresh()};
  const openPick=()=>{if(T.mine.length>=4)return;const have=st.owned.filter(id=>K.ITEMS.some(o=>o.id===id));const OO=new Set(T.oown||[]),ok=have.filter(id=>K.trOk(id)&&!T.mine.includes(id)&&!OO.has(id)),hv=have.filter(id=>K.trOk(id)&&!T.mine.includes(id)&&OO.has(id)),lk=have.filter(id=>!K.trOk(id));/* user 2026-12-15: you cannot offer an item the other player already has */
   const d=document.createElement('div');d.className='trPick';const it=id=>{const o=K.ITEMS.find(q=>q.id===id),r=K.rarOf(id);return`<button type="button" class="sitem${r?' rar r-'+r:''}" data-id="${E(id)}">${K.itemSVG(o)}<span class="nm">${o.name}</span>${r?`<span class="rarT">${K.RARN[r]}</span>`:''}</button>`};
-  d.innerHTML=`<div class="card"><h3>🎒 התיק שלי · בחרו פריט להחלפה</h3><div class="g">${ok.map(it).join('')||'<p>אין לך עוד פריטים שאפשר להחליף</p>'}${hv.map(id=>{const o=K.ITEMS.find(q=>q.id===id);return`<div class="sitem lk">${K.itemSVG(o)}<span class="nm">${o.name}</span><span class="lkT">✋ כבר יש ל${E(onm)}</span></div>`}).join('')}${lk.map(id=>{const o=K.ITEMS.find(q=>q.id===id);return`<div class="sitem lk">${K.itemSVG(o)}<span class="nm">${o.name}</span><span class="lkT">🔒 לא להחלפה</span></div>`}).join('')}</div><button type="button" class="cl">סגירה</button></div>`;
+  d.innerHTML=`<div class="card"><h3>בחרו פריט</h3><div class="g">${ok.map(it).join('')||'<p>אין לך עוד פריטים שאפשר להחליף</p>'}${hv.map(id=>{const o=K.ITEMS.find(q=>q.id===id);return`<div class="sitem lk">${K.itemSVG(o)}<span class="nm">${o.name}</span><span class="lkT">כבר יש ל${E(onm)}</span></div>`}).join('')}${lk.map(id=>{const o=K.ITEMS.find(q=>q.id===id);return`<div class="sitem lk">${K.itemSVG(o)}<span class="nm">${o.name}</span><span class="lkT">${IC('lock')}</span></div>`}).join('')}</div><button type="button" class="cl">סגירה</button></div>`;
   root.appendChild(d);d.querySelector('.cl').onclick=()=>d.remove();d.onclick=e=>{if(e.target===d){d.remove();return}const b=e.target.closest('[data-id]');if(!b)return;d.remove();K.SFX.click&&K.SFX.click();setMine([...T.mine,b.dataset.id].slice(0,4))}};
  let refBusy=false;
  const refresh=async()=>{if(!alive||ended||refBusy)return;refBusy=true;const L=await K.call('kofim_tr_get').catch(()=>null);refBusy=false;if(!alive||ended)return;const t=Array.isArray(L)&&L.find(q=>q.n===T.n);
@@ -286,7 +286,7 @@ function open(T0,K){
   if(why==='done'){await K.sync();coinsDraw();K.SFX.win&&K.SFX.win()}
   const card=o=>{const r=K.rarOf(o.id);return`<div class="sitem${r?' rar r-'+r:''}">${K.itemSVG(o)}<span class="nm">${o.name}</span></div>`};const its=L=>L.map(id=>K.ITEMS.find(q=>q.id===id)).filter(Boolean).map(card).join('');
   const d=document.createElement('div');d.className='trEnd';
-  d.innerHTML=`<div class="card">${why==='done'?`<h2>🤝 ההחלפה בוצעה!</h2>${got.length?`<p>קיבלת:</p><div class="gg">${its(got)}</div>`:''}${gave.length?`<p>נתת:</p><div class="gg">${its(gave)}</div>`:''}<p>שילמת 300 🍌 עמלה</p>`
+  d.innerHTML=`<div class="card">${why==='done'?`<h2>${IC('swap')}ההחלפה בוצעה!</h2>${got.length?`<p>קיבלת</p><div class="gg">${its(got)}</div>`:''}${gave.length?`<p>נתת</p><div class="gg">${its(gave)}</div>`:''}`
    :why==='fail:dup'?'<h2>ההחלפה לא בוצעה</h2><p>לאחד מכם כבר יש אחד מהפריטים שבהחלפה.</p>':why.startsWith('fail')?'<h2>ההחלפה לא בוצעה</h2><p>אחד הפריטים כבר לא נמצא אצל מי שהציע אותו.</p>':`<h2>ההחלפה בוטלה</h2><p>${E(oM.nm)} עזב את החדר.</p>`}<button type="button">חזרה</button></div>`;
   root.appendChild(d);d.querySelector('button').onclick=close};
  const close=()=>{if(!alive)return;alive=false;clearInterval(poll);net.close();removeEventListener('keydown',kd);removeEventListener('keyup',kd);removeEventListener('resize',fit);for(const m of[meM,oM])if(m.probe)m.probe.remove();root.remove();document.body.classList.remove('trOn');K.done()};
