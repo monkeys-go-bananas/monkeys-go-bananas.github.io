@@ -1413,6 +1413,7 @@ addEventListener('load',()=>set(100));const tick=()=>{const el=Date.now()-t0;if(
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/matter-js@0.19.0/build/matter.min.js"></script>
+<script defer src="games/shoot-gl.js?v=d7ea8de8"></script>
 <script>
 {
 /* phone heat (user 2026-12-14, checklist 14): PHONE = touch device; only phones get the lighter drawing, computers keep everything as it was */window.PHONE=matchMedia('(pointer:coarse)').matches;if(window.PHONE)document.documentElement.classList.add('phone');
@@ -3018,7 +3019,7 @@ const GLOAD=id=>{if(!GSPLIT[id]||window.__GP[id])return Promise.resolve();return
     const A=c.arena;A.style.background='#3a2414';A.innerHTML='<canvas style="position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair"></canvas>';
     /* user 2026-12-10: on the phone the player cards move up into the top bar (same as car soccer) so the map gets the height; zoom stays by width */{/* cards in the top bar: now for every wide game on the phone (CSS below) */}
     /* user 2026-12-10: top-down arena shooter, 4 monkeys, one hit = down, back after 3 s, first to 5 hits wins. Sizes, speeds, layout, bot skill, 1 s spawn shield and the 150 s limit are my picks */
-    const cv=A.firstChild,x=cv.getContext('2d'),dpr=Math.min(window.LITE?1.5:2,devicePixelRatio||1);/* maps (user 2026-12-10): normal = 3 small maps (monkeys look bigger), sun = 5 bigger, more interesting maps; one at random. Layouts + names mine. kinds: c crate, r rock, w water (blocks monkeys, shots fly over) */
+    let SG=null;const FY={};for(const k of['burst','ring','sparks','boom','shake','text','confetti'])FY[k]=(...a)=>SG&&SG.ok?SG.fx[k](...a):FX[k](...a);FY.shake=(a=.5,el)=>{if(!(SG&&SG.ok))return FX.shake(a,el);if(STG().vib&&navigator.vibrate&&a>=.3)try{navigator.vibrate(Math.round(15+a*45))}catch(e){}SG.fx.shake(a)};const cv=A.firstChild,x=cv.getContext('2d'),dpr=Math.min(window.LITE?1.5:2,devicePixelRatio||1);/* maps (user 2026-12-10): normal = 3 small maps (monkeys look bigger), sun = 5 bigger, more interesting maps; one at random. Layouts + names mine. kinds: c crate, r rock, w water (blocks monkeys, shots fly over) */
     /* sun maps (user 2026-12-10: more cover, hiding/camping spots, ways round from every side): mirrored halves give several routes; g = bush: walk and shoot through it, a monkey inside can't be seen from more than 110 away unless it just fired (mine) */
     const MIRn=L=>[...L,...L.map(([bx,by,bw,bh,k])=>[640-bx-bw,by,bw,bh,k])];
     const MIR=L=>[...L,...L.map(([bx,by,bw,bh,k])=>[1120-bx-bw,by,bw,bh,k])];
@@ -3064,7 +3065,7 @@ const GLOAD=id=>{if(!GSPLIT[id]||window.__GP[id])return Promise.resolve();return
     const push=p=>{for(const b of B){if(b[4]==='g')continue;const cx=Math.max(b[0],Math.min(p.x,b[0]+b[2])),cy=Math.max(b[1],Math.min(p.y,b[1]+b[3]));let dx=p.x-cx,dy=p.y-cy,d=Math.hypot(dx,dy);
       if(d>=PR)continue;if(d<1e-6){dx=0;dy=-1;d=1}p.x=cx+dx/d*PR;p.y=cy+dy/d*PR}};
     const spawn=p=>{let best=null,bd=-1;for(const s of SP){let md=1e9;for(const q of P)if(q!==p&&!q.dead)md=Math.min(md,Math.hypot(q.x-s[0],q.y-s[1]));md+=rnd(0,60);if(md>bd){bd=md;best=s}}
-     p.x=best[0];p.y=best[1];p.vx=p.vy=0;p.dead=0;p.sh=SHIELD;p.goal=null;FX.ring&&FX.ring(p.x*S+OX,p.y*S+OY,{r:30,c:'#fff',lw:4,d:.4})};
+     p.x=best[0];p.y=best[1];p.vx=p.vy=0;p.dead=0;p.sh=SHIELD;p.goal=null;FY.ring&&FY.ring(p.x*S+OX,p.y*S+OY,{r:30,c:'#fff',lw:4,d:.4})};
     const fire=p=>{if(p.dead||p.cool>0||ended||pick>0)return;
      {const w=WP[p.w];if(p.rl>0||p.am<=0)return;p.am--;p.cool=Math.max(w.gap,p.i&&p.w!=='smg'?.38/p.skill:0)*(p.rf>0?.5:1);if(p.am<=0)p.rl=w.rl*(p.rf>0?.12:1);
       for(let k=0;k<w.pel;k++){const a=p.a+(w.pel>1?(k/(w.pel-1)-.5)*2*w.spr:rnd(-w.spr,w.spr)),ca=Math.cos(a),sa=Math.sin(a);shots.push({x:p.x+ca*(GL[p.w]+8),y:p.y-6+sa*(GL[p.w]+8),vx:ca*w.sp,vy:sa*w.sp,o:p.i,life:w.rng?w.rng/w.sp:(w.life||6),k:p.w})}
@@ -3084,25 +3085,25 @@ const GLOAD=id=>{if(!GSPLIT[id]||window.__GP[id])return Promise.resolve();return
     const throwG=(p,tx,ty)=>{if(!SUN||!p.gr||p.dead||pick>0||ended)return;p.gr--;let dx=tx-p.x,dy=ty-p.y;const L=Math.hypot(dx,dy)||1;if(L>GRR){dx*=GRR/L;dy*=GRR/L}
      nades.push({x0:p.x,y0:p.y-6,x1:Math.max(10,Math.min(W-10,p.x+dx)),y1:Math.max(10,Math.min(H-10,p.y+dy)),t:0,T:.7,o:p.i});if(LV&&ownS(p))LV.msg('gn',{s:gsS(p.i),x:Math.round(tx),y:Math.round(ty)});SFX.whoosh&&SFX.whoosh()};
     /* RPG blast: everyone close goes down, the shooter too (user); a self hit gives nobody a point (mine) */
-    const blast=(bx,by,o,R=WP.rpg.boom,gr)=>{FX.boom&&FX.boom(bx*S+OX,by*S+OY,{r:R*S*1.1});FX.shake&&FX.shake(.3);SFX.boom&&SFX.boom();
+    const blast=(bx,by,o,R=WP.rpg.boom,gr)=>{FY.boom&&FY.boom(bx*S+OX,by*S+OY,{r:R*S*1.1});FY.shake&&FY.shake(.3);SFX.boom&&SFX.boom();
      /* user 2026-12-11: sun achievement, my grenade kills 3 rivals at once */if(gr&&o===0&&!ended){const nk=P.filter(p=>!p.dead&&p.i!==o&&!(p.sh>0)&&Math.hypot(p.x-bx,p.y-by)<R+PR).length;if(nk>=3){msg={s:'💣 הריגה משולשת ברימון!',life:2.2};window.unlockAch&&unlockAch('shoot_sun_nade3')}}
-     for(const p of P){if(p.dead||ended)continue;if(Math.hypot(p.x-bx,p.y-by)<R+PR){if(p.sh>0)continue;if(p.i===o){if(!ownS(p)&&!p._rk)continue;if(LV&&!p._rk)LV.msg('sd',{v:gsS(p.i)});p.dead=RESP;p.d++;if(!p.i)streak=0;if(!p.i)msg={s:gr?'הרימון שלך פגע בך! חוזרים עוד 3 שניות':'הטיל שלך פגע בך! חוזרים עוד 3 שניות',life:2};FX.burst&&FX.burst(p.x*S+OX,p.y*S+OY,{n:14,c:[p.col,'#ff7a1f','#fff'],sp:220})}else kill(p,o)}}};
+     for(const p of P){if(p.dead||ended)continue;if(Math.hypot(p.x-bx,p.y-by)<R+PR){if(p.sh>0)continue;if(p.i===o){if(!ownS(p)&&!p._rk)continue;if(LV&&!p._rk)LV.msg('sd',{v:gsS(p.i)});p.dead=RESP;p.d++;if(!p.i)streak=0;if(!p.i)msg={s:gr?'הרימון שלך פגע בך! חוזרים עוד 3 שניות':'הטיל שלך פגע בך! חוזרים עוד 3 שניות',life:2};FY.burst&&FY.burst(p.x*S+OX,p.y*S+OY,{n:14,c:[p.col,'#ff7a1f','#fff'],sp:220})}else kill(p,o)}}};
     const randGoal=()=>{for(let k=0;k<30;k++){const gx=rnd(40,W-40),gy=rnd(40,H-40);if(!hitR(gx,gy,PR+4))return{x:gx,y:gy}}return{x:W/2,y:H/2+100}};
     /* play with a friend v2 (user 2026-12-11): the friend reaching the goal first ends my game too */if(c.room)c.room.on(w=>{if(!ended&&P[w]){winner=w;end()}});
     if(LV)LV.onMsg((j,ty,d)=>{if(!d||ended)return;const P2=v=>P[LV.loc(v)];
      if(ty==='k'){const v=P2(d.v),b=P2(d.b);if(v&&b){v._rk=1;try{kill(v,b.i)}finally{v._rk=0}}}
-     else if(ty==='sd'){const v=P2(d.v);if(v&&!v.dead){v.dead=RESP;v.d++;FX.burst&&FX.burst(v.x*S+OX,v.y*S+OY,{n:14,c:[v.col,'#ff7a1f','#fff'],sp:220})}}
+     else if(ty==='sd'){const v=P2(d.v);if(v&&!v.dead){v.dead=RESP;v.d++;FY.burst&&FY.burst(v.x*S+OX,v.y*S+OY,{n:14,c:[v.col,'#ff7a1f','#fff'],sp:220})}}
      else if(ty==='gn'){const v=P2(d.s);if(v){v.gr=Math.max(1,v.gr||0);const dd=v.dead;v.dead=0;throwG(v,+d.x,+d.y);v.dead=dd}}
      else if(ty==='it'){if(!items.some(q=>q.id===d.id))items.push({x:+d.x,y:+d.y,k:d.k,b:0,id:d.id})}
      else if(ty==='ig'){const it=items.find(q=>q.id===d.id);if(it)it.got=1}});
     const end=()=>{if(ended)return;ended=true;c.stop();const w=P[winner];msg={s:winner<0?'הזמן נגמר!':winner===0?'ניצחת! 5 פגיעות!':`${w.nm} ניצח!`,life:9};if(winner===0){SFX.monkey&&SFX.monkey();if(SUN&&me.w){state.shootW=state.shootW||[];if(!state.shootW.includes(me.w)){state.shootW.push(me.w);save()}if(state.shootW.length>=4&&window.unlockAch)unlockAch('shoot_sun_all')}}
-     if(winner>=0&&FX.confetti)FX.confetti(P[winner].x*S+OX,P[winner].y*S+OY);
+     if(winner>=0&&FY.confetti)FY.confetti(P[winner].x*S+OX,P[winner].y*S+OY);
      for(const p of P)if(p.i)c.bots[p.i]={k:p.k,d:p.d,win:p.i===winner,t};
      c.after(1800,()=>{off();c.done({k:me.k,d:me.d,win:winner===0,t})})};
     const kill=(p,by)=>{if(LV&&!p._rk){if(!ownS(p))return;LV.msg('k',{v:gsS(p.i),b:gsS(by)})}p.dead=RESP;p.d++;const q=P[by];q.k++;{const e=document.querySelector(`#prow .ph[data-pi="${by}"] .pscore`);if(e)e.textContent=q.k}if(!p.i)streak=0;if(!by){streak++;bestS=Math.max(bestS,streak);if(streak>=2)msg={s:`🔥 רצף הריגות: ${streak}!`,life:1.2};
       /* user 2026-12-10: kill streak achievements, normal 3/5, sun 5/7/10 */
-      if(window.unlockAch){for(const n of SUN?[5,7,10]:[3,5])if(streak>=n)unlockAch(SUN?`shoot_sun_s${n}`:`shoot_s${n}`)}}SFX.boom&&SFX.boom();if(!p.i||!by)FX.shake&&FX.shake(.25);
-     FX.burst&&FX.burst(p.x*S+OX,p.y*S+OY,{n:14,c:[p.col,'#ffd23f','#fff'],sp:220});if(!by){FX.text&&FX.text(p.x*S+OX,p.y*S+OY-20,'+1',{c:'#ffd23f'})}
+      if(window.unlockAch){for(const n of SUN?[5,7,10]:[3,5])if(streak>=n)unlockAch(SUN?`shoot_sun_s${n}`:`shoot_s${n}`)}}SFX.boom&&SFX.boom();if(!p.i||!by)FY.shake&&FY.shake(.25);
+     FY.burst&&FY.burst(p.x*S+OX,p.y*S+OY,{n:14,c:[p.col,'#ffd23f','#fff'],sp:220});if(!by){FY.text&&FY.text(p.x*S+OX,p.y*S+OY-20,'+1',{c:'#ffd23f'})}
      if(!p.i)msg={s:`${q.nm} פגע בך! חוזרים עוד 3 שניות`,life:2};if(q.k>=GOAL){winner=by;if(c.room&&by===0)c.room.send(0);end()}};
     /* input: arrows/WASD move, mouse aims, click or Space fires (hold = keep firing); phone: left joystick moves, right joystick aims + fires */
     const kd=e=>{const k=e.key;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' ','w','a','s','d','W','A','S','D'].includes(k)){e.preventDefault();keys[k.length===1?k.toLowerCase():k]=e.type==='keydown'}};addEventListener('keydown',kd);addEventListener('keyup',kd);
@@ -3143,7 +3144,7 @@ const GLOAD=id=>{if(!GSPLIT[id]||window.__GP[id])return Promise.resolve();return
      if(SUN&&!ended){itT-=dt;if(itT<=0){itT=rnd(5,8);if(items.length<4)putItem()}
       for(const p of P){p.rf=Math.max(0,(p.rf||0)-dt);if(p.dead||netS(p))continue;for(const it of items){if(it.got||Math.hypot(p.x-it.x,p.y-it.y)>PR+14)continue;it.got=1;if(LV)LV.msg('ig',{id:it.id});
        if(it.k==='sh')p.sh=5;else if(it.k==='rf'){p.rf=5;if(p.rl>.1)p.rl=.1}else p.gr=Math.min(2,(p.gr||0)+1);
-       FX.ring&&FX.ring(it.x*S+OX,it.y*S+OY,{r:30,c:IT[it.k].c,lw:4,d:.35});if(!p.i){SFX.pop&&SFX.pop();msg={s:it.k==='sh'?'🛡 מגן ל-5 שניות!':it.k==='rf'?'⚡ טעינה מהירה ל-5 שניות!':'💣 יש לך רימון! (מקש ימני בעכבר)',life:1.6}}}}
+       FY.ring&&FY.ring(it.x*S+OX,it.y*S+OY,{r:30,c:IT[it.k].c,lw:4,d:.35});if(!p.i){SFX.pop&&SFX.pop();msg={s:it.k==='sh'?'🛡 מגן ל-5 שניות!':it.k==='rf'?'⚡ טעינה מהירה ל-5 שניות!':'💣 יש לך רימון! (מקש ימני בעכבר)',life:1.6}}}}
       items=items.filter(q=>!q.got);
       for(const n of nades){n.t+=dt;if(n.t>=n.T&&!n.done){n.done=1;blast(n.x1,n.y1,n.o,GR,1)}}nades=nades.filter(n=>!n.done)}
      for(const p of P){p.cool=Math.max(0,p.cool-dt);
@@ -3162,8 +3163,8 @@ const GLOAD=id=>{if(!GSPLIT[id]||window.__GP[id])return Promise.resolve();return
       else if(!ended)[mx,my]=botThink(p,dt);
       const L=Math.hypot(mx,my);if(L>1){mx/=L;my/=L}const sp=p.i?SPD*.9:SPD,k=Math.min(1,dt*12);p.vx+=(mx*sp-p.vx)*k;p.vy+=(my*sp-p.vy)*k;
       if(ended){p.vx*=.9;p.vy*=.9}p.x+=p.vx*dt;p.y+=p.vy*dt;push(p);p.ph=(p.ph||0)+Math.hypot(p.vx,p.vy)*dt*.07;p.fl=Math.max(0,(p.fl||0)-dt)}
-     for(const s of shots){s.x+=s.vx*dt;s.y+=s.vy*dt;s.life-=dt;if(hitR(s.x,s.y,0,1)){s.life=0;if(s.k==='rpg')blast(s.x-s.vx*dt,s.y-s.vy*dt,s.o);else FX.sparks&&FX.sparks(s.x*S+OX,s.y*S+OY,{n:4,c:['#ffd23f','#fff']});continue}
-      for(const p of P){if(p.i===s.o||p.dead||s.life<=0)continue;if(Math.hypot(p.x-s.x,p.y-s.y)<PR+(s.k==='rpg'?7:4)){s.life=0;if(s.k==='rpg'){blast(s.x,s.y,s.o);break}if(p.sh>0||ended){FX.ring&&FX.ring(p.x*S+OX,p.y*S+OY,{r:24,c:'#9be7ff',lw:3,d:.25});continue}kill(p,s.o)}}}
+     for(const s of shots){s.x+=s.vx*dt;s.y+=s.vy*dt;s.life-=dt;if(hitR(s.x,s.y,0,1)){s.life=0;if(s.k==='rpg')blast(s.x-s.vx*dt,s.y-s.vy*dt,s.o);else FY.sparks&&FY.sparks(s.x*S+OX,s.y*S+OY,{n:4,c:['#ffd23f','#fff']});continue}
+      for(const p of P){if(p.i===s.o||p.dead||s.life<=0)continue;if(Math.hypot(p.x-s.x,p.y-s.y)<PR+(s.k==='rpg'?7:4)){s.life=0;if(s.k==='rpg'){blast(s.x,s.y,s.o);break}if(p.sh>0||ended){FY.ring&&FY.ring(p.x*S+OX,p.y*S+OY,{r:24,c:'#9be7ff',lw:3,d:.25});continue}kill(p,s.o)}}}
      shots=shots.filter(s=>s.life>0)};
     /* the weapon in the monkey's hand (looks mine): drawn along the aim from the shoulder; muzzle flash after a shot */
     const GL={pst:14,smg:20,shot:24,snp:32,rpg:26};
@@ -3194,7 +3195,10 @@ const GLOAD=id=>{if(!GSPLIT[id]||window.__GP[id])return Promise.resolve();return
      for(const b of B){x.fillStyle=b[4]==='w'?'#2f86ff':b[4]==='g'?'#2f8a3a':'#6b5a4a';x.fillRect(mx+b[0]*k,my+b[1]*k,Math.max(1,b[2]*k),Math.max(1,b[3]*k))}
      x.strokeStyle='#fff8';x.lineWidth=1;x.strokeRect(mx+(camX-AW/S/2)*k,my+(camY-AH/S/2)*k,AW/S*k,AH/S*k);
      for(const p of P){if(p.dead||(p.i&&hid(p,me)))continue;x.fillStyle=p.i?'#ff4d4d':'#fff';x.beginPath();x.arc(mx+p.x*k,my+p.y*k,p.i?2.6:3.4,0,7);x.fill()}x.globalAlpha=1};
-    const draw=()=>{camUp();x.setTransform(dpr,0,0,dpr,0,0);x.fillStyle='#8a6034';x.fillRect(0,0,AW,AH);x.save();x.translate(OX,OY);x.scale(S,S);if(!OUTC)outBuild();x.drawImage(OUTC,-GM,-GM,W+2*GM,H+2*GM);
+    const aimL=()=>{if(!(SUN&&touch&&J.a&&!me.dead&&(me.w==='snp'||me.w==='rpg')&&Math.hypot(J.a.dx,J.a.dy)>.15))return null;const a=Math.atan2(J.a.dy,J.a.dx),ca=Math.cos(a),sa=Math.sin(a);let L=PR+6;while(L<1400){const px=me.x+ca*L,py=me.y+sa*L;if(px<0||py<0||px>W||py>H||hitR(px,py,2,1))break;L+=6}return{x0:me.x+ca*(PR+6),y0:me.y+sa*(PR+6),x1:me.x+ca*L,y1:me.y+sa*L,rpg:me.w==='rpg'}};
+    /* drawn by the graphics card when it can (games/shoot-gl.js); otherwise, or if the phone is too slow, the 2D drawing below */
+    if(window.SHGL&&SHGL.on&&!STG().gl0)SG=SHGL.make({calm:()=>!STG().fx,A,cv,W,H,B,GM,P,WP,WSV,WIM,GL,IT,GR,GRR,SUN,PR,me,hid,inBush,out:()=>{if(!OUTC)outBuild();return OUTC},head:(g2,X,Y,RR,fur,eq)=>mhead(g2,X,Y,RR,fur,eq)});window.__shSG=SG;
+    const draw=()=>{camUp();if(SG&&SG.ok){SG.draw({S,OX,OY,AW,AH,shots,items,nades,touch,J,mouse,msg:msg&&msg.s,streak,pick,aim:aimL(),gb:SUN&&touch&&me.gr?[GBX(),GBY()]:null});if(msg){msg.life-=1/60;if(msg.life<=0)msg=null}if(SG.ok)return}x.setTransform(dpr,0,0,dpr,0,0);x.fillStyle='#8a6034';x.fillRect(0,0,AW,AH);x.save();x.translate(OX,OY);x.scale(S,S);if(!OUTC)outBuild();x.drawImage(OUTC,-GM,-GM,W+2*GM,H+2*GM);
      const gr=x.createRadialGradient(W/2,H/2,60,W/2,H/2,600);gr.addColorStop(0,'#e8c27a');gr.addColorStop(1,'#b8834a');x.fillStyle=gr;x.fillRect(0,0,W,H);
      x.strokeStyle='#ffffff22';x.lineWidth=10;for(let k=1;k<4;k++){x.beginPath();x.ellipse(W/2,H/2,140*k*W/960,60*k*H/540,0,0,7);x.stroke()}
      x.fillStyle='#00000014';for(const [cx,cy,r] of [[120,180,26],[850,400,30],[300,470,18],[640,90,22],[560,380,14]]){x.beginPath();x.arc(cx*W/960,cy*H/540,r,0,7);x.fill()}
@@ -3233,7 +3237,7 @@ const GLOAD=id=>{if(!GSPLIT[id]||window.__GP[id])return Promise.resolve();return
       if(j){const tx=me.x+j.dx*GRR,ty=me.y+j.dy*GRR;x.save();x.translate(OX,OY);x.scale(S,S);x.strokeStyle='#ff3b3bcc';x.lineWidth=3;x.setLineDash([8,6]);x.beginPath();x.moveTo(me.x,me.y);x.lineTo(tx,ty);x.stroke();x.beginPath();x.arc(tx,ty,GR,0,7);x.stroke();x.setLineDash([]);x.restore()}}
      mini();x.setTransform(dpr,0,0,dpr,0,0);if(touch){for(const [s,bx] of [['m',80],['a',AW-80]]){const j=J[s],ox=j?j.ox:bx,oy=j?j.oy:AH-80;x.globalAlpha=j?.5:.22;x.fillStyle='#fff';x.beginPath();x.arc(ox,oy,50,0,7);x.fill();x.globalAlpha=j?.85:.4;x.fillStyle=s==='a'?'#ff5d5d':'#fff';x.beginPath();x.arc(ox+(j?j.dx*50:0),oy+(j?j.dy*50:0),22,0,7);x.fill();x.globalAlpha=1}}
      if(msg){msg.life-=1/60;x.font='700 22px Fredoka,sans-serif';x.textAlign='center';x.direction='rtl';x.lineWidth=5;x.strokeStyle='#000b';x.strokeText(msg.s,AW/2,AH*.2+20);x.fillStyle='#fff';x.fillText(msg.s,AW/2,AH*.2+20);x.direction='ltr';if(msg.life<=0)msg=null}};
-    const frame=now=>{if(!c.alive()){off();return}const dt=Math.min(.034,(now-last)/1000);last=now;if(A.clientWidth>0&&A.clientHeight>0&&(Math.round(A.clientWidth*dpr)!==cv.width||Math.round(A.clientHeight*dpr)!==cv.height))fit();/* height too: a stale canvas height stretched the picture, so touches and joysticks were off (user) */
+    const frame=now=>{if(!c.alive()){off();if(SG)SG.free();return}const dt=Math.min(.034,(now-last)/1000);last=now;if(A.clientWidth>0&&A.clientHeight>0&&(Math.round(A.clientWidth*dpr)!==cv.width||Math.round(A.clientHeight*dpr)!==cv.height))fit();/* height too: a stale canvas height stretched the picture, so touches and joysticks were off (user) */
      for(let k=0;k<3;k++)step(dt/3);if(c.room){const st=m=>({x:Math.round(m.x),y:Math.round(m.y),a:+m.a.toFixed(3),f:m.fc|0,dd:m.dead>0?1:0,w:m.w}),o=st(P[0]);if(LV&&LV.host){o.B={};for(const q of P)if(q.i&&!LV.real(q.i))o.B[gsS(q.i)]=st(q)}c.room.pos(o)}draw();requestAnimationFrame(frame)};
     requestAnimationFrame(frame)}},
   {id:'socc',tag:'נסעו לתוך הכדור והכניסו גולים!',sunTag:'עד 5 גולים, בחירת מכונית ובוסט.',ctlPh:'שמים אצבע בכל מקום וגוררים לכיוון שרוצים לנסוע, והמכונית פונה ונוסעת לשם. גוררים לכיוון ההפוך מהמכונית כדי לנסוע ברוורס.',ctlPC:'↑ נוסעים קדימה, ↓ אחורה, ← → מסובבים את ההגה (או W A S D).',sunCtlPh:'מחזיקים את הכפתור הכתום בפינה לבוסט.',sunCtlPC:'רווח או Shift לבוסט.',arena:3,name:'כדורגל מכוניות',noClock:true,wide:true,showBots:true,prow:true,
@@ -5239,6 +5243,7 @@ window.VALLOV=['od_armor','lk_tunic'];window.VCAPE=new Set(['vt_cloak','od_cloak
    <div class="setR"><b style="font-weight:400">עוצמת צלילים</b><input type="range" min="0" max="100" step="5" value="${S.sv}" data-r="sv"><span id="svV">${S.sv}%</span></div>
    <div class="setR"><b>📳 רטט בטלפון</b>${tg('vib',S.vib)}</div>
    <div class="setR"><b>✨ אפקטים ורעידות מסך</b>${tg('fx',S.fx)}</div>
+   <div class="setR"><b>🎨 גרפיקה חדשה</b>${tg('gl0',!S.gl0)}</div>
    <div class="setR"><b>🚫 חסימת החלפות</b>${tg('notr',S.notr)}</div>
    ${(()=>{const ps=window.pushState?pushState():'no';return ps==='no'?'':`<button type="button" class="setBtnL" id="setPush">🔔 התראות: ${ps==='on'?'פעילות · לחצו לכיבוי':ps==='denied'?'חסומות (אפשר להפעיל בהגדרות הטלפון)':'כבויות · לחצו להפעלה'}</button>`})()}
    <button type="button" class="setBtnL" id="setUq">🎟️ קוד מיוחד</button><button type="button" class="setBtnL" id="setName">✏️ שינוי שם · 400 🍌</button>${window.xferOpen&&!inClaude()?'<button type="button" class="setBtnL" id="setXf">📦 העברת התקדמות</button>':''}
