@@ -184,7 +184,7 @@ window.__GP['capt']=function(c){
  const applyPU=(k,id)=>{got.add(id);if(k==='g'){/* giant barrel (user 22:00) */ghT=2.5;if(!P[0].cap)say('🛢️');SFX.pop&&SFX.pop();if(HOST){bId++;spawnB(bId,1);if(LV)LV.msg('bs',{id:bId,g:1})}return}puK=k;puT=5;if(!P[0].cap)say(k==='f'?'⚡':'🐌');SFX.pop&&SFX.pop()};
  /* ---------- drawing: shared bits ---------- */
  const drawMonkey=(e,px,py,K,face)=>{const RI=window.rotImg&&(rotImg(e.eq,null,face>0?90:270,0,1,e.on>=0&&Math.abs(e.vx)>20?Math.round(Math.sin(T*14)*2)*12:(e.on<0?24:12),1)||rotImg(e.eq,null,face>0?90:270,0,1,0,1));
-  if(RI){const PK=PKS[e.eq.kind]||1,k2=K*PK,sq=1-e.sq*1.5;x.save();x.translate(px,py);if(e.kb>0)x.rotate(-face*Math.min(.6,e.kb));x.scale(2-sq,sq);x.drawImage(RI,-52*k2,-162*k2+2,104*k2,162*k2);x.restore()}
+  if(RI){const PK=PKS[e.eq.kind]||1,k2=K*PK,sq=1-e.sq*1.5;x.save();x.translate(px,py);if(e.pi===0&&window.DNC)DNCX(x,162*K);if(e.kb>0)x.rotate(-face*Math.min(.6,e.kb));x.scale(2-sq,sq);x.drawImage(RI,-52*k2,-162*k2+2,104*k2,162*k2);x.restore()}
   else{x.fillStyle=e.col;x.beginPath();x.ellipse(px,py-20*K/.3,9*K/.3,20*K/.3,0,0,7);x.fill()}};
  const wheel=(cx,cy,R,rot,glow)=>{x.save();x.translate(cx,cy);if(glow){x.shadowColor='#ffd23f';x.shadowBlur=R*.5}x.rotate(rot);x.lineCap='round';
   for(let i=0;i<8;i++){const a=i*PI/4,c0=Math.cos(a),s0=Math.sin(a);x.strokeStyle='#6b3d17';x.lineWidth=R*.16;x.beginPath();x.moveTo(c0*R*.95,s0*R*.95);x.lineTo(c0*R*1.32,s0*R*1.32);x.stroke();x.strokeStyle='#a8692e';x.lineWidth=R*.1;x.stroke();
@@ -400,7 +400,8 @@ vec3 c=mix(uB.rgb,uA.rgb,pow(k,.45));c+=(n*.3+.2*net(p.yx*2.1,uTm))*mix(uC.rgb,v
  const poofs=(G,V)=>{for(const f of fx){if(f._g)continue;f._g=1;const px=f.x-500,py=-f.h;if(f.k==='bonk'){G.text(px,py-14,'BONK!','#ffd23f',19);G.bits(px,py,7,'star',[0xffd23f,0xffffff],230,500,{s:13});G.flash(px,py,120,0xffe27a,.6,.2)}
    else{G.boom(px,py,34,{g:600,sh:.18});G.bits(px,py,8,'plank',[0xffffff],280,700,{s:17,lit:1});G.text(px,py-6,'POOF!','#ff5a3a',17)}}};
  const gMonkey=(G,e,px,py,K,face,a)=>{const RI=window.rotImg&&(rotImg(e.eq,null,face>0?90:270,0,1,e.on>=0&&Math.abs(e.vx)>20?Math.round(Math.sin(T*14)*2)*12:(e.on<0?24:12),1)||rotImg(e.eq,null,face>0?90:270,0,1,0,1)),PK=PKS[e.eq.kind]||1,m=G.monkey(RI,e.pi,K*PK*S1),sq=1-e.sq*1.5,tl=e.kb>0?-face*Math.min(.6,e.kb):cl(e.vx*.0004,-.09,.09);
-  if(m)G.put(m,px,py+2,K*PK*(2-sq),K*PK*sq,tl,a,.8);else G.spr('disc',px,py-20,18,40,0,G.hx(e.col),a)};
+  G.xf=e.pi===0&&window.DNC?DNCT(px,py,162*K):null;if(m)G.put(m,px,py+2,K*PK*(2-sq),K*PK*sq,tl,a,.8);else G.spr('disc',px,py-20,18,40,0,G.hx(e.col),a);G.xf=null};
+ const CV=()=>P[0].cap&&!window.DNC;/* captain's sea view; the victory dance is on the tower */
  const gClimb=(G,dt)=>{S1=Math.min(H/VHW,W/700);if(!tower||tower.s!==S1){buildTower();tower.s=S1;gN++}
   const me=P[0],tH=cl((me.cap?CAPY:me.h)-VHW*.38,-150,860-VHW);camH+=(tH-camH)*.12;const vw=W/S1,mx0=-240+vw/2,mx1=1240-vw/2,B=vw*.17,tX=me.cap?500:mx0>mx1?500:cl(cl(camX,me.x-B,me.x+B),mx0,mx1);camX+=(tX-camX)*.12;
   G.amb=SUN?[.40,.35,.35]:[.41,.37,.37];const hzY=H-(330-camH)*S1,sx=W*.8;
@@ -484,9 +485,9 @@ vec3 c=mix(uB.rgb,uA.rgb,pow(k,.45));c+=(n*.3+.2*net(p.yx*2.1,uTm))*mix(uC.rgb,v
    G.put(bake('krk',220,200,110,100,S*G.D,()=>{const g=x.createRadialGradient(10,-20,10,0,0,95);g.addColorStop(0,'#c96ad8');g.addColorStop(.6,'#8e379b');g.addColorStop(1,'#4a1550');x.fillStyle=g;x.strokeStyle='#33093a';x.lineWidth=4;x.beginPath();x.ellipse(0,0,R*.85,R*.68,0,0,7);x.fill();x.stroke();x.fillStyle='#ffffff20';for(const [a,b,r] of[[-40,-24,9],[-52,14,7],[-20,36,8],[-22,-42,6]]){x.beginPath();x.arc(a,b,r,0,7);x.fill()}}),kx-R*.35,ky,1,1,0,1,.4);
    for(const sd of[-1,1]){const ex=kx+R*.05,ey=ky+sd*R*.27;G.spr('glow',ex,ey,80,80,0,0xffe040,.9,1);G.spr('disc',ex,ey,28,23,0,0xfff6b0,1);G.spr('disc',ex+5,ey,9,17,0,0x1a0a1a,1)}}
   G.parts();for(let i=0;i<16;i++){const u=(hash(i)+G.t*(1.4+hash(i+50)))%1;G.spr('streak',cx0+W/S*(1.1-u*1.3),(hash(i+30)-.5)*H/S,120,2.4,PI,0xbfe0ff,.3,1)}if(fl)G.grad(cx0,-H/2/S,W/S,H/S,0xffffff,0xc0b0ff,.10,1);G.texts();S2=kS};
- const gDraw=()=>SG.run(W,H,dt=>{if(shake>0&&!SG.calm())SG.shake(Math.min(.8,shake*1.6));if(P[0].cap!==capOn){capOn=P[0].cap;SG.clear()}if(!!KR!==!!krN){krN=KR?1:0;SG.clear()}(P[0].cap?KR?gKr:gSea:gClimb)(SG,dt)});
- let hudN=0;const draw=()=>{if(SG&&SG.ok&&gDraw()){/* the texts change slowly: while climbing they are drawn 10 times a second */if(!P[0].cap&&phase==='play'&&!toast&&hudN++%3)return;x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);if(KR&&P[0].cap)krBar();hud();return}x.setTransform(dpr,0,0,dpr,0,0);if(shake>0){x.translate((Math.random()-.5)*14*shake/.5,(Math.random()-.5)*14*shake/.5)}
-  if(P[0].cap)(KR?krDraw:drawCapt)();else drawClimb();x.setTransform(dpr,0,0,dpr,0,0);hud()};
+ const gDraw=()=>SG.run(W,H,dt=>{if(shake>0&&!SG.calm())SG.shake(Math.min(.8,shake*1.6));if(CV()!==capOn){capOn=CV();SG.clear()}if(!!KR!==!!krN){krN=KR?1:0;SG.clear()}(CV()?KR?gKr:gSea:gClimb)(SG,dt)});
+ let hudN=0;const draw=()=>{if(SG&&SG.ok&&gDraw()){/* the texts change slowly: while climbing they are drawn 10 times a second */if(!P[0].cap&&phase==='play'&&!toast&&hudN++%3)return;x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);if(KR&&CV())krBar();hud();return}x.setTransform(dpr,0,0,dpr,0,0);if(shake>0){x.translate((Math.random()-.5)*14*shake/.5,(Math.random()-.5)*14*shake/.5)}
+  if(CV())(KR?krDraw:drawCapt)();else drawClimb();x.setTransform(dpr,0,0,dpr,0,0);hud()};
  const fit=()=>{W=A.clientWidth;H=A.clientHeight;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);tower=null;buildBg();homeS();homeJ()};fit();
  /* ---------- finish ---------- */
  const CAPCSS='<style>#prow .pcard:has(.capon){box-shadow:0 0 0 3px #ffd23f,0 0 12px #ffd23f99!important}.capon svg{width:1.15em;height:1.15em;vertical-align:-.2em;animation:capspin 6s linear infinite}@keyframes capspin{to{transform:rotate(360deg)}}</style>',CAPW='<svg viewBox="-12 -12 24 24"><g stroke="#8a5a2b" stroke-width="2.2" stroke-linecap="round"><path d="M0-11V11M-11 0H11M-7.8-7.8L7.8 7.8M7.8-7.8L-7.8 7.8"/></g><circle r="7" fill="none" stroke="#8a5a2b" stroke-width="2.6"/><circle r="2.6" fill="#ffd23f" stroke="#8a5a2b"/></svg>';
@@ -494,7 +495,7 @@ vec3 c=mix(uB.rgb,uA.rgb,pow(k,.45));c+=(n*.3+.2*net(p.yx*2.1,uTm))*mix(uC.rgb,v
  const finish=()=>{if(ended)return;ended=true;phase='done';c.stop();
   const res=e=>({t:Math.round(e.capT*10)/10,f:e.best});
   try{if(__K.M&&HOST){const M=__K.M;M.pre=M.pre||[];for(let i=1;i<4;i++)if(!LV||!LV.real(i))M.pre[i]=res(P[i])}}catch(_){}
-  liveCards();const best=P.slice().sort((a,b)=>b.capT-a.capT)[0];if(best.pi===0){SFX.win&&SFX.win();FX.confetti&&FX.confetti(W/2,H/2,{n:40})}
+  liveCards();const best=P.slice().sort((a,b)=>b.capT-a.capT)[0];c.won=best.pi===0;if(best.pi===0){SFX.win&&SFX.win();FX.confetti&&FX.confetti(W/2,H/2,{n:40})}
   c.info(best.pi===0?`🏆 ⚓ ${fmt(P[0].capT)}`:`🏆 ${NAMES[best.pi]} · ⚓ ${fmt(P[0].capT)}`);
   c.after(1800,()=>{off();c.done(chUsed?{...res(P[0]),ck:1}:res(P[0]))})};
  /* ---------- network ---------- */

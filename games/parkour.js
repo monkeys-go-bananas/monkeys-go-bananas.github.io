@@ -35,7 +35,7 @@ window.__GP['parkour']=function(c){
     const CL=c.cols||PLAYERS.map(q=>q.color),MYC=CL[0];
     // the runner is a cartoon monkey in its player's colour; me gets a marker above the head
     const PKS3={orangutan:.78,gelada:.86,gorilla:.88,snowmac:.9,howler:.93,proboscis:.94,chimp:.96,mandrill:.96,goldsnub:.96,uakari:.97};
-    const realMk=(px,py,face,sq,run,air,eq,al,me)=>{if(!window.rotImg)return false;const WQ=air?24:Math.round(run||0)*12,RI=rotImg(eq||{},null,face>0?90:270,0,1,WQ,1)||rotImg(eq||{},null,face>0?90:270,0,1,0,1);if(!RI)return false;const K=.36*S*(PKS3[(eq||{}).kind]||1);x.save();x.globalAlpha=al;x.translate(px,py);x.scale(2-sq,sq);x.drawImage(RI,-52*K,-162*K+2*S,104*K,162*K);x.restore();
+    const realMk=(px,py,face,sq,run,air,eq,al,me)=>{if(!window.rotImg)return false;const WQ=air?24:Math.round(run||0)*12,RI=rotImg(eq||{},null,face>0?90:270,0,1,WQ,1)||rotImg(eq||{},null,face>0?90:270,0,1,0,1);if(!RI)return false;const K=.36*S*(PKS3[(eq||{}).kind]||1);x.save();x.globalAlpha=al;x.translate(px,py);if(me&&window.DNC)DNCX(x,58*S);x.scale(2-sq,sq);x.drawImage(RI,-52*K,-162*K+2*S,104*K,162*K);x.restore();
      if(me){const by=py-(64+Math.sin(t*6)*2)*S;x.fillStyle=MYC;x.strokeStyle='#fff';x.lineWidth=2;x.beginPath();x.moveTo(px,by+9*S);x.lineTo(px-7*S,by);x.lineTo(px+7*S,by);x.closePath();x.fill();x.stroke()}return true};
     const monkey=(px,py,face,sq,run,air,col,me,al)=>{const u=S,dk=shade(col,.7);x.save();x.globalAlpha=al;x.translate(px,py);if(me)DNCX(x,60*u);x.scale(face*(2-sq),sq);
      x.lineCap='round';x.strokeStyle=col;x.lineWidth=3*u;x.beginPath();x.moveTo(-7*u,-18*u);x.quadraticCurveTo(-20*u,-18*u,-18*u,-30*u);x.quadraticCurveTo(-17*u,-36*u,-12*u,-34*u);x.stroke();

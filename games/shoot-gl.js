@@ -134,7 +134,8 @@ function make(o){
  /* ---------- batching: every frame is one buffer upload ---------- */
  let ts=1,tx0=0,ty0=0;
  const useT=(t,kind,ex)=>{if(!cur||cur.t!==t||cur.kind!==kind||ex){cur={t,kind:kind||0,s:nq,n:0,ex};bat.push(cur)}};
- const quad=(c,x0,y0,x1,y1,x2,y2,x3,y3,col,a,add,lit,fl)=>{if(nq>=MAXQ)return;let i=nq*4*6,b=nq*4*ST;const r=((col>>16)&255)*a|0,gg=((col>>8)&255)*a|0,bb=(col&255)*a|0,al=add?0:a*255|0,l=(lit||0)*255|0,f=(fl||0)*255|0;
+ let xf=null;/* victory dance matrix */
+ const quad=(c,x0,y0,x1,y1,x2,y2,x3,y3,col,a,add,lit,fl)=>{if(nq>=MAXQ)return;const D=xf;if(D){let t=x0;x0=t*D[0]+y0*D[2]+D[4];y0=t*D[1]+y0*D[3]+D[5];t=x1;x1=t*D[0]+y1*D[2]+D[4];y1=t*D[1]+y1*D[3]+D[5];t=x2;x2=t*D[0]+y2*D[2]+D[4];y2=t*D[1]+y2*D[3]+D[5];t=x3;x3=t*D[0]+y3*D[2]+D[4];y3=t*D[1]+y3*D[3]+D[5]}let i=nq*4*6,b=nq*4*ST;const r=((col>>16)&255)*a|0,gg=((col>>8)&255)*a|0,bb=(col&255)*a|0,al=add?0:a*255|0,l=(lit||0)*255|0,f=(fl||0)*255|0;
   const V=(x,y,u,v)=>{F[i]=x*ts+tx0;F[i+1]=y*ts+ty0;F[i+2]=u;F[i+3]=v;i+=6;U[b+16]=r;U[b+17]=gg;U[b+18]=bb;U[b+19]=al;U[b+20]=l;U[b+21]=f;b+=ST};
   V(x0,y0,c.u,c.v);V(x1,y1,c.U,c.v);V(x2,y2,c.U,c.V);V(x3,y3,c.u,c.V);nq++;cur.n++};
  const spr=(k,x,y,w,h,rot,col,a,add,lit,fl)=>{const c=typeof k==='string'?C[k]:k;w/=2;h/=2;if(!rot){quad(c,x-w,y-h,x+w,y-h,x+w,y+h,x-w,y+h,col,a,add,lit,fl);return}const s=Math.sin(rot),q=Math.cos(rot),ax2=w*q,ay=w*s,bx=-h*s,by=h*q;quad(c,x-ax2-bx,y-ay-by,x+ax2-bx,y+ay-by,x+ax2+bx,y+ay+by,x-ax2+bx,y-ay+by,col,a,add,lit,fl)};
@@ -232,7 +233,7 @@ function make(o){
   /* 4. crates, rocks and monkeys, back to front */
   const ord=objs.filter(q=>on(q.b[0]+q.b[2]/2,q.b[1]+q.b[3]/2,Math.max(q.b[2],q.b[3])/2+20)).slice();for(const p of P)if(!p.dead&&seen(p))ord.push({y:p.y+14,p});for(const it of s.items)ord.push({y:it.y+12,it});ord.sort((a,b)=>a.y-b.y);
   for(const q of ord){if(q.b){useT(oT);const b=q.b;quad(q.c,b[0]-1.5,b[1]-Z-1.5,b[0]+b[2]+1.5,b[1]-Z-1.5,b[0]+b[2]+1.5,b[1]+b[3]+1.5,b[0]-1.5,b[1]+b[3]+1.5,0xffffff,1,0,1)}
-   else if(q.p)body(q.p,1);
+   else if(q.p){xf=!q.p.i&&window.DNC?DNCT(q.p.x,q.p.y+16,50):null;body(q.p,1);xf=null}
    else{useT(atT);const it=q.it,c=hx(IT[it.k].c),y=it.y-6-Math.sin(tt*3+it.b)*3,k={gr:'grn',sh:'shd',rf:'bolt'}[it.k],pu=1+.05*Math.sin(tt*5+it.b);spr('glow',it.x,y,66,66,0,c,.62,1);spr('w_'+k,it.x,y,(24+4)*1.2*pu,(24+4)*1.2*pu,Math.sin(tt*2+it.b)*.12,0xffffff,1)}}
   /* 5. bushes: leaves sway and part around whoever walks in (never around a hidden rival, that would give the place away) */
   useT(atT);const vis=P.filter(p=>!p.dead&&seen(p));bushes.forEach((L,i)=>{const b=bush[i];if(!on(b[0]+b[2]/2,b[1]+b[3]/2,Math.max(b[2],b[3])))return;for(const q of L){let dx=Math.sin(tt*1.4+q.p)*1.3,dy=Math.cos(tt*1.1+q.p*1.7)*.8;for(const p of vis){const ex=q.x-p.x,ey=q.y-p.y,d=Math.hypot(ex,ey)+.1;if(d<44){const f=(1-d/44)*(7+Math.min(5,Math.hypot(p.vx,p.vy)*.03));dx+=ex/d*f;dy+=ey/d*f}}q.dx=(q.dx||0)+(dx-(q.dx||0))*Math.min(1,dt*9);q.dy=(q.dy||0)+(dy-(q.dy||0))*Math.min(1,dt*9);spr(q.k,q.x+q.dx,q.y+q.dy-(q.k==='bshL'?3:0),q.s,q.s,q.p+Math.sin(tt*1.2+q.p)*.05,0xffffff,.96,0,1)}});

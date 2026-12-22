@@ -91,7 +91,7 @@ function make(o){
  G.world=(S,OX,OY,r=0)=>{W0={S,OX,OY,r};ma=S*Math.cos(r);mb=S*Math.sin(r);mx=OX+shx;my=OY+shy};G.ui=()=>{ma=1;mb=0;mx=my=0};
  G.w2=(px,py)=>{const c=Math.cos(W0.r),s=Math.sin(W0.r),a=(px-W0.OX)/W0.S,b=(py-W0.OY)/W0.S;return[a*c+b*s,b*c-a*s]};
  const useT=(t,ex)=>{if(!cur||cur.t!==t||cur.ex||ex){cur={t,s:nq,n:0,ex};bat.push(cur)}};G.sheet=()=>useT(atT);
- const quad=(c,x0,y0,x1,y1,x2,y2,x3,y3,col,a,add,lit,fl,col2)=>{if(nq>=MAXQ||a<=0)return;let i=nq*24,b=nq*4*ST;const l=(lit||0)*255|0,f=(fl||0)*255|0,al=add?0:a*255|0;
+ const quad=(c,x0,y0,x1,y1,x2,y2,x3,y3,col,a,add,lit,fl,col2)=>{if(nq>=MAXQ||a<=0)return;const D=G.xf;if(D){let t=x0;x0=t*D[0]+y0*D[2]+D[4];y0=t*D[1]+y0*D[3]+D[5];t=x1;x1=t*D[0]+y1*D[2]+D[4];y1=t*D[1]+y1*D[3]+D[5];t=x2;x2=t*D[0]+y2*D[2]+D[4];y2=t*D[1]+y2*D[3]+D[5];t=x3;x3=t*D[0]+y3*D[2]+D[4];y3=t*D[1]+y3*D[3]+D[5]}let i=nq*24,b=nq*4*ST;const l=(lit||0)*255|0,f=(fl||0)*255|0,al=add?0:a*255|0;
   let r=((col>>16)&255)*a|0,gg=((col>>8)&255)*a|0,bb=(col&255)*a|0;
   const V=(x,y,u,v)=>{F[i]=x*ma-y*mb+mx;F[i+1]=x*mb+y*ma+my;F[i+2]=u;F[i+3]=v;i+=6;U[b+16]=r;U[b+17]=gg;U[b+18]=bb;U[b+19]=al;U[b+20]=l;U[b+21]=f;b+=ST};
   V(x0,y0,c.u,c.v);V(x1,y1,c.U,c.v);if(col2!=null){r=((col2>>16)&255)*a|0;gg=((col2>>8)&255)*a|0;bb=(col2&255)*a|0}V(x2,y2,c.U,c.V);V(x3,y3,c.u,c.V);nq++;cur.n++};

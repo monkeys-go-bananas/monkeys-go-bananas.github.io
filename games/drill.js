@@ -399,10 +399,12 @@ const wPaint=(x,k,u)=>{const OL='#2a170a';x.save();x.scale(u,u);x.lineJoin='roun
    if(e.sp>0)for(let k=0;k<4;k++)G.spr('streak',px-e.face*(28+k*4),py-8-k*11,44,5,e.face>0?0:PI,0xffe066,.85,1);
    const mvA=e.on?Math.min(1,Math.abs(e.vx)/120):0,WQ=e.on?Math.round(Math.sin(T*14)*mvA*2)*12:(e.vh>0?24:12),RI=window.rotImg&&(rotImg(e.eq,null,e.face>0?90:270,0,1,WQ,1)||rotImg(e.eq,null,e.face>0?90:270,0,1,0,1)),PK=PKS[e.eq.kind]||1,K=.38*PK,m=G.monkey(RI,e.pi,K*S),sq=1-e.sq*1.5,bob=-Math.abs(Math.sin(T*14))*mvA*3,hitF=e.kb>.3?.35:0;
    if(e.pi===0)G.light(px,py-28,120,0xfff0d0,.18);
+   G.xf=e.pi===0&&window.DNC?DNCT(px,py,62):null;
    if(m)G.put(m,px,py+bob+2,K*(2-sq),K*sq,e.kb>0?-e.face*Math.min(.5,e.kb):e.vx*.0003,1,.75,hitF);else G.spr('disc',px,py-24,20,44,0,G.hx(e.col),1);
    if(!e.fall){const k=WK(e),a=e.pi===0?myAim(e):e.aim,fa=Math.cos(a)<0?-1:1,hx0=px+fa*4,hy=py-28*PK;if(!(k==='boom'&&e.boom)){const c0=bake('wp'+k,84,40,32,18,S*G.D*1.3,()=>x.drawImage((wDraw(k,0),WC[k]),-32,-18,84,40)),u=PK*.9*(k==='mall'?1.2:1);
      if(k==='mall'){const p=malPose(e),f=p.f,z=PK*.9*p.z,ra=f>0?p.r:PI-p.r;if(p.dn>0&&p.bk<=0)for(let j=0;j<7;j++){const w=-1.6+(p.r+1.6)*j/6,wa=f>0?w:PI-w;G.spr('streak',hx0+Math.cos(wa)*(p.ext+26),hy+Math.sin(wa)*(p.ext+26),34,20,wa+f*PI/2,0xffffff,.12+.1*j,1)}G.put(c0,hx0+Math.cos(ra)*p.ext,hy+Math.sin(ra)*p.ext,z,z*f,ra,1,.6)}
      else{if(k!==e._k||(e.cd||0)>(e._cd||0)+.03)e._rc=1;e._k=k;e._cd=e.cd;e._rc=Math.max(0,(e._rc||0)-dt*7);const rc=e._rc*6;G.put(c0,hx0-Math.cos(a)*rc,hy+Math.sin(a)*rc,u,u*fa,-a,1,.6)}}}
+   G.xf=null;
    if(e.sh>0||e.spawnSh>0){const bl=e.sh>1.2||Math.sin(T*20)>0?1:.45;G.light(px,py-28,100,0x4ab0ff,.4);G.spr('bub',px,py-28,86,86,tt*.4,0x5ab8ff,.95*bl);G.spr('bub',px,py-28,86,86,-tt*.25,0x3070ff,.6*bl,1);G.spr('soft',px-13,py-48,24,13,-.6,0xffffff,.6*bl,1)}
    if(e.pi===0){const by=py-84-Math.sin(T*6)*2,cc=G.hx(e.col);G.quad(G.C.px,px-10,by-2,px+10,by-2,px,by+12,px,by+12,0xffffff,1);G.quad(G.C.px,px-7,by-.4,px+7,by-.4,px,by+9,px,by+9,cc,1)}
    G.label((NAMES[e.pi]||'')+' · '+(e.lv+1),px,py-(e.pi===0?97:78),12,e.col,3)}
@@ -436,10 +438,10 @@ const wPaint=(x,k,u)=>{const OL='#2a170a';x.save();x.scale(u,u);x.lineJoin='roun
    if(e.sp>0){x.strokeStyle='#ffe066';x.lineWidth=2*S;x.beginPath();for(let k=0;k<3;k++){x.moveTo(px-e.face*(16+k*6)*S,py-(14+k*10)*S);x.lineTo(px-e.face*(30+k*6)*S,py-(14+k*10)*S)}x.stroke()}
    const mvA=e.on?Math.min(1,Math.abs(e.vx)/120):0,WQ=e.on?Math.round(Math.sin(T*14)*mvA*2)*12:(e.vh>0?24:12),RI=window.rotImg&&(rotImg(e.eq,null,e.face>0?90:270,0,1,WQ,1)||rotImg(e.eq,null,e.face>0?90:270,0,1,0,1));
    const PK=PKS[e.eq.kind]||1,K=.38*S*PK;
-   if(RI){const sq=1-e.sq*1.5,bob=-Math.abs(Math.sin(T*14))*mvA*3*S;x.save();x.translate(px,py);if(e.kb>0)x.rotate(-e.face*Math.min(.5,e.kb));x.scale(2-sq,sq);x.drawImage(RI,-52*K,-162*K+bob+2*S,104*K,162*K);x.restore()}
+   if(RI){const sq=1-e.sq*1.5,bob=-Math.abs(Math.sin(T*14))*mvA*3*S;x.save();x.translate(px,py);if(e.pi===0&&window.DNC)DNCX(x,62*S);if(e.kb>0)x.rotate(-e.face*Math.min(.5,e.kb));x.scale(2-sq,sq);x.drawImage(RI,-52*K,-162*K+bob+2*S,104*K,162*K);x.restore()}
    else{x.fillStyle=e.col;x.beginPath();x.ellipse(px,py-24*S,10*S,22*S,0,0,7);x.fill()}
    /* weapon in hand */
-   if(!e.fall){const k=WK(e),a=e.pi===0?myAim(e):e.aim,fa=Math.cos(a)<0?-1:1;x.save();x.translate(px+fa*4*S,py-28*S*PK);
+   if(!e.fall){const k=WK(e),a=e.pi===0?myAim(e):e.aim,fa=Math.cos(a)<0?-1:1;x.save();if(e.pi===0&&window.DNC)DNCP(x,px,py,62*S);x.translate(px+fa*4*S,py-28*S*PK);
     const mp=k==='mall'?malPose(e):null;if(mp){x.scale(mp.f,1);if(mp.dn>0&&mp.bk<=0){x.strokeStyle='#ffffff99';x.lineWidth=7*S;x.lineCap='round';x.beginPath();x.arc(0,0,(mp.ext+30)*S,-1.5,mp.r);x.stroke()}x.rotate(mp.r);x.translate(mp.ext*S,0)}
     else{x.rotate(fa<0?a-PI:a);x.scale(fa,1);if(k==='boom'&&e.boom){x.restore();continue}}
     wDraw(k,S*PK*.9*(mp?mp.z:1));x.restore()}
@@ -513,14 +515,14 @@ const wPaint=(x,k,u)=>{const OL='#2a170a';x.save();x.scale(u,u);x.lineJoin='roun
    for(const e of P){if(e.dead>0)continue;x.fillStyle=e.col;x.beginPath();x.arc(MX(Math.max(-KOX,Math.min(WW+KOX,e.x))),MY(Math.max(-40,Math.min(FH*NF+80,e.h+20))),e.pi===0?4:3,0,7);x.fill();if(e.pi===0){x.strokeStyle='#fff';x.stroke()}}x.restore()}
   if(phase==='cd'){x.fillStyle='#0b0826aa';x.fillRect(0,H*.3,W,H*.3);x.textAlign='center';x.fillStyle='#fff';x.strokeStyle='#0b0826';x.lineWidth=5;x.font=`700 ${Math.min(46,H*.1)}px Fredoka,sans-serif`;const n=MP.nm;x.strokeText(n,W/2,H*.43);x.fillText(n,W/2,H*.43);
    x.font=`700 ${Math.min(20,H*.05)}px Fredoka,sans-serif`;x.fillStyle='#ffd23f';const s2='העיפו את כולם מהמפה! כל העפה = הנשק הבא';x.strokeText(s2,W/2,H*.53);x.fillText(s2,W/2,H*.53)}
-  if(phase==='done'&&winner){x.fillStyle='#0b0826aa';x.fillRect(0,H*.32,W,H*.2);x.textAlign='center';x.fillStyle='#ffd23f';x.strokeStyle='#0b0826';x.lineWidth=5;x.font=`700 ${Math.min(40,H*.09)}px Fredoka,sans-serif`;const t2=winner.pi===0?'ניצחת! 🏆':`${NAMES[winner.pi]} ניצח!`;x.strokeText(t2,W/2,H*.44);x.fillText(t2,W/2,H*.44)}};
+  if(phase==='done'&&winner&&!window.DNC){x.fillStyle='#0b0826aa';x.fillRect(0,H*.32,W,H*.2);x.textAlign='center';x.fillStyle='#ffd23f';x.strokeStyle='#0b0826';x.lineWidth=5;x.font=`700 ${Math.min(40,H*.09)}px Fredoka,sans-serif`;const t2=winner.pi===0?'ניצחת! 🏆':`${NAMES[winner.pi]} ניצח!`;x.strokeText(t2,W/2,H*.44);x.fillText(t2,W/2,H*.44)}};
  let nextG=1;
  const liveCards=()=>{if(!c.live)return;for(const e of P){const k=WK(e);c.live(`<span class="shl">נשק ${e.lv+1}/${NW}</span><span class="shk">💥 ${e.k}</span>`,e.pi)}};
  const finish=()=>{if(ended)return;ended=true;phase='done';c.stop();
   const res=e=>({lv:e.lv+(e===winner?1:0),k:e.k,w:e===winner?1:0});
   try{if(__K.M&&(!LV||LV.host)){const M=__K.M;M.pre=M.pre||[];for(let i=1;i<4;i++)if(!LV||!LV.real(i))M.pre[i]=res(P[i])}}catch(_){}
   liveCards();if(winner){FX.confetti&&FX.confetti(SX(winner.x),SY(winner.h)-40,{n:40});if(winner.pi===0)SFX.win&&SFX.win()}
-  const me=res(P[0]);c.info(winner?(winner.pi===0?'ניצחת עם הנשק האחרון!':`${NAMES[winner.pi]} ניצח · הגעת לנשק ${P[0].lv+1}/${NW}`):`הזמן נגמר · הגעת לנשק ${P[0].lv+1}/${NW}`);
+  const me=res(P[0]);if(winner)c.won=winner.pi===0;c.info(winner?(winner.pi===0?'ניצחת עם הנשק האחרון!':`${NAMES[winner.pi]} ניצח · הגעת לנשק ${P[0].lv+1}/${NW}`):`הזמן נגמר · הגעת לנשק ${P[0].lv+1}/${NW}`);
   c.after(1800,()=>{off();c.done(me)})};
  let lcT=0;
  const netSt=e=>({x:Math.round(e.x),h:Math.round(e.h),vx:Math.round(e.vx),vh:Math.round(e.vh),f:e.face,a:+e.aim.toFixed(2),o:e.on?1:0,d:e.dead>0?1:0,fl:e.fall?1:0,lv:e.lv,k:e.k,sp:+e.sp.toFixed(1),sh:+e.sh.toFixed(1),rf:+(e.rf||0).toFixed(1),ss:+e.spawnSh.toFixed(2),sw:+e.swing.toFixed(2),c:+(e.chg||0).toFixed(2)});
