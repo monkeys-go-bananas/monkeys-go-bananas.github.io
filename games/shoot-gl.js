@@ -39,7 +39,7 @@ function make(o){
  const g=document.createElement('canvas');g.className='shgl';g.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none';
  let gl=null;try{gl=g.getContext('webgl2',{alpha:false,antialias:false,depth:false,stencil:false,preserveDrawingBuffer:!!window.__shKeep})}catch(e){}
  if(!gl)return null;
- const api={ok:true,why:'',q:0,stat:{n:0,ms:0,quads:0,calls:0}};
+ const api={ok:true,why:'',q:GQ.start(gl),stat:{n:0,ms:0,quads:0,calls:0}};
  const stop=why=>{api.ok=false;api.why=why;g.style.display='none';cv.style.opacity=''};
  const mk=(vs,fs)=>{const p=gl.createProgram();for(const [t,s] of[[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){const h=gl.createShader(t);gl.shaderSource(h,s);gl.compileShader(h);gl.attachShader(p,h)}gl.linkProgram(p);
   if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error('shgl link '+gl.getProgramInfoLog(p)+gl.getAttachedShaders(p).map(s=>gl.getShaderInfoLog(s)).join(' '));
@@ -125,7 +125,7 @@ function make(o){
   gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,ST,0);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,2,gl.FLOAT,false,ST,8);gl.enableVertexAttribArray(2);gl.vertexAttribPointer(2,4,gl.UNSIGNED_BYTE,true,ST,16);gl.enableVertexAttribArray(3);gl.vertexAttribPointer(3,4,gl.UNSIGNED_BYTE,true,ST,20);
   const ix=new Uint16Array(MAXQ*6);for(let i=0;i<MAXQ;i++)ix.set([i*4,i*4+1,i*4+2,i*4,i*4+2,i*4+3],i*6);ibo=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ibo);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,ix,gl.STATIC_DRAW);
   atT=tex(atC);atDirty=false;outT=tex(o.out());lmT=null;lmF=gl.createFramebuffer();K=0;cw=0;TX.clear();miT=null;mkMap=new Map();mkN=0;gl.disable(gl.DEPTH_TEST);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA)};
- const size=(AW,AH,S)=>{const cap=[2,1.5,1.2][api.q],d=Math.min(cap,devicePixelRatio||1),w=Math.round(AW*d),h=Math.round(AH*d);if(w===cw&&h===ch)return;cw=g.width=w;ch=g.height=h;D=d;
+ const size=(AW,AH,S)=>{const cap=GQ.cap(api.q),d=Math.min(cap,devicePixelRatio||1),w=Math.round(AW*d),h=Math.round(AH*d);if(w===cw&&h===ch)return;cw=g.width=w;ch=g.height=h;D=d;
   if(lmT)gl.deleteTexture(lmT);lw=Math.max(8,Math.round(AW/6));lh=Math.max(8,Math.round(AH/6));lmT=tex(null,lw,lh);gl.bindFramebuffer(gl.FRAMEBUFFER,lmF);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,lmT,0);gl.bindFramebuffer(gl.FRAMEBUFFER,null);
   const k=Math.min(2,Math.max(1,S*d),(gl.getParameter(gl.MAX_TEXTURE_SIZE)||4096)/W);if(!K||Math.abs(k-K)>.12){K=k;const p=paint(K);if(gT){gl.deleteTexture(gT);gl.deleteTexture(oT)}gT=tex(p.gc);oT=tex(p.oc);
    if(mkT)gl.deleteTexture(mkT);const c=Math.min(200,Math.ceil(32.3*K*1.2)),r=Math.ceil(c*162/104);mkCv=cvs(c,r);mkCols=Math.floor(MKS/(c+2));mkRows=Math.floor(MKS/(r+2));mkT=tex(null,MKS,MKS);mkMap=new Map();mkN=0}
@@ -211,7 +211,7 @@ function make(o){
  let lt=0,tt=0,slow=0,okT=0;
  const draw=s=>{if(gl.isContextLost()){stop('lost');return}const now=performance.now(),dt=Math.min(.05,Math.max(0,(now-(lt||now))/1000)),raw=lt?now-lt:0;lt=now;tt+=dt;fno++;
   /* too slow for 3 s in a row: draw fewer pixels, and in the end go back to the old drawing */
-  if(!window.__shKeep&&raw>0&&raw<400){slow=slow*.98+raw*.02;okT+=raw;if(okT>4000&&slow>47){okT=0;slow=0;if(api.q<2)api.q++;else{stop('slow');return}}}
+  if(raw>0&&raw<400){GQ.tick(raw);if(window.PHONE&&!window.__shKeep){slow=slow*.98+raw*.02;okT+=raw;if(okT>4000&&slow>47&&api.q<2){okT=0;slow=0;api.q++}}}
   sc=s;shs=s.shots;size(s.AW,s.AH,s.S);if(gunsLeft.size)gunsIn();if(atDirty){gl.bindTexture(gl.TEXTURE_2D,atT);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,atC);atDirty=false}
   upd(s,dt);nq=0;bat=[];cur=null;const seen=p=>!(p.i&&o.hid(p,me)),VW=s.AW/s.S,VH=s.AH/s.S,vx0=-s.OX/s.S,vy0=-s.OY/s.S,on=(x,y,r)=>x>vx0-r&&x<vx0+VW+r&&y>vy0-r&&y<vy0+VH+r;
   /* 1. light map (small): every light adds up here, so many lights cost the same as one */

@@ -54,7 +54,7 @@ function make(o){
  const {A,cv}=o,g=document.createElement('canvas');g.className='shgl';g.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none';
  let gl=null;try{gl=g.getContext('webgl2',{alpha:false,antialias:false,depth:false,stencil:false,preserveDrawingBuffer:!!window.__shKeep})}catch(e){}
  if(!gl)return null;
- const B0=base(),C=B0.C,calm=()=>!!(o.calm&&o.calm()),G={ok:true,why:'',q:0,stat:{n:0,ms:0,quads:0,calls:0},amb:o.amb||[.5,.5,.5],C,rn,hx,t:0,D:1,calm};
+ const B0=base(),C=B0.C,calm=()=>!!(o.calm&&o.calm()),G={ok:true,why:'',q:GQ.start(gl),stat:{n:0,ms:0,quads:0,calls:0},amb:o.amb||[.5,.5,.5],C,rn,hx,t:0,D:1,calm};
  const stop=why=>{G.ok=false;G.why=why;g.style.display='none'};
  const mk=(vs,fs)=>{const p=gl.createProgram();for(const [t,s] of[[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){const h=gl.createShader(t);gl.shaderSource(h,s);gl.compileShader(h);gl.attachShader(p,h)}gl.linkProgram(p);
   if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error('gfx link '+gl.getProgramInfoLog(p)+gl.getAttachedShaders(p).map(s=>gl.getShaderInfoLog(s)).join(' '));
@@ -83,7 +83,7 @@ function make(o){
  /* big pictures (a painted arena): G.big(name,version,()=>canvas) uploads again only when the version changes */
  const BG={};G.big=(k,ver,fn)=>{ver=gen+'|'+ver;let b=BG[k];if(!b||b.v!==ver){if(b&&b.gen===gen)gl.deleteTexture(b.t);const c=fn();b=BG[k]={v:ver,gen,t:tex(c)}}return b.t};
  G.maxT=()=>Math.min(4096,gl.getParameter(gl.MAX_TEXTURE_SIZE)||4096);
- const size=()=>{const cap=[2,1.5,1.2][G.q],d=Math.min(cap,devicePixelRatio||1),w=Math.round(AW*d),h=Math.round(AH*d);if(w===cw&&h===ch)return;cw=g.width=w;ch=g.height=h;G.D=d;sheet();last.length=0;
+ const size=()=>{const cap=GQ.cap(G.q),d=Math.min(cap,devicePixelRatio||1),w=Math.round(AW*d),h=Math.round(AH*d);if(w===cw&&h===ch)return;cw=g.width=w;ch=g.height=h;G.D=d;sheet();last.length=0;
   if(lmT)gl.deleteTexture(lmT);lw=Math.max(8,Math.round(AW/6));lh=Math.max(8,Math.round(AH/6));lmT=tex(null,lw,lh);gl.bindFramebuffer(gl.FRAMEBUFFER,lmF);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,lmT,0);gl.bindFramebuffer(gl.FRAMEBUFFER,null)};
 
  /* ---------- placing: game units -> screen (scale, move, turn) ---------- */
@@ -150,8 +150,8 @@ function make(o){
  /* ---------- one frame: begin, the game places things, end ---------- */
  let lt=0,slow=0,okT=0,t0=0;
  G.begin=(w,h)=>{if(!G.ok)return 0;if(gl.isContextLost()){stop('lost');return 0}t0=performance.now();const raw=lt?t0-lt:16,dt=Math.min(.05,Math.max(.001,raw/1000));lt=t0;
-  /* too slow for 4 s: draw fewer pixels, and in the end go back to the old drawing */
-  if(!window.__shKeep&&raw>0&&raw<400){slow=slow*.98+raw*.02;okT+=raw;if(okT>4000&&slow>47){okT=0;slow=0;if(G.q<2)G.q++;else{stop('slow');return 0}}}
+  /* phones: too slow for 4 s = fewer pixels. Never back to the old drawing inside a game (user 2026-12-22); computers: see GQ in index.html */
+  if(raw>0&&raw<400){GQ.tick(raw);if(window.PHONE&&!window.__shKeep){slow=slow*.98+raw*.02;okT+=raw;if(okT>4000&&slow>47&&G.q<2){okT=0;slow=0;G.q++}}}
   AW=w;AH=h;size();if(full)sheet();G.t+=dt;upd(dt);nq=0;fno++;bat=[];pre=[];cur=null;LN=[];G.ui();useT(atT);return dt};
  G.end=()=>{/* the light map is small: every light adds up in it, so many lights cost the same as one */
   const l0=nq,Lb={n:0};cur=Lb;G.world(W0.S,W0.OX,W0.OY,W0.r);for(const l of LI){const k=1-l.t/l.d;spr('glow',l.x,l.y,l.r*2,l.r*2,0,l.c,Math.min(1,l.a*k*k),1)}G.ui();for(const l of LN)spr('glow',l[0],l[1],l[2]*2,l[2]*2,0,l[3],Math.min(1,l[4]),1);
