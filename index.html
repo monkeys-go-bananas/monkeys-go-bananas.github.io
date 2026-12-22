@@ -1417,7 +1417,7 @@ addEventListener('load',()=>set(100));const tick=()=>{const el=Date.now()-t0;if(
 {
 /* phone heat (user 2026-12-14, checklist 14): PHONE = touch device; only phones get the lighter drawing, computers keep everything as it was */window.PHONE=matchMedia('(pointer:coarse)').matches;if(window.PHONE)document.documentElement.classList.add('phone');
 /* SPLIT LOADER (2026-12-14, checklist 17): mini-games listed in GSPLIT keep only their metadata here; their play() lives in games/<id>.js and is loaded on demand (preloaded during the match intro). */
-window.__GP=window.__GP||{};const GSPLIT=/*GS*/{"cats":"b2fe81fb","dash":"872ebe35","tag":"bc068a23","troom":"2117a3cf","drill":"5282da27","slice":"06a4a4b0","balloons":"58817af4","reef":"da4a37c4","parkour":"68251770","match3":"97b48fc9","draw":"c9ac093f","capt":"9613c6da"}/*GS*/,GLP={};
+window.__GP=window.__GP||{};const GSPLIT=/*GS*/{"cats":"b2fe81fb","dash":"872ebe35","tag":"bc068a23","troom":"2117a3cf","drill":"5282da27","slice":"06a4a4b0","balloons":"58817af4","reef":"da4a37c4","parkour":"68251770","match3":"97b48fc9","draw":"c9ac093f","capt":"d63fcd69"}/*GS*/,GLP={};
 const GLOAD=id=>{if(!GSPLIT[id]||window.__GP[id])return Promise.resolve();return GLP[id]||(GLP[id]=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='games/'+id+'.js?v='+GSPLIT[id];sc.onload=()=>window.__GP[id]?res():(delete GLP[id],rej(new Error('bad '+id)));sc.onerror=()=>{delete GLP[id];sc.remove();rej(new Error('load '+id))};document.head.appendChild(sc)}))};
  // ---------- state (saved on this device) ----------
  const KEY='minigames.v1';
@@ -6100,7 +6100,7 @@ const rarOf=id=>{if(!id)return null;if(RAR[id])return RAR[id];if(/^uq[cbf]_/.tes
  // in the Sun arena (user): every game is shown in its sun version with a fire frame, and the try runs the sun version
  // ---------- leaderboards (user 2026-12-09): per mini-game, weekly + all time, top 10 results ----------
  // shared between players through the artifact's db (doc lb/<user id> holds that player's own top-10 lists); falls back to this device only
- const LBV={kick:r=>r.h,plat:r=>r.lv*1e6+Math.round((r.pr||0)*1e4)*10-Math.round(r.t),socc:r=>(r.my-r.op)*100+r.g*10+r.my,shoot:r=>r.k*1000+(r.win?500:0)-r.d*10,logs:r=>r.h*1e4+(r.win?5000:0)-r.t,ship:r=>r.lv*1e6+r.k*1000-r.t,cats:r=>r.done?1e6-r.time:(r.found||0),tower:r=>r.fallen*100-r.stones,
+ const LBV={capt:r=>r&&r.t>0&&!r.ck?r.t:NaN,/* seconds as captain; the practice cheat (ck) never counts */kick:r=>r.h,plat:r=>r.lv*1e6+Math.round((r.pr||0)*1e4)*10-Math.round(r.t),socc:r=>(r.my-r.op)*100+r.g*10+r.my,shoot:r=>r.k*1000+(r.win?500:0)-r.d*10,logs:r=>r.h*1e4+(r.win?5000:0)-r.t,ship:r=>r.lv*1e6+r.k*1000-r.t,cats:r=>r.done?1e6-r.time:(r.found||0),tower:r=>r.fallen*100-r.stones,
   balloons:r=>typeof r==='number'?1e6-r:r.sc!=null?r.sc*1000-r.t:r.dq?(r.n||0):1e6-r.t,draw:r=>r.pts*2+(r.dq?0:1),reef:r=>r.p,rhythm:r=>r.sc,
   parkour:r=>r.fin?1e6-r.time:(r.f||0),race:r=>{const o=(r.order||[]).find(q=>q.pi===0)||{};return o.t!=null?1e6-o.t:(o.lap||0)},
   swing:r=>r.fin?1e6-r.time:(r.d||0),match3:r=>r.pts,cannon:r=>r.d,golf:r=>r.in?1e6-r.s:-(r.d||0),jump:r=>typeof r==='number'?-r:r.d!=null?r.d:-(r.t||0)};
@@ -7111,7 +7111,7 @@ const cnt=()=>{let d=0,t=0;for(const x of (m.innerText.match(/(\d+)\s*\/\s*(\d+)
 let ov=null;const close=()=>{if(!ov)return;bp.insertBefore(m,document.getElementById('bpList'));ov.remove();ov=null};
 b.onclick=()=>{try{SFX.click&&SFX.click()}catch(_){}cnt();if(ov)return;ov=document.createElement('div');ov.className='bpMisOv';ov.appendChild(m);document.body.appendChild(ov);ov.onclick=e=>{if(!e.target.closest('button'))close()}};
 new MutationObserver(cnt).observe(m,{childList:true,subtree:true,characterData:true});new MutationObserver(()=>{if(bp.hidden)close()}).observe(bp,{attributes:true,attributeFilter:['hidden']});cnt()})()</script>
-<style id="landLbFix">body.wide #home.v2 #lbBtn{z-index:40!important}body.wide #home.v2 #aPill .apTxt b{font-size:clamp(14px,5.4cqh,28px)!important;white-space:nowrap!important;line-height:1.1!important}</style>
+<style id="landLbFix">body:has(#app>.tryBox.lbh) #lbBtn{visibility:hidden!important}body.wide #home.v2 #lbBtn{z-index:40!important}body.wide #home.v2 #aPill .apTxt b{font-size:clamp(14px,5.4cqh,28px)!important;white-space:nowrap!important;line-height:1.1!important}</style>
 <style id="boxTap">
 .trBig:not(.tapHit){animation:none!important}
 .tapB{position:relative;transform-origin:50% 85%}

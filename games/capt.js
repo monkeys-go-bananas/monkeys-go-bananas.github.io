@@ -166,7 +166,7 @@ window.__GP['capt']=function(c){
  const CH_SEQ='RRLLRLRLJJJ';let chT=[],chK='',chPrev={l:0,r:0,j:0};
  const chFeed=k=>{for(const [n,c] of [['r','R'],['l','L'],['j','J']]){if(k[n]&&!chPrev[n]){chK+=c;chT.push(T);if(chK.length>CH_SEQ.length){chK=chK.slice(-CH_SEQ.length);chT=chT.slice(-CH_SEQ.length)}
    if(chK===CH_SEQ&&T-chT[0]<=10){chK='';chT=[];chGo()}}chPrev[n]=k[n]?1:0}};
- const chGo=()=>{if(LV||(typeof __K.realM==='function'&&__K.realM())||phase!=='play')return;grant(gs(0));ship.x=5500;ship.y=cyF(5500)+110;/* on the right-hand side of the course so a hard right reaches the opening; the new-captain protection covers the approach */ship.a=0;camY2=ship.y;say('🧪 צ׳יט: הספינה ב־550 מ׳','#9fffb0')};
+ let chUsed=false;const chGo=()=>{if(LV||(typeof __K.realM==='function'&&__K.realM())||phase!=='play')return;chUsed=true;grant(gs(0));ship.x=5500;ship.y=cyF(5500)+110;/* on the right-hand side of the course so a hard right reaches the opening; the new-captain protection covers the approach */ship.a=0;camY2=ship.y;say('🧪 צ׳יט: הספינה ב־550 מ׳','#9fffb0')};
  let tapLeft=0,wvIn=null;const WVW=60,WVV=200;
  const stepShip=(dt,mine,st)=>{/* mine: I run the ship. st: -1..1 steering (null = empty wheel: the ship sails itself straight down the clear line, 0 lean) */
   const v=SV*ship.m;
@@ -375,7 +375,7 @@ window.__GP['capt']=function(c){
   try{if(__K.M&&HOST){const M=__K.M;M.pre=M.pre||[];for(let i=1;i<4;i++)if(!LV||!LV.real(i))M.pre[i]=res(P[i])}}catch(_){}
   liveCards();const best=P.slice().sort((a,b)=>b.capT-a.capT)[0];if(best.pi===0){SFX.win&&SFX.win();FX.confetti&&FX.confetti(W/2,H/2,{n:40})}
   c.info(best.pi===0?`ניצחת! ${fmt(P[0].capT)} בתור קברניט`:`ניצחון ל־${NAMES[best.pi]} · זמן הקברניט שלך ${fmt(P[0].capT)}`);
-  c.after(1800,()=>{off();c.done(res(P[0]))})};
+  c.after(1800,()=>{off();c.done(chUsed?{...res(P[0]),ck:1}:res(P[0]))})};
  /* ---------- network ---------- */
  const netSt=e=>({x:Math.round(e.x),h:Math.round(e.h),vx:Math.round(e.vx),f:e.face,o:e.on,st:e.stun>0?1:0,im:e.imm>0?1:0,ct:Math.round(e.capT*10)/10,bf:e.best});
  let netT=0;const shipMine=()=>{const ce=capE();return ce?own(ce):HOST};
