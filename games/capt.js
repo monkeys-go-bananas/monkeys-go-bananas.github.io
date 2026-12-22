@@ -161,6 +161,12 @@ window.__GP['capt']=function(c){
  const botSteer=dt=>{const look=ship.x+SV*ship.m*.95;let ty=safeF(look);near(PU,ship.x+60,ship.x+380,(q,qx)=>{if(!got.has(Math.round(qx))&&Math.abs(q.y-ship.y)<130)ty=q.y});const want=cl(Math.atan2(ty-ship.y,SV*ship.m*.95)*180/PI,-20,20);
   botErrNext-=dt;if(botErrNext<=0&&botErr<=0){botErr=rnd(.5,1.2)*(.8+ship.m*.35);botErrDir=Math.random()<.5?-1:1;botErrNext=rnd(6,15)}
   if(botErr>0){botErr-=dt;return botErrDir}const d=want-ship.a;return Math.abs(d)<1.5?0:Math.sign(d)};
+ /* TESTER CHEAT (user 2026-12-21 23:42, code from the coordinator): practice only, as a climber: stick right, right, left, left, right, left, right, left, then jump 3 times, all within 10 s (a held stick = one push).
+    Makes me the captain with the ship at 550 m, 50 m before the secret opening. */
+ const CH_SEQ='RRLLRLRLJJJ';let chT=[],chK='',chPrev={l:0,r:0,j:0};
+ const chFeed=k=>{for(const [n,c] of [['r','R'],['l','L'],['j','J']]){if(k[n]&&!chPrev[n]){chK+=c;chT.push(T);if(chK.length>CH_SEQ.length){chK=chK.slice(-CH_SEQ.length);chT=chT.slice(-CH_SEQ.length)}
+   if(chK===CH_SEQ&&T-chT[0]<=10){chK='';chT=[];chGo()}}chPrev[n]=k[n]?1:0}};
+ const chGo=()=>{if(LV||(typeof __K.realM==='function'&&__K.realM())||phase!=='play')return;grant(gs(0));ship.x=5500;ship.y=cyF(5500)+110;/* on the right-hand side of the course so a hard right reaches the opening; the new-captain protection covers the approach */ship.a=0;camY2=ship.y;say('🧪 צ׳יט: הספינה ב־550 מ׳','#9fffb0')};
  let tapLeft=0,wvIn=null;const WVW=60,WVV=200;
  const stepShip=(dt,mine,st)=>{/* mine: I run the ship. st: -1..1 steering (null = empty wheel: the ship sails itself straight down the clear line, 0 lean) */
   const v=SV*ship.m;
@@ -412,7 +418,7 @@ window.__GP['capt']=function(c){
     /* barrels: the host makes them, everyone rolls them */
     if(HOST){bT-=dt;if(bT<=0){bT=ce?rnd(1,2):rnd(2.5,3);if(SUN)bT*=.85;bId++;spawnB(bId);if(LV)LV.msg('bs',{id:bId})}}
     barrels=barrels.filter(b=>stepB(b,dt));
-    for(const e of P){if(netP(e)){netApply(e);continue}const k=e.pi===0&&!window.__captAuto?myInput():botThink(e,dt);step(e,k,dt)}
+    for(const e of P){if(netP(e)){netApply(e);continue}const k=e.pi===0&&!window.__captAuto?myInput():botThink(e,dt);if(e.pi===0&&!e.cap)chFeed(k);step(e,k,dt)}
     for(const f of fx)f.t+=dt;fx=fx.filter(f=>f.t<.6);
     if(LV){netT-=dt;if(netT<=0){netT=.09;netSend()}}
     c.left&&c.left(Math.max(0,left));
