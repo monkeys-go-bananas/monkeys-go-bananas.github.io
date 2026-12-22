@@ -34,12 +34,12 @@ window.__GP['capt']=function(c){
  /* SECRET (user 2026-12-21 22:20, sun only, no hint anywhere in the game): an opening in the right-hand bank (the bottom bank on screen) at course x KX, once per lap.
     A captain who sails into it enters the kraken run: 10 s, very fast, many rocks and tentacles; the end = a giant rock with Neptune's trident = the trident, then back to the deck start.
     Spot, look, speed and obstacles mine (coordinator picked ~600 m in; here the ship passes it ~27 s after the start and then every lap). */
- const KX=6000,KW=75,KLEN=4300,KV=430,KHW=175;
+ const KX=6000,KW=75,KLEN=4300,KV=430,KHW=175,KCLR=520;/* user 2026-12-22 00:09-00:11: ~1.2 s of clear sea first, easier dodging (gentler, wider clear path, smaller hit size); same 10 s length, nothing added */
  if(SUN){const ey=cyF(KX)+HW;for(let i=OB.length-1;i>=0;i--)if(Math.abs(OB[i].x-KX)<260&&OB[i].y>cyF(OB[i].x)-20)OB.splice(i,1);
   for(const arr of[WV,WH,PU])for(let i=arr.length-1;i>=0;i--)if(Math.abs(arr[i].x-KX)<420)arr.splice(i,1)}
  let KR=null;
- const krMake=()=>{const r=Math.random,ph=r()*TAU,pY=v=>95*Math.sin(v/520+ph)+40*Math.sin(v/230+ph*2),ob=[];
-  for(let v=380;v<KLEN-250;v+=rnd(95,150)){const n=r()<.55?2:1;for(let k=0;k<n;k++)for(let t=0;t<12;t++){const tent=r()<.38,rr=tent?14:rnd(16,30),y=rnd(-KHW+rr,KHW-rr);if(Math.abs(y-pY(v))<rr+52+(tent?46:0))continue;if(ob.some(q=>Math.hypot(q.x-v,q.y-y)<q.r+rr+30))continue;ob.push({x:v+rnd(-20,20),y,r:rr,tent,ph:r()*TAU,sw:tent?rnd(26,46):0});break}}
+ const krMake=()=>{const r=Math.random,ph=r()*TAU,pY=v=>70*Math.sin(v/700+ph)+25*Math.sin(v/300+ph*2),ob=[];
+  for(let v=KCLR;v<KLEN-250;v+=rnd(100,150)){const n=r()<.55?2:1;for(let k=0;k<n;k++)for(let t=0;t<12;t++){const tent=r()<.38,rr=tent?14:rnd(16,30),y=rnd(-KHW+rr,KHW-rr);if(Math.abs(y-pY(v))<rr+72+(tent?46:0))continue;if(ob.some(q=>Math.hypot(q.x-v,q.y-y)<q.r+rr+30))continue;ob.push({x:v+rnd(-20,20),y,r:rr,tent,ph:r()*TAU,sw:tent?rnd(26,46):0});break}}
   return{x:0,y:KHW-75,a:0,t:0,ob,pY}};
  const krStart=()=>{KR=krMake();shake=.4;SFX.whoosh&&SFX.whoosh();say('🐙 הקרקן! שוטו מהר!','#ff9be0')};
  const krObY=(q)=>q.tent?q.y+Math.sin(T*2.6+q.ph)*q.sw:q.y;
@@ -48,7 +48,7 @@ window.__GP['capt']=function(c){
   ship.x+=SV*dt;ship.y+=(safeF(ship.x+90)-ship.y)*Math.min(1,dt*1.5);ship.a=k.a;
   if(k.x>=KLEN){krWin();return}
   if(window.__captNoCrash)return;
-  const c0=Math.cos(r),s0=Math.sin(r);for(const d of[-22,0,22]){const px=k.x+c0*d,py=k.y+s0*d;if(Math.abs(py)>KHW-12){window.__captKrWhy='wall';KR=null;crash();return}for(const q of k.ob){if(Math.abs(q.x-px)>60)continue;if(Math.hypot(q.x-px,krObY(q)-py)<q.r*.9+9){window.__captKrWhy=(q.tent?'tent ':'rock ')+Math.round(k.x);KR=null;crash();return}}}};
+  const c0=Math.cos(r),s0=Math.sin(r);for(const d of[-22,0,22]){const px=k.x+c0*d,py=k.y+s0*d;if(Math.abs(py)>KHW-12){window.__captKrWhy='wall';KR=null;crash();return}for(const q of k.ob){if(Math.abs(q.x-px)>60)continue;if(Math.hypot(q.x-px,krObY(q)-py)<q.r*.8+7){window.__captKrWhy=(q.tent?'tent ':'rock ')+Math.round(k.x);KR=null;crash();return}}}};
  const krWin=()=>{KR=null;const st=__K.state;try{const real=typeof __K.realM==='function'?__K.realM():true;if(st&&real&&!st.owned.includes('trident')){st.owned.push('trident');__K.save&&__K.save();setTimeout(()=>window.achToast&&achToast({name:'פריט סודי: הקלשון של נפטון',desc:'אפשר ללבוש אותו בעמוד הקוף שלי'}),400)}}catch(_){}
   (window.__captAch=window.__captAch||[]).push('trident');FX.confetti&&FX.confetti(W/2,H*.3,{n:80});SFX.win&&SFX.win();
   const e=capE();if(!e)return;const q=capQ+1;applyCap(-1,q,'kr');if(LV)LV.msg('cr',{s:gs(e.pi),q})};
