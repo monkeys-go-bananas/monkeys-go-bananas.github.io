@@ -5354,6 +5354,10 @@ window.DRAFTS=[
   {const rec=window.mhSave&&mhSave({myPlace,tr,co,PTY});if(rec){btn('נתוני המשחק',()=>mhOpen(rec));const b=body.querySelector(':scope>.btn:last-of-type');if(b){b.classList.add('b2');b.setAttribute('aria-label','נתוני המשחק');b.innerHTML=SCU.i('stat')}}}
   btn('למסך הבית',()=>{show('home');bump($('tPill'));bump($('cPill'));setTimeout(()=>window.pushAsk&&pushAsk(),1500)});
   {const f=body.querySelector('.fBt');if(f)[...body.querySelectorAll(':scope>.btn')].reverse().forEach(b=>f.appendChild(b))}
+  /* everything on the right is made smaller together until it fits (offset sizes: the same on a turned page) */
+  {const it=['.ttl','.reward','.fEx','.fBt'].map(q=>body.querySelector(':scope>'+q)).filter(Boolean),fit=()=>{if(!body.querySelector(':scope>.pd2')){ro&&ro.disconnect();return}
+    if(!body.clientHeight)return;for(let z=1;z>.52;z-=.05){body.style.setProperty('--fz',z.toFixed(2));const free=body.clientHeight-it.reduce((n,e)=>n+e.offsetHeight,0)-it.length*8-4;body.style.setProperty('--fb',Math.max(0,free*.45|0)+'px');if(free>=0&&it.every(e=>e.scrollWidth<=e.clientWidth+2))break}};
+   const ro=window.ResizeObserver?new ResizeObserver(fit):null;fit();ro&&ro.observe(body);document.fonts&&document.fonts.ready.then(fit)}
  }
 
  $('startBtn').addEventListener('click',()=>needTrain()?startTraining():startMatch());
@@ -10220,6 +10224,19 @@ body.wide #landHud .mine #gPill.pill:not(#shopBtn) b,body.wide #landHud .mine #s
 #mbody .pcard .psq .pnm{-webkit-text-stroke:.13em #2a1602}
 #startBtn .gSt{font-size:.88em}
 .pd2 .pdN,#renameBtn,.bxOdds span,.scOd>*{-webkit-text-stroke:.17em #2a1602;paint-order:stroke fill}
+
+/* END OF MATCH: --fz (set by finale) shrinks the right column */
+body.wide #mbody:has(>.pd2)>.ttl{font-size:calc(29px*var(--fz,1))!important;padding-top:3px}
+#mbody:has(>.pd2)>.reward .pill{min-height:0!important;height:calc(42px*var(--fz,1));font-size:calc(20px*var(--fz,1))!important}
+#mbody:has(>.pd2)>.reward .pill svg{width:calc(29px*var(--fz,1))!important;height:calc(29px*var(--fz,1))!important}
+#mbody>.fEx span{font-size:calc(14.5px*var(--fz,1));padding:calc(4px*var(--fz,1)) calc(11px*var(--fz,1))}#mbody>.fEx svg{width:calc(20px*var(--fz,1));height:calc(20px*var(--fz,1))}
+#mbody>.fBt .btn{min-height:calc(48px*max(.8,var(--fz,1)))!important}
+/* the podium spanned 12 rows: 7 empty gaps pushed everything up */
+body.wide #mbody:has(>.podium.pd2){grid-template-rows:minmax(auto,1fr) auto auto auto}
+body.wide #mbody:has(>.pd2)>.podium.pd2{grid-row:1/span 4!important}
+body.wide #mbody:has(>.podium.pd2)>.fBt{margin-bottom:var(--fb,0px)!important}
+.pd2 .p2 .pdB{height:25cqh}.pd2 .p3 .pdB{height:max(21cqh,60px)}.pd2 .p4 .pdB{height:max(18.5cqh,55px)}
+#app:has(>#match>#mbody>.pd2) #achToast{left:29%;max-width:54%}
 </style>
 </body>
 </html>
