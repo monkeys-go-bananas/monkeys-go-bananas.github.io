@@ -105,7 +105,7 @@ window.__GP['drill']=function(c){
  const fire0=(e,a,ch)=>{const k=WK(e),w=WP[k];if(!canShoot(e)||e.cd>0||e.rl>0)return false;
   if(k==='boom'){if(e.boom&&!(e.rf>0))return false;const hx=e.x+Math.cos(a)*18,hh=handH(e)+Math.sin(a)*18;const nb={x:hx,h:hh,vx:Math.cos(a)*w.sp,vh:Math.sin(a)*w.sp,t:0,sd:boomSd(e,a),leg:0,hit:new Set(),o:e,spin:0};if(e.boom)BX.push(nb);else e.boom=nb;SFX.whoosh&&SFX.whoosh();if(!rfEnd(e,k,w))e.cd=w.gap;return true}
   if(k==='mall'){e.swing=e.rf>0?.22:.32;if(!rfEnd(e,k,w))e.cd=w.gap;setTimeout(()=>{if(e.dead||ended)return;let hit=0;for(const t of P){if(t===e||t.dead||t.fall)continue;const dx=t.x-e.x,dh=(t.h+24)-(e.h+24);if(Math.abs(dh)<52&&dx*e.face>-8&&Math.abs(dx)<70){knock(t,e,e.face*.86,.5,w.kb,'SQUEAK!');hit=1}}
-    if(e.pi===0||hit){SFX.pop&&SFX.pop();if(hit&&SFX.honk)SFX.honk()}},140);return true}
+    if(e.pi===0||hit){SFX.pop&&SFX.pop();if(hit&&SFX.honk)SFX.honk()}},e.nd!=null?e.nd:140);return true}
   if(k==='lnch'){const v=lnchV(e,a);shots.push({k,x:v.x,h:v.h,vx:v.vx,vh:v.vh,g:w.arc,kb:w.kb,o:e,d:0,rng:4000,pc:0,life:4,tl:v.L});if(!rfEnd(e,k,w)){e.ammo--;e.cd=w.gap;if(e.ammo<=0){e.rl=w.rl;e.ammo=0}}
    e.vx-=Math.sign(v.vx)*90;if(e.pi===0||Math.abs(e.x-P[0].x)<700)gunS(k);return true}
   const hx=e.x+Math.cos(a)*30,hh=handH(e)+Math.sin(a)*30;let sp=w.sp,g=0,kb=w.kb;
@@ -116,8 +116,9 @@ window.__GP['drill']=function(c){
   e.vx-=Math.cos(a)*(e.rf>0?.35:1)*(k==='snp'?140:k==='shot'?110:k==='lnch'?90:20);/* recoil (mine) */
   if(e.pi===0||Math.abs(e.x-P[0].x)<700)gunS(k);
   fx.push({flash:1,x:hx,h:hh,a,life:.08});return true};
- const fire=(e,a,ch)=>{const ok=fire0(e,a,ch);if(ok&&LV&&own(e))LV.msg('f',{s:gs(e.pi),a:+a.toFixed(3),ch:ch?+(+ch).toFixed(2):0,x:Math.round(e.x),h:Math.round(e.h),lv:e.lv,rf:e.rf>0?1:0});return ok};
- const fireNet=d=>{const e=P[LV.loc(d.s)];if(!e||own(e))return;e.x=d.x;e.h=d.h;e.lv=d.lv|0;const sv=[e.cd,e.rl,e.ammo,e.dead,e.fall,e.rf];e.cd=0;e.rl=0;e.ammo=9;e.dead=0;e.fall=false;e.rf=d.rf?Math.max(e.rf||0,.2):0;const ph=phase;phase='play';try{fire0(e,d.a,d.ch)}finally{phase=ph;e.dead=sv[3];e.fall=sv[4];e.ammo=sv[2]}};
+ /* the same random spread on every phone */const seeded=(sd,fn)=>{const m0=Math.random;let q=sd>>>0;Math.random=()=>{q=q+0x6D2B79F5|0;let t=Math.imul(q^q>>>15,1|q);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};try{return fn()}finally{Math.random=m0}};
+ const fire=(e,a,ch)=>{const sd=Math.floor(Math.random()*1e9),x0=e.x,h0=e.h,rf0=e.rf>0?1:0,lv0=e.lv,ok=LV&&own(e)?seeded(sd,()=>fire0(e,a,ch)):fire0(e,a,ch);if(ok&&LV&&own(e))LV.msg('f',{sd,s:gs(e.pi),a:+a.toFixed(3),ch:ch?+(+ch).toFixed(2):0,x:Math.round(x0),h:Math.round(h0),lv:lv0,rf:rf0});return ok};
+ const fireNet=(d,ago)=>{const e=P[LV.loc(d.s)];if(!e||own(e))return;const px=e.x,ph0=e.h,pv=e.vx,b0=e.boom,nb=BX.length,old=shots.splice(0);e.nd=Math.max(0,140-ago*1000);e.x=d.x;e.h=d.h;e.lv=d.lv|0;const sv=[e.cd,e.rl,e.ammo,e.dead,e.fall,e.rf];e.cd=0;e.rl=0;e.ammo=9;e.dead=0;e.fall=false;e.rf=d.rf?Math.max(e.rf||0,.2):0;const ph=phase;phase='play';try{seeded(d.sd|0,()=>fire0(e,d.a,d.ch));/* user 2026-12-22: it was fired a moment ago, bring it to the present */for(let q=Math.min(20,Math.round(ago*60));q>0;q--){flyShots(1/60);if(e.boom&&e.boom!==b0&&bStep(e,e.boom,1/60))e.boom=null;for(let i=BX.length-1;i>=nb;i--)if(bStep(BX[i].o,BX[i],1/60))BX.splice(i,1)}}finally{shots.unshift(...old);e.nd=null;e.x=px;e.h=ph0;e.vx=pv;phase=ph;e.dead=sv[3];e.fall=sv[4];e.ammo=sv[2]}};
  const gunS=k=>{try{const ac=window.__AC||(window.__AC=new (window.AudioContext||window.webkitAudioContext)());if(state.muted||state.sfxOff)return;const t0=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();
    const f={pst:520,shot:180,snp:900,lnch:140,clus:640,sling:300,boom:400,mall:700}[k]||400,d={pst:.09,shot:.22,snp:.18,lnch:.3,clus:.05,sling:.12}[k]||.1;
    o.type=k==='shot'||k==='lnch'?'sawtooth':'square';o.frequency.setValueAtTime(f,t0);o.frequency.exponentialRampToValueAtTime(f*.35,t0+d);g.gain.setValueAtTime(.07,t0);g.gain.exponentialRampToValueAtTime(.001,t0+d);o.connect(g).connect(ac.destination);o.start(t0);o.stop(t0+d+.02)}catch(_){}};
@@ -132,12 +133,13 @@ window.__GP['drill']=function(c){
  const hitBox=(s,t)=>Math.abs(s.x-t.x)<15&&s.h>t.h-2&&s.h<t.h+52;
  const portalPass=(o,dt)=>{if(!portals.length)return;o.pc=Math.max(0,(o.pc||0)-dt);if(o.pc>0)return;const oy=o.hh!=null?o.hh:o.h+24;
   for(const p of portals)for(const [a,b] of [[p.a,p.b],[p.b,p.a]])if(Math.abs(o.x-a.x)<20&&Math.abs(oy-a.h)<38){o.x=b.x+Math.sign(o.vx||1)*4;const nh=b.h-(oy-o.h);o.h=o.hh!=null?b.h:nh;if(o.on!==undefined)o.on=null;o.pc=.5;fx.push({ring:1,x:b.x,h:b.h,life:.3,c:p.c[0]});if(o.pi===0)SFX.whoosh&&SFX.whoosh();return}};
- const stepShots=dt=>{for(const s of shots){const ox=s.x,oh=s.h;s.vh-=G0*gm()*s.g*dt;s.x+=s.vx*dt;s.h+=s.vh*dt;s.d+=Math.hypot(s.x-ox,s.h-oh);s.life-=dt;portalPass(s,dt);
+ const flyShots=dt=>{for(const s of shots){const ox=s.x,oh=s.h;s.vh-=G0*gm()*s.g*dt;s.x+=s.vx*dt;s.h+=s.vh*dt;s.d+=Math.hypot(s.x-ox,s.h-oh);s.life-=dt;portalPass(s,dt);
    if(s.k==='lnch'){let hitP=false;if(s.vh<0){const L=Math.floor(oh/FH+1e-6);if(L>=0&&L<NF&&!(s.tl!=null&&L>s.tl)&&L*FH<=oh&&L*FH>s.h&&segAt(L,s.x,0))hitP=true}
     for(const t of P)if(t!==s.o&&!t.dead&&!t.fall&&hitBox(s,t))hitP=true;if(hitP){boom(s.x,s.h,s.o,s.kb,WP.lnch.splash);s.life=0;continue}}
    else for(const t of P){if(t===s.o||t.dead||t.fall)continue;if(hitBox(s,t)){knock(t,s.o,s.vx,s.vh*.4,s.kb);s.life=0;break}}
    if(s.d>s.rng||s.x<-900||s.x>WW+900||s.h<-500||s.h>TOPK+400)s.life=0}
-  for(let i=shots.length-1;i>=0;i--)if(shots[i].life<=0)shots.splice(i,1);
+  for(let i=shots.length-1;i>=0;i--)if(shots[i].life<=0)shots.splice(i,1)};
+ const stepShots=dt=>{flyShots(dt);
   /* boomerangs: fly out, curve back to the thrower; out = push along its path, back = pull toward the thrower (user) */
   for(let i=BX.length-1;i>=0;i--){const b=BX[i];if(bStep(b.o,b,dt))BX.splice(i,1)}
   for(const e of P){const b=e.boom;if(b&&bStep(e,b,dt))e.boom=null}};
@@ -433,11 +435,13 @@ const wPaint=(x,k,u)=>{const OL='#2a170a';x.save();x.scale(u,u);x.lineJoin='roun
   c.after(1800,()=>{off();c.done(me)})};
  let lcT=0;
  const netSt=e=>({x:Math.round(e.x),h:Math.round(e.h),vx:Math.round(e.vx),vh:Math.round(e.vh),f:e.face,a:+e.aim.toFixed(2),o:e.on?1:0,d:e.dead>0?1:0,fl:e.fall?1:0,lv:e.lv,k:e.k,sp:+e.sp.toFixed(1),sh:+e.sh.toFixed(1),rf:+(e.rf||0).toFixed(1),ss:+e.spawnSh.toFixed(2),sw:+e.swing.toFixed(2),c:+(e.chg||0).toFixed(2)});
- let netT=0;const netSend=()=>{if(!LV)return;const o=netSt(P[0]);if(LV.host){o.B={};for(let i=1;i<4;i++)if(!LV.real(i))o.B[gs(i)]=netSt(P[i])}LV.pos(o)};
- const netApply=e=>{const g=LV.ghost(e.pi);if(!g||g.age>5000)return;e.x=g.x;e.h=g.h;e.vx=g.vx||0;e.vh=g.vh||0;e.face=g.f||1;if(g.a!=null)e.aim=g.a;e.lv=Math.max(e.lv,g.lv|0);e.k=Math.max(e.k,g.k|0);e.sp=g.sp||0;e.sh=g.sh||0;e.rf=g.rf||0;e.spawnSh=g.ss||0;e.swing=Math.max(e.swing,g.sw||0);e.chg=g.c||0;
+ let netT=0,netC='',netQ=0;const netSend=nq=>{if(!LV)return;const o=netSt(P[0]);if(LV.host){o.B={};for(let i=1;i<4;i++)if(!LV.real(i))o.B[gs(i)]=netSt(P[i])}LV.pos(o,nq)};
+ const netApply=(e,dt)=>{const g=LV.now(e.pi);if(!g||g.age>5000)return;/* shown where it is now: last state + its real age, same gravity and floors */
+  let tx=g.x,th=g.h,vh=g.vh||0,on=g.o;if(!g.d){let q=Math.min(.25,g.ago);while(q>0){const d=Math.min(.02,q);q-=d;tx+=(g.vx||0)*d;if(on){const L=lvOf({h:th});if(!segAt(L,tx,6)){on=0;vh=0}}else{const h0=th;vh-=G0*gm()*d;th+=vh*d;if(vh<=0){const i=Math.floor(h0/FH+1e-6);if(i>=0&&i<NF&&i*FH>=th&&!(g.fl&&i>0)&&segAt(i,tx)){th=i*FH;vh=0;on=1}}}}}
+  if(Math.hypot(tx-e.x,th-e.h)>170){e.x=tx;e.h=th}else{e.x+=(g.vx||0)*dt;e.x+=(tx-e.x)*(1-Math.exp(-14*dt));e.h+=vh*dt;e.h+=(th-e.h)*(1-Math.exp(-20*dt));if(on&&Math.abs(e.h-th)<3)e.h=th}g.o=on;e.vx=g.vx||0;e.vh=vh;e.face=g.f||1;if(g.a!=null)e.aim=g.a;e.lv=Math.max(e.lv,g.lv|0);e.k=Math.max(e.k,g.k|0);e.sp=g.sp||0;e.sh=g.sh||0;e.rf=g.rf||0;e.spawnSh=g.ss||0;e.swing=Math.max(e.swing,g.sw||0);e.chg=g.c||0;
   e.fall=!!g.fl;if(g.d){if(!(e.dead>0))e.dead=.5}else e.dead=0;e.on=g.o?(segAt(lvOf(e),e.x,16)||null):null};
- if(LV)LV.onMsg((j,ty,d)=>{if(!d||ended)return;
-  if(ty==='f')fireNet(d);
+ if(LV)LV.onMsg((j,ty,d,ago)=>{if(!d||ended)return;
+  if(ty==='f')fireNet(d,Math.min(.35,ago||0));
   else if(ty==='ko'){const e=P[LV.loc(d.v)];if(!e||own(e))return;const by=d.by>=0?P[LV.loc(d.by)]:null;ringOut(e,true,by)}
   else if(ty==='pk'){if(!pick.some(p=>p.id===d.id))pick.push({id:d.id,lv:d.lv,x:d.x,k:d.k,t:0})}
   else if(ty==='pt'){for(const p of pick)if(p.id===d.id)p.t=-1}});
@@ -450,10 +454,10 @@ const wPaint=(x,k,u)=>{const OL='#2a170a';x.save();x.scale(u,u);x.lineJoin='roun
      else if(me.rf>0){if(fireHeld)fire(me,me.aim)}
      else if(WP[k].auto){if(fireHeld)fire(me,me.aim)}else if(PH?fireRel:fireHeld&&!me.hold){fire(me,me.aim);me.hold=true}}
     if(!fireHeld)me.hold=false;fireRel=false;
-    for(const e of P){if(netP(e)){netApply(e);e.swing=Math.max(0,e.swing-dt);continue}const k=window.__drillHold?{l:0,r:0,j:0,d:0}:e.pi===0&&!window.__drillAuto?myInput():botThink(e,dt);step(e,k,dt);if(ended)break}
+    for(const e of P){if(netP(e)){netApply(e,dt);e.swing=Math.max(0,e.swing-dt);continue}const k=window.__drillHold?{l:0,r:0,j:0,d:0}:e.pi===0&&!window.__drillAuto?myInput():botThink(e,dt);step(e,k,dt);if(ended)break}
     if(ended)break;stepShots(dt);
     pickT-=dt;for(const p of pick)p.t+=dt;pick=pick.filter(p=>p.t>=0&&p.t<14);if(pickT<=0){pickT=rnd(6,9);if(pick.length<3)spawnPick()}
-    lcT-=dt;if(lcT<=0){lcT=.3;liveCards()}if(LV){netT-=dt;if(netT<=0){netT=.09;netSend()}}c.left&&c.left(Math.max(0,left));
+    lcT-=dt;if(lcT<=0){lcT=.3;liveCards()}if(LV){netT-=dt;{let ch='';for(const e of P)if(own(e))ch+=(e.on?1:0)+(e.vh>0?'u':'d')+Math.sign(Math.round(e.vx/60))+(e.dead>0?'x':'');if(ch!==netC){netC=ch;netQ=1}}if(netT<=0||netQ&&netT<.05){netT=.09;netSend(netQ);netQ=0}}c.left&&c.left(Math.max(0,left));
     c.info(`${MP.nm} · ${W_(P[0]).nm} (${P[0].lv+1}/${NW})`);
     if(left<=0){finish();break}}}
   /* camera follows me (while dead: last spot) */

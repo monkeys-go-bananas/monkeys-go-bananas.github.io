@@ -54,7 +54,7 @@ window.__GP['tag']=function(c){
     const tm=[null,null,null,null];
     let round=-1,phase='',pt=0,rt=0,run=null,shield=false,inv=0,fx=[],camX=0,camH=0,ended=false,last=performance.now(),keys={},btn={l:0,r:0,j:0,d:0};
     const lv=e=>Math.max(0,Math.min(NF-1,Math.round(e.h/FH)));
-    const startRound=()=>{round++;if(round>=4){finish();return}T=0;run=P[LV?LV.loc(order[round]):order[round]];if(LV&&LV.host&&round>0)LV.msg('rs',{r:round});shield=SUN;inv=0;rt=0;phase='intro';pt=0;
+    const startRound=()=>{round++;if(round>=4){finish();return}T=0;hist=[];run=P[LV?LV.loc(order[round]):order[round]];if(LV&&LV.host&&round>0)LV.msg('rs',{r:round});shield=SUN;inv=0;rt=0;phase='intro';pt=0;
      let k=0;for(const e of P){e.vx=0;e.vh=0;e.sp=0;e.gl=0;e.stun=0;e.ai={t:0,gx:0,gl:0,in:{}};
       if(e===run){e.x=WW-WALL-60;e.h=(NF-1)*FH;e.face=-1}else{e.x=WALL+50+P.filter(q=>q!==run&&gs(q.pi)<gs(e.pi)).length*42;e.h=0;e.face=1;k++}
       e.on=segAt(lv(e),e.x)}
@@ -64,7 +64,7 @@ window.__GP['tag']=function(c){
      try{if(__K.M&&(!LV||LV.host)){const M=__K.M;M.pre=M.pre||[];for(let i=1;i<4;i++)if(!LV||!LV.real(i))M.pre[i]={t:tm[i]||0}}}catch(e){}
      const me=tm[0]||0;c.info(me>=RT?`שרדת ${RT} שניות מלאות!`:'זמן הבריחה שלך: '+sec(me));
      c.after(1200,()=>{off();c.done({t:me})})};
-    window.__tag={P,F,get run(){return run},get phase(){return phase},get round(){return round},tm,order,get rt(){return rt}};
+    window.__tag={P,F,keys,get T(){return T},get shield(){return shield},get run(){return run},get phase(){return phase},get round(){return round},tm,order,get rt(){return rt}};
 
     /* ---------- input ---------- */
     const kd=e=>{if(!c.alive()){off();return}if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space','KeyA','KeyD','KeyW','KeyS'].includes(e.code)){e.preventDefault();keys[e.code]=true}};
@@ -216,18 +216,22 @@ window.__GP['tag']=function(c){
     const survive=()=>{if(phase==='end'||phase==='done')return;if(LV&&auth(run))LV.msg('c',{r:round,by:-1,t:RT});rt=RT;tm[run.pi]=RT;phase='end';pt=0;banner=run.pi===0?`שרדת ${RT} שניות!`:`${NAMES[run.pi]} שרד!`;if(run.pi===0&&window.unlockAch)setTimeout(()=>unlockAch(SUN?'tag_sun_survive':'tag_survive'),600);banner2='3 נקודות מלאות';FX.confetti&&FX.confetti(SX(run.x),SY(run.h)-40,{n:30});liveCards()};
     const shBreak=e=>{shield=false;inv=1.5;if(!netP(e.pi))e.stun=1;FX.ring&&FX.ring(SX(run.x),SY(run.h+28),{r:60,c:'#8fe0ff'});SFX.pop&&SFX.pop();fx.push({txt:'🛡️ המגן נשבר!',x:run.x,h:run.h+90,vx:0,vh:30,life:1.3})};
     /* messages from the other phones */
-    if(LV){LV.onMsg((j,ty,d)=>{if(!d||ended)return;
-      if(ty==='rs'){let g=0;while(round<d.r&&round<4&&g++<4)startRound();return}
+    if(LV){LV.onMsg((j,ty,d,ago)=>{if(!d||ended)return;
+      if(ty==='rs'){let g=0;while(round<d.r&&round<4&&g++<4){startRound();pt=Math.min(.6,ago||0)}return}
       if(d.r!==round)return;
       if(ty==='c'){if(phase==='end'||phase==='done')return;if(d.by<0){rt=Math.min(RT,d.t);survive()}else caught(P[LV.loc(d.by)],+d.t||0)}
+      else if(ty==='cl'){const e=P[LV.loc(d.by)];if(e&&e!==run&&auth(run)&&phase==='play'&&inv<=0){const at=rt-Math.min(.35,ago||0);if(hist.some(q=>Math.abs(q[0]-at)<.11&&Math.abs(q[1]-d.x)<CATCH_X+20&&Math.abs(q[2]-d.h)<CATCH_H+26))touch(e)}}
       else if(ty==='sh'){if(shield)shBreak(P[LV.loc(d.by)])}
       else if(ty==='bn'){const b=ban[d.i];if(b&&b.on){b.on=0;b.rt=6}}})}
-    let netT=0;
-    const netSend=()=>{if(!LV)return;const st=e=>({x:Math.round(e.x),h:Math.round(e.h),vx:Math.round(e.vx),vh:Math.round(e.vh),f:e.face,o:e.on?1:0,sp:+e.sp.toFixed(1),gl:+e.gl.toFixed(1),st:+e.stun.toFixed(1)}),o=st(P[0]);
-     if(LV.host){o.B={};for(let i=1;i<4;i++)if(!LV.real(i))o.B[gs(i)]=st(P[i])}LV.pos(o)};
-    const netApply=e=>{const g=LV.ghost(e.pi);if(!g||g.age>4000)return false;e.x=g.x;e.h=g.h;e.vx=g.vx||0;e.vh=g.vh||0;e.face=g.f||1;e.sp=g.sp||0;e.gl=g.gl||0;e.stun=g.st||0;e.on=g.o?(segAt(lv(e),e.x,16)||F[Math.max(0,lv(e))][0]):null;return true};
-    let lcT=0;
-    const caught=(by,t)=>{if(phase!=='play'&&phase!=='cd'&&phase!=='intro')return;if(t!=null)rt=t;if(LV&&t==null)LV.msg('c',{r:round,by:gs(by.pi),t:rt});tm[run.pi]=rt;if(by.pi===0){myC++;if(myC===3&&window.unlockAch)setTimeout(()=>unlockAch(SUN?'tag_sun_ult':'tag_ult'),900)}phase='end';pt=0;banner=run.pi===0?'נתפסת!':by.pi===0?'תפסת אותו!':`${NAMES[by.pi]} תפס!`;banner2=`זמן בריחה: ${sec(rt)}`;
+    let netT=0,netC='',netQ=0;
+    const netSend=nq=>{if(!LV)return;const st=e=>({x:Math.round(e.x),h:Math.round(e.h),vx:Math.round(e.vx),vh:Math.round(e.vh),f:e.face,o:e.on?1:0,sp:+e.sp.toFixed(1),gl:+e.gl.toFixed(1),st:+e.stun.toFixed(1),r:round}),o=st(P[0]);
+     if(LV.host){o.T=+T.toFixed(3);o.rt=+rt.toFixed(3);o.ph=phase==='play'?1:0;o.B={};for(let i=1;i<4;i++)if(!LV.real(i))o.B[gs(i)]=st(P[i])}LV.pos(o,nq)};
+    /* user 2026-12-22 (catches were not exact for a player who was not the leader): others are shown where they are now: last state + its true age, with the same gravity and floors */
+    const netApply=(e,dt)=>{const g=LV.now(e.pi);if(!g||g.age>4000)return false;if(g.r!==round)return true;let tx=g.x,th=g.h,vh=g.vh||0,on=g.o;{let q=Math.min(.25,g.ago);while(q>0){const d=Math.min(.02,q);q-=d;tx=Math.max(WALL+9,Math.min(WW-WALL-9,tx+(g.vx||0)*d));if(on){const L=Math.max(0,Math.min(NF-1,Math.round(th/FH)));if(Math.abs(th-L*FH)<3&&!segAt(L,tx)){on=0;vh=0}}else{const h0=th;vh-=G*d;th+=vh*d;if(vh<=0){const i=Math.floor(h0/FH+1e-6);if(i>=0&&i<NF&&i*FH>=th&&segAt(i,tx)){th=i*FH;vh=0;on=1}}if(th<0){th=0;vh=0;on=1}}}}
+     const D=Math.hypot(tx-e.x,th-e.h);if(D>150){e.x=tx;e.h=th}else{const kx=1-Math.exp(-14*dt),kh=1-Math.exp(-20*dt);e.x+=(g.vx||0)*dt;e.x+=(tx-e.x)*kx;e.h+=vh*dt;e.h+=(th-e.h)*kh;if(on&&Math.abs(e.h-th)<3)e.h=th}g.o=on;e.vx=g.vx||0;e.vh=vh;e.face=g.f||1;e.sp=g.sp||0;e.gl=g.gl||0;e.stun=g.st||0;e.on=g.o?(segAt(lv(e),e.x,16)||F[Math.max(0,lv(e))][0]):null;return true};
+    let lcT=0,hist=[],clT=0;
+    const touch=e=>{if(shield){if(LV)LV.msg('sh',{r:round,by:gs(e.pi)});shBreak(e)}else caught(e)};
+    const caught=(by,t)=>{if(phase!=='play'&&phase!=='cd'&&phase!=='intro')return;if(t!=null)rt=t;if(LV&&t==null)LV.msg('c',{r:round,by:gs(by.pi),t:rt});tm[run.pi]=rt;if(window.__tag)window.__tag.by=gs(by.pi);if(by.pi===0){myC++;if(myC===3&&window.unlockAch)setTimeout(()=>unlockAch(SUN?'tag_sun_ult':'tag_ult'),900)}phase='end';pt=0;banner=run.pi===0?'נתפסת!':by.pi===0?'תפסת אותו!':`${NAMES[by.pi]} תפס!`;banner2=`זמן בריחה: ${sec(rt)}`;
      FX.shake&&FX.shake(.35);FX.burst&&FX.burst(SX(run.x),SY(run.h+28),{n:22,c:['#ffd23f','#fff',by.col],sp:240});SFX.boom&&SFX.boom();liveCards()};
     const frame=now=>{if(!c.alive()){off();return}const dt=Math.min(.034,(now-last)/1000);last=now;if(A.clientWidth>0&&A.clientHeight>0&&(Math.round(A.clientWidth*dpr)!==cv.width||Math.round(A.clientHeight*dpr)!==cv.height))fit();
      if(!ended){pt+=dt;
@@ -235,16 +239,17 @@ window.__GP['tag']=function(c){
       else if(phase==='cd'&&pt>=3){phase='play';pt=0;SFX.go&&SFX.go()}
       else if(phase==='end'&&pt>(LV&&!LV.host?5:2.2))startRound();/* in a room the host starts the next round for everyone; others only after 5 s without it */
       for(let sub=0;sub<(window.__tagFast||1)&&phase==='play';sub++){T+=dt;rt+=dt;inv=Math.max(0,inv-dt);
-       for(const e of P){if(netP(e.pi)&&(netApply(e)||LV.real(e.pi)))continue;const k=e.pi===0&&!window.__tagAuto?myInput():botThink(e,dt);step(e,k,dt)}
+       for(const e of P){if(netP(e.pi)&&(netApply(e,dt)||LV.real(e.pi)))continue;const k=e.pi===0&&!window.__tagAuto?myInput():botThink(e,dt);step(e,k,dt)}
        for(const row of F)for(const q of row)if(q.mv)q._o=segX(q);
-       if(inv<=0&&auth(run))for(const e of P){if(e===run||e.stun>0)continue;const nb=netP(e.pi)?10:0;/* a remote chaser is seen ~0.1 s late: a bit wider reach (mine) */if(Math.abs(e.x-run.x)<CATCH_X+nb&&Math.abs(e.h-run.h)<CATCH_H+nb){
-         if(shield){if(LV)LV.msg('sh',{r:round,by:gs(e.pi)});shBreak(e);break}
-         caught(e);break}}
+       if(inv<=0&&auth(run))for(const e of P){if(e===run||e.stun>0)continue;if(!auth(e))continue;/* a chaser of another phone reports its own touches ('cl') */if(Math.abs(e.x-run.x)<CATCH_X&&Math.abs(e.h-run.h)<CATCH_H){touch(e);break}}
+       /* user 2026-12-22: what the chaser sees counts too: my chaser touches a runner of another phone -> I tell that phone, which checks it was really there a moment ago */
+       if(LV){if(auth(run)){hist.push([rt,run.x,run.h]);if(hist.length>60)hist.shift()}else{clT-=dt;if(clT<=0&&inv<=0)for(const e of P){if(e===run||!auth(e)||e.stun>0)continue;if(Math.abs(e.x-run.x)<CATCH_X&&Math.abs(e.h-run.h)<CATCH_H){clT=.12;LV.msg('cl',{r:round,by:gs(e.pi),x:Math.round(e.x),h:Math.round(e.h)});break}}
+        }/* one clock for the moving planks and the round time */if(!LV.host){const hj=LV.loc(0),g=LV.now(hj);if(g&&g.T!=null&&g.r===round&&g.ph&&g.age<1500){const df=g.T+g.ago-T;if(Math.abs(df)>.02){const m=Math.abs(df)>.6?df:df*Math.min(1,dt*3);T=Math.max(0,T+m);rt=Math.max(0,rt+m)}}}}
        if(phase==='play'&&rt>=RT&&(auth(run)||rt>=RT+3))survive();
        if(false){banner=run.pi===0?`שרדת ${RT} שניות!`:`${NAMES[run.pi]} שרד!`;if(run.pi===0&&window.unlockAch)setTimeout(()=>unlockAch(SUN?'tag_sun_survive':'tag_survive'),600);banner2='3 נקודות מלאות';FX.confetti&&FX.confetti(SX(run.x),SY(run.h)-40,{n:30});liveCards()}
        c.left&&c.left(RT-rt);lcT-=dt;if(lcT<=0){lcT=.25;liveCards()}
        c.info(`סיבוב ${round+1}/4 · ${run.pi===0?'אתה הבורח':'בורח: '+NAMES[run.pi]}`.replace('אתה הבורח','תורך לברוח'))}}
-     if(LV&&phase!=='done'){netT-=dt;if(netT<=0){netT=.09;netSend()}}
+     if(LV&&phase!=='done'){netT-=dt;{/* a jump, a landing or a turn goes out at once, so the others see it on time */let ch='';for(const e of P)if(auth(e))ch+=(e.on?1:0)+(e.vh>0?'u':'d')+Math.sign(Math.round(e.vx/60));if(ch!==netC){netC=ch;netQ=1}}if(netT<=0||netQ&&netT<.05){netT=.09;netSend(netQ);netQ=0}}
      /* camera follows me */
      const me=P[0],tx=Math.max(-40,Math.min(WW+40-VWW,me.x-VWW/2)),th=Math.max(-20,Math.min(NF*FH+170-VWH,me.h-VWH*.4));camX+=(tx-camX)*Math.min(1,dt*6);camH+=(th-camH)*Math.min(1,dt*5);
      draw(dt);requestAnimationFrame(frame)};

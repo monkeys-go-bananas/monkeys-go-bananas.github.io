@@ -9,7 +9,7 @@
 window.__GP['capt']=function(c){
  const A=c.arena,SUN=!!c.sun,PI=Math.PI,TAU=PI*2,rnd=(a,b)=>a+Math.random()*(b-a),cl=(v,a,b)=>v<a?a:v>b?b:v;
  /* LIVE: each phone runs its own monkey, the host runs the bots, the barrels and the empty ship; the captain's phone runs the ship */
- const LV=c.room&&c.room.msg?c.room:null,gs=i=>LV?LV.seat(i):i,own=e=>!LV||e.pi===0||(!LV.real(e.pi)&&LV.host),netP=e=>!!LV&&!own(e),HOST=!LV||LV.host;
+ const LV=c.room&&c.room.msg?c.room:null,gs=i=>LV?LV.seat(i):i,own=e=>!LV||e.pi===0||(!LV.real(e.pi)&&LV.host),netP=e=>!!LV&&!own(e);let HOST=!LV||LV.host;
  let SR=Math.random;{let a=(LV?((((__K.M&&__K.M.room&&__K.M.room.seed)||777)^(((__K.M&&__K.M.k)||0)+29)*2654435761)>>>0):(Math.random()*4294967296)>>>0);SR=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
  const srnd=(a,b)=>a+SR()*(b-a);
  const LIM=window.__captLim||(SUN?180:110)/* user 2026-12-21 21:59: normal 1:50, sun 3:00 */,SV=SUN?225:150/* sun: the ship sails faster (user 22:09: fast, 1.5x) */,NAMES=PLAYERS.map(q=>q.name),CL=c.cols||PLAYERS.map(q=>q.color);
@@ -377,32 +377,34 @@ window.__GP['capt']=function(c){
   c.info(best.pi===0?`ניצחת! ${fmt(P[0].capT)} בתור קברניט`:`ניצחון ל־${NAMES[best.pi]} · זמן הקברניט שלך ${fmt(P[0].capT)}`);
   c.after(1800,()=>{off();c.done(chUsed?{...res(P[0]),ck:1}:res(P[0]))})};
  /* ---------- network ---------- */
- const netSt=e=>({x:Math.round(e.x),h:Math.round(e.h),vx:Math.round(e.vx),f:e.face,o:e.on,st:e.stun>0?1:0,im:e.imm>0?1:0,ct:Math.round(e.capT*10)/10,bf:e.best});
+ const netSt=e=>({x:Math.round(e.x),h:Math.round(e.h),vx:Math.round(e.vx),vh:Math.round(e.vh),f:e.face,o:e.on,st:e.stun>0?1:0,im:e.imm>0?1:0,ct:Math.round(e.capT*10)/10,bf:e.best});
  let netT=0;const shipMine=()=>{const ce=capE();return ce?own(ce):HOST};
  const netSend=()=>{if(!LV)return;const o=netSt(P[0]);if(HOST){o.hs=1;o.cs=capS;o.cq=capQ;o.B={};for(let i=1;i<4;i++)if(!LV.real(i))o.B[gs(i)]=netSt(P[i]);o.bl=barrels.map(b=>[b.id,b.g,Math.round(b.x),Math.round(b.h)])}
   if(shipMine()){o.so=1;o.bx=Math.round(ship.x*10)/10;o.by=Math.round(ship.y*10)/10;o.ba=Math.round(ship.a*10)/10;o.bm=+ship.m.toFixed(2);o.bp=+prot.toFixed(1)}LV.pos(o)};
- const hostJ=()=>{for(let j=1;j<4;j++)if(LV.real(j)){const g=LV.ghost(j);if(g&&g.hs&&g.age<4000)return j}return -1};
- const netApply=e=>{const g=LV.ghost(e.pi);if(!g||g.age>5000)return;if(!e.cap){e.x=g.x;e.h=g.h;e.vx=g.vx||0;e.face=g.f||1;e.on=g.o==null?0:g.o;e.stun=g.st?.2:0;e.imm=g.im?.2:0}e.best=Math.max(e.best,g.bf|0)};
- let lastCq=0;
- const netRead=()=>{const hj=hostJ();const hg=hj>=0?LV.ghost(hj):null;
+ const hostJ=()=>{for(let j=1;j<4;j++)if(LV.real(j)){const g=LV.now(j);if(g&&g.hs&&g.age<4000)return j}return -1};
+ /* user 2026-12-22 (the captain's moves reached the others late): climbers, ship and barrels are shown where they are now = last state + its real age */
+ const netApply=(e,dt)=>{const g=LV.now(e.pi);if(!g||g.age>5000)return;if(!e.cap){let tx=cl(g.x+(g.vx||0)*Math.min(.25,g.ago),44,956),th=g.h,vh=0,o=g.o==null?0:g.o;if(o>=0&&o<5){const hh=surfH(o,tx);if(hh!=null)th=hh}else if(o<0){vh=g.vh||0;let q=Math.min(.25,g.ago);while(q>0){const d=Math.min(.02,q),h0=th;q-=d;vh-=G*d;th+=vh*d;if(vh<=0)for(let i=NP-1;i>=0;i--){const sh=surfH(i,tx);if(sh!=null&&h0>=sh-4&&th<=sh){th=sh;vh=0;q=0;g.o=i;break}}}}else tx=g.x;
+  if(Math.hypot(tx-e.x,th-e.h)>150){e.x=tx;e.h=th}else{e.x+=(g.vx||0)*dt;e.x+=(tx-e.x)*(1-Math.exp(-14*dt));e.h+=vh*dt;e.h+=(th-e.h)*(1-Math.exp(-20*dt))}e.vx=g.vx||0;e.face=g.f||1;e.on=g.o==null?0:g.o;e.stun=g.st?.2:0;e.imm=g.im?.2:0}e.best=Math.max(e.best,g.bf|0)};
+ let lastCq=0;const shW={b:0,x:0,t:0,w:0};
+ let lastBl=null;const netRead=dt=>{const hj=hostJ();const hg=hj>=0?LV.now(hj):null;
   if(hg&&!HOST){if(hg.cq>capQ&&hg.cs!==capS)applyCap(hg.cs,hg.cq,hg.cs<0?'crash':'new');
-   if(hg.bl){const seen=new Set();for(const [id,bg,bx,bh] of hg.bl){seen.add(id);let b=barrels.find(q=>q.id===id);if(!b&&id>bId){bId=id;spawnB(id,bg);b=barrels[barrels.length-1];b.x=bx;b.h=bh;b.on=-1;b.vh=0;b.vx=0}if(b){const dx=bx-b.x,dh=bh-b.h;if(Math.abs(dx)>3||Math.abs(dh)>3){b.cx=dx*.5;b.ch=dh*.5}}}const mx=Math.max(0,...hg.bl.map(q=>q[0]));barrels=barrels.filter(b=>b.id>mx||seen.has(b.id))}}
-  if(!shipMine()){const ce=capE();let g=null;if(ce&&LV.real(ce.pi))g=LV.ghost(ce.pi);else g=hg;if(g&&g.so&&g.bx!=null){ship.x=g.bx;ship.y=g.by;ship.a=g.ba;ship.m=g.bm||1;prot=g.bp||0}
-   if(HOST&&ce&&LV.real(ce.pi)){const gg=LV.ghost(ce.pi);if(!gg||gg.age>3500)crash()}}};
- if(LV)LV.onMsg((j,ty,d)=>{if(!d||ended)return;
+   if(hg.bl&&hg.bl!==lastBl){lastBl=hg.bl;const seen=new Set();for(const [id,bg,bx,bh] of hg.bl){seen.add(id);let b=barrels.find(q=>q.id===id);if(!b&&id>bId){bId=id;spawnB(id,bg);b=barrels[barrels.length-1];b.x=bx;b.h=bh;b.on=-1;b.vh=0;b.vx=0}if(b){/* compare with where my barrel was at that same moment */let q0=b;if(b.hs)for(const q of b.hs)if(q.t<=T-hg.ago)q0=q;const dx=bx-q0.x,dh=bh-q0.h;if(Math.abs(dx)>3||Math.abs(dh)>3){b.cx=dx*.5;b.ch=dh*.5}}}const mx=Math.max(0,...hg.bl.map(q=>q[0]));barrels=barrels.filter(b=>b.id>mx||seen.has(b.id))}}
+  if(!shipMine()){const ce=capE();let g=null;if(ce&&LV.real(ce.pi))g=LV.now(ce.pi);else g=hg;if(g&&g.so&&g.bx!=null){/* the ship at this moment: it keeps turning and sailing since the last message */const ex=Math.min(.3,g.ago);if(shW.b!==g.ba||shW.x!==g.bx){const n=T-shW.t;shW.w=n>.03&&n<.4?cl((g.ba-shW.b)/n,-26,26):0;shW.b=g.ba;shW.x=g.bx;shW.t=T}const ta=cl(g.ba+shW.w*Math.min(.16,ex),-20,20),v=SV*(g.bm||1),r=(g.ba+ta)/2*PI/180,tx=g.bx+Math.cos(r)*v*ex,ty=g.by+Math.sin(r)*v*ex;if(Math.hypot(tx-ship.x,ty-ship.y)>160){ship.x=tx;ship.y=ty;ship.a=ta}else{const kk=1-Math.exp(-12*dt);ship.x+=v*dt;ship.x+=(tx-ship.x)*kk;ship.y+=Math.sin(ta*PI/180)*v*dt;ship.y+=(ty-ship.y)*kk;ship.a+=(ta-ship.a)*(1-Math.exp(-20*dt))}ship.m=g.bm||1;prot=Math.max(0,(g.bp||0)-ex)}
+   if(HOST&&ce&&LV.real(ce.pi)){const gg=LV.now(ce.pi);if(!gg||gg.age>3500)crash()}}};
+ if(LV)LV.onMsg((j,ty,d,ago)=>{if(!d||ended)return;ago=Math.min(.35,ago||0);
   if(ty==='gh'){const e=P[LV.loc(d.v)];if(e&&!own(e)){e.kb=.6;fx.push({k:'bonk',x:e.x,h:e.h+40,t:0})}}
-  else if(ty==='bs'){if(!barrels.some(b=>b.id===d.id)){spawnB(d.id,d.g);bId=Math.max(bId,d.id)}}
+  else if(ty==='bs'){if(!barrels.some(b=>b.id===d.id)){spawnB(d.id,d.g);bId=Math.max(bId,d.id);const b=barrels[barrels.length-1];for(let q=Math.round(ago*60);q>0;q--)stepB(b,1/60)}}
   else if(ty==='bx'){const b=barrels.find(q=>q.id===d.id);if(b)boomB(b);const e=P[LV.loc(d.v)];if(e&&!own(e)){e.stun=.3;e.kb=.6}}
   else if(ty==='cl'){if(HOST&&phase==='play')grant(d.s)}
-  else if(ty==='cp'){if(d.q>capQ){applyCap(d.s,d.q,'new')}}
+  else if(ty==='cp'){if(d.q>capQ){applyCap(d.s,d.q,'new');prot=Math.max(0,prot-ago);capRun=ago}}
   else if(ty==='cr'){if(d.q>capQ)applyCap(-1,d.q,'crash')}
-  else if(ty==='pu'){if(!got.has(d.x))applyPU(d.k,d.x)}});
+  else if(ty==='pu'){if(!got.has(d.x)){applyPU(d.k,d.x);/* the 5 seconds end for everyone together */if(d.k!=='g')puT=Math.max(0,5-ago)}}});
  /* ---------- main loop ---------- */
  const frame=now=>{if(!c.alive()){off();return}if(FPS&&now-lastD<1000/FPS-3){requestAnimationFrame(frame);return}lastD=now;const dr=Math.min(.05,(now-last)/1000),NS=dr>.026?2:1,dt=dr/NS;last=now;
   if(A.clientWidth>0&&A.clientHeight>0&&(Math.round(A.clientWidth*dpr)!==cv.width||Math.round(A.clientHeight*dpr)!==cv.height))fit();
   if(!ended){pt+=dr;if(phase==='cd'&&pt>=1.6){phase='play';pt=0;SFX.go&&SFX.go()}
    for(let sub=0;sub<(window.__captFast||1)*NS&&phase==='play';sub++){T+=dt;left-=dt;shake=Math.max(0,shake-dt);prot=Math.max(0,prot-dt);puT=Math.max(0,puT-dt);warnT=Math.max(0,warnT-dt);if(toast){toast.t-=dt;if(toast.t<=0)toast=null}
-    if(LV)netRead();
+    if(LV){HOST=LV.host;netRead(dt)}
     const ce=capE();
     /* ship */
     if(shipMine()){if(ce){capRun+=dt;ship.m=Math.min(2.2,1+.07*Math.floor(capRun/5));/* faster every 5 s at the wheel */
@@ -417,8 +419,8 @@ window.__GP['capt']=function(c){
     if(ce){let w='';const ahead=SV*ship.m*1.3;near(WV,ship.x,ship.x+ahead,(q)=>{if(Math.abs(q.y-ship.y)<q.w+40)w='⚠️ זרם מתקרב! הספינה תיסחף'});near(WH,ship.x,ship.x+ahead+60,(q)=>{if(Math.abs(q.y-ship.y)<q.r+30)w='⚠️ מערבולת מתקרבת!'});if(!w&&Math.abs(ship.a)>14)w='⚠️ הספינה נוטה חזק!';if(w){warnT=.3;warnTxt=w}}
     /* barrels: the host makes them, everyone rolls them */
     if(HOST){bT-=dt;if(bT<=0){bT=ce?rnd(1,2):rnd(2.5,3);if(SUN)bT*=.85;bId++;spawnB(bId);if(LV)LV.msg('bs',{id:bId})}}
-    barrels=barrels.filter(b=>stepB(b,dt));
-    for(const e of P){if(netP(e)){netApply(e);continue}const k=e.pi===0&&!window.__captAuto?myInput():botThink(e,dt);if(e.pi===0&&!e.cap)chFeed(k);step(e,k,dt)}
+    barrels=barrels.filter(b=>{if(LV&&!HOST){(b.hs=b.hs||[]).push({t:T,x:b.x,h:b.h});if(b.hs.length>40)b.hs.shift()}return stepB(b,dt)});
+    for(const e of P){if(netP(e)){netApply(e,dt);continue}const k=e.pi===0&&!window.__captAuto?myInput():botThink(e,dt);if(e.pi===0&&!e.cap)chFeed(k);step(e,k,dt)}
     for(const f of fx)f.t+=dt;fx=fx.filter(f=>f.t<.6);
     if(LV){netT-=dt;if(netT<=0){netT=.09;netSend()}}
     c.left&&c.left(Math.max(0,left));
