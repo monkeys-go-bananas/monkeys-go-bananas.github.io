@@ -174,3 +174,48 @@ function make(o){
  A.insertBefore(g,cv);G.canvas=g;G.gl=gl;window.__gfx=G;return G}
 window.GFX={make,on:true,cvs,seeded};
 })();
+/* ---- GFX kit: skies, water, painters and the real monkey, shared by the games drawn with gfx.js (part 2 of this file) ---- */
+(()=>{const G=window.GFX;if(!G)return;
+G.NZ=`float h(vec2 p){p=fract(p*vec2(.1031,.1130));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*7.13);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}float fb(vec2 p){return n(p)*.5+n(p*2.1+3.)*.27+n(p*4.3+7.)*.15+n(p*8.7)*.08;}
+`;
+/* sky: uA top colour + clouds 0..1, uB low colour + where the low colour is reached (0..1), uC sun x, sun y, warm 0..1, scroll */
+G.SKY=G.NZ+`void main(){vec2 p=vT;vec3 c=mix(uA.rgb,uB.rgb,smoothstep(0.,uB.a,p.y));vec2 s=uC.xy;float ar=uR.z/uR.w,d=length((p-s)*vec2(ar,1.));
+float f=fb(vec2(p.x*ar*1.7+uC.w+uTm*.012,p.y*3.4)+fb(p*vec2(ar,1.)*2.)*.5),cl=smoothstep(.5,.74,f)*(1.-smoothstep(.4,.8,p.y))*uA.a;
+vec3 sc=mix(vec3(1.,.96,.8),vec3(1.,.62,.28),uC.z);c+=sc*(exp(-d*6.)*.34+exp(-d*26.)*.6);
+vec3 cc=mix(vec3(1.),vec3(1.,.72,.58),uC.z)*(.86+.14*smoothstep(.55,.8,f));c=mix(c,cc,cl*.75);c=mix(c,vec3(1.,.97,.86),smoothstep(.05,.044,d)*.92);o=vec4(min(c,.985),1.);}`;
+/* night: uA top + stars, uB low colour + reach, uC moon x,y, glow, nebula */
+G.NIGHT=G.NZ+`void main(){vec2 p=vT;float ar=uR.z/uR.w;vec2 q=vec2(p.x*ar,p.y);vec3 c=mix(uA.rgb,uB.rgb,smoothstep(0.,uB.a,p.y));float m=fb(q*2.3+fb(q*3.)*1.2);c+=uC.w*(vec3(.30,.10,.46)*pow(smoothstep(.42,.85,m),2.)+vec3(.04,.22,.40)*pow(smoothstep(.45,.9,fb(q*2.9+9.)),2.));
+vec2 gd=q*34.,id=floor(gd),fr=fract(gd)-.5;float r=h(id+3.);if(r>.84){vec2 o2=vec2(h(id+7.),h(id+11.))-.5;c+=vec3(1.,.95,.9)*smoothstep(.13,.0,length(fr-o2*.7))*(r-.84)*6.*(.55+.45*sin(uTm*2.4+r*90.))*uA.a*(1.-p.y*.7);}
+float d=length((p-uC.xy)*vec2(ar,1.));c+=vec3(.75,.80,1.)*(exp(-d*9.)*.4+exp(-d*30.)*.3)*uC.z;vec2 mq=(p-uC.xy)*vec2(ar,1.)*22.;float mn=n(mq*2.)*.5+n(mq*4.+4.)*.3;c=mix(c,vec3(.98,.95,.84)*(.80+.24*mn),smoothstep(.056,.051,d)*uC.z);o=vec4(min(c,1.),1.);}`;
+/* water from the side: uA scroll (units), unused, pixels per unit, wave height; uB top colour + warm; uC deep colour */
+G.SEA=G.NZ+`void main(){vec2 p=vec2(uR.x+vT.x*uR.z,vT.y*uR.w);float k=uA.z,x=p.x/k+uA.x,y=p.y/k,t=uTm;
+float sf=sin(x*.021+t*1.9)*3.4+sin(x*.045-t*1.3)*2.+sin(x*.105+t*2.7)*1.;float dy=y-14.-sf*uA.w;if(dy<0.){o=vec4(0.);return;}
+float z=1./(1.+dy*.02);vec2 q=vec2(x*.05*(.16+.5*z),dy*.06+t*.5);float a=net(q*vec2(1.3,1.6),t*1.1),b=n(vec2(x*.035,dy*.1-t*.8));
+vec3 c=mix(uB.rgb,uC.rgb,smoothstep(0.,110.,dy));c+=vec3(.20,.40,.46)*a*.45*(1.-smoothstep(20.,150.,dy));c+=vec3(.25,.33,.33)*smoothstep(.62,.85,b)*.28;
+float sx=exp(-pow((vT.x-.8)*5.,2.));c+=mix(vec3(1.,.95,.75),vec3(1.,.7,.4),uB.a)*sx*.35*step(.55,n(vec2(x*.13+t*2.,dy*.25-t*3.)))*(1.-smoothstep(0.,120.,dy));
+float fm=smoothstep(7.,.8,dy-3.*n(vec2(x*.09,t*2.)));c=mix(c,vec3(.90,.98,1.),fm*.9);c*=min(texture(uM,vL).rgb*2.,vec3(1.5));o=vec4(min(c,.97),1.);}`;
+/* ---- painters for the big still pictures (b = a 2D context) ---- */
+const P=G.P={
+ gr(b,x0,y0,x1,y1,...a){const g=b.createLinearGradient(x0,y0,x1,y1);a.forEach((c,i)=>g.addColorStop(i/(a.length-1),c));return g},
+ rg(b,x,y,r,...a){const g=b.createRadialGradient(x-r*.3,y-r*.35,r*.08,x,y,r);a.forEach((c,i)=>g.addColorStop(i/(a.length-1),c));return g},
+ /* a crown of leaves: dark under, light on top. c = [dark, mid, light] */
+ crown(b,x,y,r,c,q,n=7){for(let j=0;j<3;j++){b.fillStyle=c[j];b.beginPath();for(let i=0;i<n;i++){const a=i/n*6.283+j,d=r*(.62-j*.13),z=r*(.46-j*.07)*(.85+q()*.3),X=x+Math.cos(a)*d-j*r*.10,Y=y+Math.sin(a)*d*.72-j*r*.17;b.moveTo(X+z,Y);b.arc(X,Y,z,0,7)}b.moveTo(x+r*.6,y-j*r*.15);b.arc(x-j*r*.08,y-j*r*.15,r*(.62-j*.12),0,7);b.fill()}
+  b.strokeStyle=c[0]+'66';b.lineWidth=Math.max(.8,r*.035);b.lineCap='round';for(let i=0;i<n*2;i++){const a=q()*6.283,d=q()*r*.75,X=x+Math.cos(a)*d,Y=y+Math.sin(a)*d*.7-r*.1,z=r*.1;b.beginPath();b.arc(X,Y,z,3.4,5.9);b.stroke()}},
+ trunk(b,x,y0,y1,w,c,q){b.fillStyle=P.gr(b,x-w/2,0,x+w/2,0,c[2],c[1],c[0]);b.beginPath();b.moveTo(x-w*.42,y0);b.quadraticCurveTo(x-w*.38,(y0+y1)/2,x-w*.78,y1);b.lineTo(x+w*.78,y1);b.quadraticCurveTo(x+w*.38,(y0+y1)/2,x+w*.42,y0);b.fill();b.strokeStyle=c[0];b.globalAlpha=.55;b.lineWidth=Math.max(1,w*.045);const n=Math.max(3,(y1-y0)/34|0);for(let i=0;i<n*2;i++){const Y=y0+q()*(y1-y0)*.92,X=x+(q()-.5)*w*.6;b.beginPath();b.moveTo(X,Y);b.quadraticCurveTo(X+(q()-.5)*w*.2,Y+12,X+(q()-.5)*w*.1,Y+14+q()*22);b.stroke()}b.globalAlpha=1},
+ tree(b,x,y,h,c,tc,q){P.trunk(b,x,y-h*.75,y,h*.11,tc,q);P.crown(b,x,y-h*.78,h*.3,c,q);P.crown(b,x-h*.2,y-h*.6,h*.19,c,q,6);P.crown(b,x+h*.21,y-h*.63,h*.2,c,q,6)},
+ palm(b,x,y,h,l,z,c,tc){b.save();b.translate(x,y);for(let k=0;k<9;k++){const u=k/8,w=(9-4*u)*z;b.fillStyle=k%2?tc[0]:tc[1];b.fillRect(l*u*u-w/2,-h*u-h/8,w,h/8+1);b.fillStyle='#0003';b.fillRect(l*u*u+w*.1,-h*u-h/8,w*.4,h/8+1)}b.translate(l,-h);for(const[c2,s]of[[c[0],1.08],[c[1],1]])for(let i=0;i<9;i++){const a=-3.1+i*.39,L=48*z*s,ex=Math.cos(a)*L,ey=Math.sin(a)*L*.55+Math.abs(Math.cos(a))*L*.45;b.fillStyle=c2;b.beginPath();b.moveTo(0,0);b.quadraticCurveTo(ex*.55,ey*.5-20*z,ex,ey);b.quadraticCurveTo(ex*.5,ey*.5-3*z,0,0);b.fill()}b.fillStyle='#5b3a16';for(const[u,v]of[[-3,2],[3,3],[0,5]]){b.beginPath();b.arc(u*z,v*z,3.4*z,0,7);b.fill()}b.restore()},
+ hills(b,x0,x1,y,h,st,ph,c0,c1,per){b.fillStyle=P.gr(b,0,y-h*1.5,0,y+h*.3,c0,c1);b.beginPath();b.moveTo(x0,y+h*2);for(let X=x0;X<=x1+8;X+=8){const u=per?(X-x0)/(x1-x0)*6.283*st:X/st;b.lineTo(X,y-h-Math.sin(u+ph)*h*.34-Math.sin(u*(per?3:2.3)+ph*2)*h*.14)}b.lineTo(x1+8,y+h*2);b.fill()},
+ grass(b,x0,x1,y,c,q,sz=1){for(let X=x0;X<x1;X+=5.5*sz){const h=(5+q()*8)*sz;b.fillStyle=c[(q()*c.length)|0];b.beginPath();b.moveTo(X-2.4*sz,y+3);b.quadraticCurveTo(X,y-h*.4,X+(q()-.5)*7*sz,y-h);b.quadraticCurveTo(X+1.6*sz,y-h*.3,X+2.6*sz,y+3);b.fill()}},
+ flower(b,x,y,r,c){b.fillStyle=c;for(let e=0;e<5;e++){b.beginPath();b.arc(x+Math.cos(e*1.257)*r*.62,y+Math.sin(e*1.257)*r*.62,r*.48,0,7);b.fill()}b.fillStyle='#ffd23f';b.beginPath();b.arc(x,y,r*.38,0,7);b.fill()},
+ vine(b,x,y,l,c,q){b.strokeStyle=c[0];b.lineWidth=2;b.lineCap='round';b.beginPath();b.moveTo(x,y);const k=(q()-.5)*24;b.quadraticCurveTo(x+k,y+l*.5,x+k*.3,y+l);b.stroke();for(let i=1;i<l/9;i++){const u=i*9/l,X=x+2*u*(1-u)*k+u*u*k*.3,Y=y+u*l,s=i%2?1:-1;b.fillStyle=c[1+i%2];b.beginPath();b.ellipse(X+s*4,Y,4.6,2.4,s*.6,0,7);b.fill()}},
+ rock(b,x,y,w,h,c){b.fillStyle=P.rg(b,x,y-h/2,w*.7,c[2],c[1],c[0]);b.beginPath();b.moveTo(x-w/2,y);b.quadraticCurveTo(x-w*.5,y-h*.8,x-w*.1,y-h);b.quadraticCurveTo(x+w*.45,y-h*.9,x+w/2,y);b.fill()}};
+/* the real monkey: kind, skin and everything it wears, as one picture. o: i slot, eq, x,y feet, K size, yaw, w step pose, rot, a, lit, fx mirror, dn=1 my monkey (victory dance), H box height for the dance */
+const PK=G.PK={orangutan:.78,gelada:.86,gorilla:.88,snowmac:.9,howler:.93,proboscis:.94,chimp:.96,mandrill:.96,goldsnub:.96,uakari:.97};
+G.im=(eq,yaw,w=0)=>window.rotImg&&(rotImg(eq||{},null,yaw,0,1,w,1)||rotImg(eq||{},null,yaw,0,1,0,1))||null;
+G.mon=(S,o)=>{const k=o.K*(PK[(o.eq||{}).kind]||1),m=S.monkey(G.im(o.eq,o.yaw==null?90:o.yaw,o.w||0),o.i,k*(o.res||1)),r=o.rot||0;let X=o.x,Y=o.y;if(o.piv){X-=o.piv*k*Math.sin(r);Y+=o.piv*k*Math.cos(r)}
+ S.xf=o.dn&&window.DNC&&window.DNCT?DNCT(X,Y,o.H||140*k):null;if(m)S.put(o.air?{...m,h:m.h*.966,V:m.v+(m.V-m.v)*.966}:m,X,Y+2*k,k*(o.fx||1),k*(o.fy||1),r,o.a==null?1:o.a,o.lit==null?.4:o.lit,o.fl||0);else{S.spr('disc',X,Y-40*k,50*k,66*k,0,0x7a4a24,o.a||1);S.spr('disc',X,Y-92*k,62*k,58*k,0,0x7a4a24,o.a||1);S.spr('disc',X,Y-88*k,42*k,38*k,0,0xe8b98a,o.a||1)}S.xf=null;return k};
+/* the same on a 2D context (fallback drawing not needed; used for pictures baked once) */
+/* the fur (or skin) colour of a monkey, read from its own picture */
+const FU=new WeakMap();G.fur=im=>{if(!im||!im.width)return 0x5a3a22;let c=FU.get(im);if(c==null){const a=G.cvs(12,12),b=a.getContext('2d'),W=im.width,H=im.height;b.drawImage(im,W*.36,H*.60,W*.28,H*.16,0,0,12,12);const d=b.getImageData(0,0,12,12).data,L=[];for(let i=0;i<d.length;i+=4)if(d[i+3]>200)L.push([d[i]*.3+d[i+1]*.6+d[i+2]*.1,d[i]<<16|d[i+1]<<8|d[i+2]]);L.sort((x,y)=>x[0]-y[0]);c=L.length?L[L.length*.4|0][1]:0x5a3a22;FU.set(im,c)}return c};
+G.hex=c=>typeof c==='string'&&/^#[0-9a-f]{6}/i.test(c)?parseInt(c.slice(1,7),16):0xffffff;
+})();
