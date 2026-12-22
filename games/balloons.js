@@ -9,7 +9,7 @@ window.__GP['balloons']=function(c){let SG=null;const FY={};for(const k of['burs
       m.b.style.left=m.x+'px';m.b.style.top=m.y+'px'}}requestAnimationFrame(tick)};requestAnimationFrame(tick)}
     // sun ammo (user): as many shots as balloons, every tap is a shot (a miss too); bomb = minus one point
     const drawHud=()=>{if(!hud){hud=document.createElement('div');hud.style.cssText='position:absolute;left:6px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:4px;z-index:6;pointer-events:none;background:#1d234099;border-radius:10px;padding:6px 5px'}
-     A.appendChild(hud);hud.innerHTML=`<b style="color:#ffd23f;font:700 15px Fredoka,sans-serif">${ammo}</b>`+Array.from({length:10},(_,i)=>`<span style="display:block;width:10px;height:20px;border-radius:5px 5px 2px 2px;background:${i<ammo?'linear-gradient(90deg,#ffe58a,#e0a800)':'#ffffff2a'}"></span>`).join('');
+     A.appendChild(hud);hud.innerHTML=`<b style="color:#ffd23f;font:700 15px GalG,GalSans,sans-serif">${ammo}</b>`+Array.from({length:10},(_,i)=>`<span style="display:block;width:10px;height:20px;border-radius:5px 5px 2px 2px;background:${i<ammo?'linear-gradient(90deg,#ffe58a,#e0a800)':'#ffffff2a'}"></span>`).join('');
      c.info(`יריות: ${ammo} · נקודות: ${score}`)};
     const sunEnd=()=>{if(ended)return;ended=true;bombs.forEach(q=>q.remove());if(cur)cur.remove();const t=c.stop();if(score>=10&&window.unlockAch){if(t<12)unlockAch('balloons_sun_12');if(t<8)unlockAch('balloons_sun_8')}c.info(`${ammo<=0?'נגמרו היריות!':'נגמר הזמן!'} ${score} נקודות`);c.after(1200,()=>c.done({sc:score,t}))};
     const shoot=()=>{ammo--;drawHud()};A.classList.add('scope');A.innerHTML='';

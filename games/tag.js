@@ -156,7 +156,7 @@ window.__GP['tag']=function(c){
      else{x.fillStyle=kind==='mv'?'#c98a4a':'#9a6234';x.beginPath();x.roundRect(x0,y,w,hh,4*S);x.fill();x.fillStyle='#00000030';x.fillRect(x0+2*S,y+hh,w-4*S,4*S);
       x.strokeStyle='#6a3f1e';x.lineWidth=1.2*S;x.beginPath();for(let k=40;k<w/S;k+=40){x.moveTo(x0+k*S,y+3*S);x.lineTo(x0+k*S,y+hh)}x.stroke();
       x.fillStyle='#5fbf3a';x.beginPath();x.roundRect(x0-1*S,y-2*S,w+2*S,5*S,3*S);x.fill();
-      if(kind==='mv'){x.fillStyle='#fff';x.font=`700 ${10*S}px Fredoka,sans-serif`;x.textAlign='center';x.fillText('◀ ▶',x0+w/2,y+11*S)}}
+      if(kind==='mv'){x.fillStyle='#fff';x.font=`700 ${10*S}px GalG,GalSans,sans-serif`;x.textAlign='center';x.fillText('◀ ▶',x0+w/2,y+11*S)}}
      x.globalAlpha=1};
     /* ---------- the same game drawn by the graphics card (games/gfx.js); the arrow, the small map and the round titles stay on the 2D canvas ---------- */
     const NZ=`float h(vec2 p){p=fract(p*vec2(.1031,.1130));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*7.13);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}float fb(vec2 p){return n(p)*.5+n(p*2.1+3.)*.27+n(p*4.3+7.)*.15+n(p*8.7)*.08;}`;
@@ -262,10 +262,10 @@ float m=fb(vec2(q.x*1.3+uTm*.03+uA.x,q.y*4.));c=mix(c,mi*1.06,smoothstep(.45,.8,
        if(!q.mv&&!q.van){x.strokeStyle='#3f9a3a';x.lineWidth=2.2*S;x.beginPath();for(let vx=q.x0+30+((i*37)%50);vx<q.x1-20;vx+=95+((vx*13)%60)){const L=(22+((vx*7+i*11)%38))*S,sw=Math.sin(T*1.5+vx)*3*S;x.moveTo(SX(vx),y+12*S);x.quadraticCurveTo(SX(vx)+sw,y+12*S+L/2,SX(vx)+sw*1.5,y+12*S+L)}x.stroke();
         x.fillStyle='#57b84a';for(let vx=q.x0+30+((i*37)%50);vx<q.x1-20;vx+=95+((vx*13)%60)){const L=(22+((vx*7+i*11)%38))*S,sw=Math.sin(T*1.5+vx)*3*S;x.beginPath();x.ellipse(SX(vx)+sw*1.5,y+12*S+L,4*S,2.4*S,.5,0,7);x.fill()}}
        plank(SX(q.x0+o),y,(q.x1-q.x0)*S,q.mv?'mv':q.van?'van':'',a)}
-      if(i>0&&i%2===0){x.fillStyle='#ffffff99';x.font=`700 ${12*S}px Fredoka,sans-serif`;x.textAlign='left';x.fillText(i,SX(WALL)+4*S,y-6*S)}}
+      if(i>0&&i%2===0){x.fillStyle='#ffffff99';x.font=`700 ${12*S}px GalG,GalSans,sans-serif`;x.textAlign='left';x.fillText(i,SX(WALL)+4*S,y-6*S)}}
      for(const p of pads){if(p.lv<i0||p.lv>i1)continue;const px=SX(p.x),py=SY(p.lv*FH),ex=p.b>0?10:0;p.b=Math.max(0,p.b-dt);x.strokeStyle='#1d2340';x.lineWidth=2.5*S;
       for(const dx of[-9,9]){x.beginPath();for(let z=0;z<=4;z++)x[z?'lineTo':'moveTo'](px+dx*S+(z%2?4:-4)*S,py-z*(2.6+ex/4)*S);x.stroke()}x.fillStyle='#22d36b';x.beginPath();x.roundRect(px-18*S,py-(14+ex)*S,36*S,5*S,2*S);x.fill();
-      x.fillStyle='#ffffffcc';x.font=`700 ${11*S}px Fredoka,sans-serif`;x.textAlign='center';x.fillText('▲',px,py-(20+ex+Math.sin(T*6)*2)*S)}
+      x.fillStyle='#ffffffcc';x.font=`700 ${11*S}px GalG,GalSans,sans-serif`;x.textAlign='center';x.fillText('▲',px,py-(20+ex+Math.sin(T*6)*2)*S)}
      for(const gl of glue){if(gl.lv<i0||gl.lv>i1)continue;const gx=SX(gl.x),gy=SY(gl.lv*FH);x.fillStyle='#e8a21a';x.beginPath();x.ellipse(gx,gy-1*S,gl.w/2*S,4*S,0,0,7);x.fill();x.fillStyle='#ffd23f';x.beginPath();x.ellipse(gx-6*S,gy-2*S,gl.w/4*S,1.6*S,0,0,7);x.fill();
       x.fillStyle='#e8a21a';for(const dx of[-14,6,18]){x.beginPath();x.ellipse(gx+dx*S,gy+(14+Math.sin(T*2+dx)*2)*S,2*S,4*S,0,0,7);x.fill()}}
      for(const b of ban){if(!b.on){b.rt-=dt;if(b.rt<=0){b.n=(b.n||0)+1;Object.assign(b,banAt(ban.indexOf(b),b.n))}continue}const bx=SX(b.x),by=SY(b.lv*FH)-(18+Math.sin(T*4+b.x)*3)*S;x.save();x.translate(bx,by);x.shadowColor='#ffe066';x.shadowBlur=12;x.fillStyle='#ffd23f';x.strokeStyle='#a87a10';x.lineWidth=1.2*S;x.beginPath();x.moveTo(-9*S,-3*S);x.quadraticCurveTo(0,10*S,10*S,-4*S);x.quadraticCurveTo(0,4*S,-9*S,-3*S);x.fill();x.stroke();x.shadowBlur=0;x.fillStyle='#fff';x.font=`${9*S}px system-ui`;x.textAlign='center';x.fillText('⚡',0,-7*S);x.restore()}
@@ -282,16 +282,16 @@ float m=fb(vec2(q.x*1.3+uTm*.03+uA.x,q.y*4.));c=mix(c,mi*1.06,smoothstep(.45,.8,
        if(RI){const PK=PKS[e.eq.kind]||1,K=.38*S*PK,sq=1-e.sq*1.5,bob=-Math.abs(Math.sin(T*14))*mvA*3*S;x.save();x.translate(px,py);if(e.pi===0&&window.DNC)DNCX(x,62*S);x.scale(2-sq,sq);x.drawImage(RI,-52*K,-162*K+bob+2*S,104*K,162*K);x.restore();
         if(e.pi===0){const by=py-(70+Math.sin(T*6)*2)*S;x.fillStyle=e.col;x.strokeStyle='#fff';x.lineWidth=2;x.beginPath();x.moveTo(px,by+9*S);x.lineTo(px-7*S,by);x.lineTo(px+7*S,by);x.closePath();x.fill();x.stroke()}}
        else monkey(px,py,e.face,1-e.sq*1.5,e.on&&Math.abs(e.vx)>20?Math.sin(T*22):0,!e.on,e.col,e.pi===0,e===run)}x.globalAlpha=1;
-      x.font=`700 ${11*S}px Fredoka,sans-serif`;x.textAlign='center';x.lineWidth=3;x.strokeStyle='#0b0826';const lb=e===run?'🏃 בורח':NAMES[e.pi]||'',ly=py-(e.pi===0?84:70)*S;x.fillStyle=e===run?'#ffd23f':e.col;x.strokeText(lb,px,ly);x.fillText(lb,px,ly)}
+      x.font=`700 ${11*S}px GalG,GalSans,sans-serif`;x.textAlign='center';x.lineWidth=3;x.strokeStyle='#0b0826';const lb=e===run?'🏃 בורח':NAMES[e.pi]||'',ly=py-(e.pi===0?84:70)*S;x.fillStyle=e===run?'#ffd23f':e.col;x.strokeText(lb,px,ly);x.fillText(lb,px,ly)}
      for(const f of fx){f.life-=dt;f.x+=f.vx*dt;f.h+=f.vh*dt;x.globalAlpha=Math.max(0,Math.min(1,f.life*3));
-      if(f.txt){x.fillStyle='#ffd23f';x.strokeStyle='#0b0826';x.lineWidth=4;x.font=`700 ${20*S}px Fredoka,sans-serif`;x.textAlign='center';x.strokeText(f.txt,SX(f.x),SY(f.h));x.fillText(f.txt,SX(f.x),SY(f.h))}else{x.fillStyle='#fff';x.beginPath();x.arc(SX(f.x),SY(f.h),3*S,0,7);x.fill()}x.globalAlpha=1}
+      if(f.txt){x.fillStyle='#ffd23f';x.strokeStyle='#0b0826';x.lineWidth=4;x.font=`700 ${20*S}px GalG,GalSans,sans-serif`;x.textAlign='center';x.strokeText(f.txt,SX(f.x),SY(f.h));x.fillText(f.txt,SX(f.x),SY(f.h))}else{x.fillStyle='#fff';x.beginPath();x.arc(SX(f.x),SY(f.h),3*S,0,7);x.fill()}x.globalAlpha=1}
      }
      fx=fx.filter(f=>f.life>0);
      /* off-screen arrow toward the runner (or toward the closest chaser when I run) */
      const me=P[0],tg=me===run?P.filter(q=>q!==run).reduce((m,q)=>Math.hypot(q.x-me.x,q.h-me.h)<Math.hypot(m.x-me.x,m.h-me.h)?q:m):run;
      if(tg){const px=SX(tg.x),py=SY(tg.h+28);if(px<0||px>W||py<0||py>H){const cx=W/2,cy=H/2,dx=px-cx,dy=py-cy,k=Math.min((W/2-34)/Math.abs(dx||1e-6),(H/2-34)/Math.abs(dy||1e-6)),ax=cx+dx*k,ay=cy+dy*k,an=Math.atan2(dy,dx);
        x.save();x.translate(ax,ay);x.fillStyle=tg.col;x.strokeStyle='#fff';x.lineWidth=2.5;x.beginPath();x.arc(0,0,16,0,7);x.fill();x.stroke();x.rotate(an);x.fillStyle='#fff';x.beginPath();x.moveTo(24,0);x.lineTo(14,-7);x.lineTo(14,7);x.closePath();x.fill();x.restore();
-       x.font='700 13px Fredoka,sans-serif';x.textAlign='center';x.fillStyle='#fff';x.fillText(tg===run?'🏃':'✋',ax,ay+5)}}
+       x.font='700 13px GalG,GalSans,sans-serif';x.textAlign='center';x.fillStyle='#fff';x.fillText(tg===run?'🏃':'✋',ax,ay+5)}}
      /* minimap (mine): top right, every monkey as a dot */
      {const mw=Math.min(140,W*.18),mh=mw*(NF*FH)/WW*.55,mx=10,my=Math.min(78,H*.2),sx=mw/WW,sy=mh/(NF*FH);const hide=P.some(e=>{const px=SX(e.x),py=SY(e.h);return px>mx-30&&px<mx+mw+30&&py>my-10&&py<my+mh+90});/* fades when a monkey is behind it (mine) */x.save();x.globalAlpha=hide?.25:1;x.fillStyle='#0b0826aa';x.beginPath();x.roundRect(mx-4,my-4,mw+8,mh+8,6);x.fill();x.strokeStyle='#ffffff55';x.lineWidth=1;
       for(let i=1;i<NF;i++)for(const q of F[i]){if(!solid(q))continue;const o=segX(q);x.beginPath();x.moveTo(mx+(q.x0+o)*sx,my+mh-i*FH*sy);x.lineTo(mx+(q.x1+o)*sx,my+mh-i*FH*sy);x.stroke()}
@@ -299,7 +299,7 @@ float m=fb(vec2(q.x*1.3+uTm*.03+uA.x,q.y*4.));c=mix(c,mi*1.06,smoothstep(.45,.8,
      /* banners */
      if(phase==='intro'||phase==='cd'||phase==='end'){x.fillStyle='#0b0826aa';x.fillRect(0,H*.3,W,H*.3);x.textAlign='center';x.fillStyle='#fff';x.strokeStyle='#0b0826';x.lineWidth=5;
       const big=phase==='cd'?String(Math.ceil(3-pt)):phase==='intro'?`סיבוב ${round+1}/4`:banner,small=phase==='end'?banner2:run.pi===0?'תורך לברוח! הימנעו מלהיתפס':`${NAMES[run.pi]} בורח · תפסו אותו כמה שיותר מהר!`;
-      x.font=`700 ${Math.min(46,H*.1)}px Fredoka,sans-serif`;x.strokeText(big,W/2,H*.43);x.fillText(big,W/2,H*.43);x.font=`700 ${Math.min(22,H*.05)}px Fredoka,sans-serif`;x.fillStyle=phase==='end'?'#ffd23f':run.pi===0?'#ffd23f':'#fff';x.strokeText(small,W/2,H*.53);x.fillText(small,W/2,H*.53)}};
+      x.font=`700 ${Math.min(46,H*.1)}px GalG,GalSans,sans-serif`;x.strokeText(big,W/2,H*.43);x.fillText(big,W/2,H*.43);x.font=`700 ${Math.min(22,H*.05)}px GalG,GalSans,sans-serif`;x.fillStyle=phase==='end'?'#ffd23f':run.pi===0?'#ffd23f':'#fff';x.strokeText(small,W/2,H*.53);x.fillText(small,W/2,H*.53)}};
     let banner='',banner2='',myC=0;/* achievements (user 00:06): survive the full time; ultimate chaser = I catch the runner myself in all 3 of my chaser rounds */
     const liveCards=()=>{if(!c.live)return;for(let i=0;i<4;i++){const v=tm[i];let h;if(v!=null)h=`<span class="shl">${v>=RT?'שרד!':'ברח'}</span><span class="shk">⏱ ${sec(v)}</span>`;else if(run&&run.pi===i)h=`<span class="shl">🏃 בורח</span><span class="shk">⏱ ${sec(rt)}</span>`;else h=`<span class="shl">תופס</span><span class="shk">—</span>`;c.live(h,i)}};
     const survive=()=>{if(phase==='end'||phase==='done')return;if(LV&&auth(run))LV.msg('c',{r:round,by:-1,t:RT});rt=RT;tm[run.pi]=RT;phase='end';pt=0;banner=run.pi===0?`שרדת ${RT} שניות!`:`${NAMES[run.pi]} שרד!`;if(run.pi===0&&window.unlockAch)setTimeout(()=>unlockAch(SUN?'tag_sun_survive':'tag_survive'),600);banner2='3 נקודות מלאות';FY.confetti&&FY.confetti(SX(run.x),SY(run.h)-40,{n:30});liveCards()};

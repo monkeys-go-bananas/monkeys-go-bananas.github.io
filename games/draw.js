@@ -119,7 +119,7 @@ window.__GP['draw']=function(c){
      {const F=FIN();for(let l=0;l<5;l++){const y=LY(l);x.fillStyle='#6b5a4a';x.fillRect(0,y,F,6);x.fillStyle='#4cc96b';x.fillRect(0,y-2,F,3);x.fillStyle='#ffffff55';for(let k=((t*40)%30)-30;k<F;k+=30)x.fillRect(k,y+2,12,1.5)}
       for(let k=0;k*10<H-TOPY;k++){x.fillStyle=k%2?'#fff':'#ff3b3b';x.fillRect(F-4,TOPY+k*10,8,10)}
       x.fillStyle='#ffffffb0';x.beginPath();x.roundRect(F+8,TOPY-4,W-F-14,H-TOPY,16);x.fill();x.strokeStyle='#3b7bff88';x.lineWidth=2.5;x.setLineDash([8,6]);x.stroke();x.setLineDash([]);
-      }}{const F=FIN();if(!stroke){x.font='700 18px Fredoka,sans-serif';x.textAlign='center';x.fillStyle='#3b7bff99';x.fillText('✏️ ציירו כאן',F+4+(W-F)/2,TOPY+30)}}if(!OLD){cheer=Math.max(0,cheer-dt);sad=Math.max(0,sad-dt)}else{
+      }}{const F=FIN();if(!stroke){x.font='700 18px GalG,GalSans,sans-serif';x.textAlign='center';x.fillStyle='#3b7bff99';x.fillText('✏️ ציירו כאן',F+4+(W-F)/2,TOPY+30)}}if(!OLD){cheer=Math.max(0,cheer-dt);sad=Math.max(0,sad-dt)}else{
      // the player: a painter monkey at the bottom; the brush follows the finger while drawing
      {cheer=Math.max(0,cheer-dt);sad=Math.max(0,sad-dt);const u=1.1,hop=cheer>0?Math.abs(Math.sin(cheer*10))*10:0,mx=W-30*u,my=H-6-hop;
       const tip=stroke&&stroke.length?stroke[stroke.length-1]:null,sx=mx+16*u,sy=my-46*u;let ang=tip?Math.atan2(tip[1]-sy,tip[0]-sx):-1.1+Math.sin(t*2)*.15;
@@ -152,7 +152,7 @@ window.__GP['draw']=function(c){
      for(const p of pops){x.strokeStyle=`rgba(255,255,255,${p.life*2.5})`;x.lineWidth=3;for(let i=0;i<8;i++){const a=i*.785,r1=10+(.4-p.life)*60,r2=r1+10;x.beginPath();x.moveTo(p.x+Math.cos(a)*r1,p.y+Math.sin(a)*r1);x.lineTo(p.x+Math.cos(a)*r2,p.y+Math.sin(a)*r2);x.stroke()}}
      for(const b of bits){x.globalAlpha=b.life*2;x.fillStyle=b.col;x.fillRect(b.x-3,b.y-3,6,6);x.globalAlpha=1}
      if(stroke&&stroke.length>1){x.save();x.shadowColor='#7ee0ff';x.shadowBlur=10;x.strokeStyle='#ffffff';x.lineWidth=11;x.lineCap=x.lineJoin='round';x.globalAlpha=.5;x.beginPath();stroke.forEach(([px,py],i)=>x[i?'lineTo':'moveTo'](px,py));x.stroke();x.restore();x.strokeStyle='#1d2340';x.lineWidth=7;x.lineCap=x.lineJoin='round';x.globalAlpha=.75;x.beginPath();stroke.forEach(([px,py],i)=>x[i?'lineTo':'moveTo'](px,py));x.stroke();x.globalAlpha=1}
-     }if(label){label.life-=dt;x.globalAlpha=Math.min(1,label.life*3);x.font='700 24px Fredoka,sans-serif';x.textAlign='center';x.fillStyle='#fff';x.strokeStyle=label.col;x.lineWidth=6;x.strokeText(label.s,FIN()+(W-FIN())/2,H*.45);x.fillText(label.s,FIN()+(W-FIN())/2,H*.45);x.globalAlpha=1;if(label.life<=0)label=null}
+     }if(label){label.life-=dt;x.globalAlpha=Math.min(1,label.life*3);x.font='700 24px GalG,GalSans,sans-serif';x.textAlign='center';x.fillStyle='#fff';x.strokeStyle=label.col;x.lineWidth=6;x.strokeText(label.s,FIN()+(W-FIN())/2,H*.45);x.fillText(label.s,FIN()+(W-FIN())/2,H*.45);x.globalAlpha=1;if(label.life<=0)label=null}
      requestAnimationFrame(frame)};
     requestAnimationFrame(frame)};
 })();

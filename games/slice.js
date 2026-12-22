@@ -60,7 +60,7 @@ window.__GP['slice']=function(c){
     const banana=o=>{const r=o.r;x.save();x.translate(o.x,o.y);x.rotate(o.a);x.fillStyle=o.ban==='y'?'#ffd23f':'#e8443a';x.strokeStyle=o.ban==='y'?'#c99a1a':'#8f1d16';x.lineWidth=3;
      x.beginPath();x.arc(0,-r*.55,r*1.1,.45,Math.PI-.45);x.arc(0,-r*.95,r*1.1,Math.PI-.62,.62,true);x.closePath();x.fill();x.stroke();x.fillStyle='#6b4a1a';x.fillRect(-r*1.05,-r*.2,r*.2,r*.2);x.fillRect(r*.85,-r*.2,r*.2,r*.2);
      if(o.frozen){x.strokeStyle='#fff';x.lineWidth=2;x.setLineDash([6,5]);x.beginPath();x.arc(0,0,r*1.6,0,7);x.stroke();x.setLineDash([])}x.restore();
-     if(o.frozen){x.fillStyle='#fff';x.font='700 22px Fredoka,sans-serif';x.textAlign='center';x.strokeStyle='#1d2340';x.lineWidth=4;const tx=`✂ ${o.hits}`;x.strokeText(tx,o.x,o.y+r*2.4);x.fillText(tx,o.x,o.y+r*2.4)}};
+     if(o.frozen){x.fillStyle='#fff';x.font='700 22px GalG,GalSans,sans-serif';x.textAlign='center';x.strokeStyle='#1d2340';x.lineWidth=4;const tx=`✂ ${o.hits}`;x.strokeText(tx,o.x,o.y+r*2.4);x.fillText(tx,o.x,o.y+r*2.4)}};
     /* ---------- the same picture drawn by the graphics card (games/gfx.js); points stay on the 2D canvas ---------- */
     const A=c.arena,SUN=!!c.sun;
     if(window.GFX&&GFX.on&&GFX.SKY&&!(window.STG&&STG().gl0))SG=GFX.make({A,cv,calm:()=>!!(window.STG&&!STG().fx),amb:[.5,.5,.5]});
@@ -119,9 +119,9 @@ window.__GP['slice']=function(c){
      if(!OLD)for(const st of stains)st.life-=dt;else for(const st of stains){st.life-=dt;x.globalAlpha=Math.max(0,Math.min(.45,st.life*.3));x.fillStyle=st.col;x.beginPath();for(let i=0;i<9;i++){const an=st.a+i*.7,rr=st.r*(i%2?.55:1);x.lineTo(st.x+Math.cos(an)*rr,st.y+Math.sin(an)*rr)}x.fill();x.globalAlpha=1}stains=stains.filter(q=>q.life>0);
      if(OLD)for(const b of bits){if(b.half)fruit(b,b.half);else{x.globalAlpha=Math.min(1,b.life*2);x.fillStyle=b.col;x.beginPath();x.arc(b.x,b.y,b.r,0,7);x.fill();x.globalAlpha=1}}
      if(OLD&&frz>0){x.fillStyle='#bfe6ff22';x.fillRect(0,0,W,H)}
-     if(OLD)for(const o of objs)o.bomb?bomb(o):o.ban?banana(o):fruit(o);else for(const o of objs)if(o.frozen){x.fillStyle='#fff';x.font='700 22px Fredoka,sans-serif';x.textAlign='center';x.strokeStyle='#1d2340';x.lineWidth=4;const tx=`✂ ${o.hits}`;x.strokeText(tx,o.x,o.y+o.r*2.4);x.fillText(tx,o.x,o.y+o.r*2.4)}
+     if(OLD)for(const o of objs)o.bomb?bomb(o):o.ban?banana(o):fruit(o);else for(const o of objs)if(o.frozen){x.fillStyle='#fff';x.font='700 22px GalG,GalSans,sans-serif';x.textAlign='center';x.strokeStyle='#1d2340';x.lineWidth=4;const tx=`✂ ${o.hits}`;x.strokeText(tx,o.x,o.y+o.r*2.4);x.fillText(tx,o.x,o.y+o.r*2.4)}
      if(OLD&&trail.length>1){x.lineCap='round';x.lineJoin='round';x.save();x.shadowColor='#7ee0ff';x.shadowBlur=14;for(let i=1;i<trail.length;i++){x.strokeStyle=i>trail.length-3?'#fff':'#bff1ff';x.lineWidth=2+i*7/trail.length;x.beginPath();x.moveTo(trail[i-1][0],trail[i-1][1]);x.lineTo(trail[i][0],trail[i][1]);x.stroke()}x.restore()}
-     x.textAlign='center';x.font='700 26px Fredoka,sans-serif';for(const p of pops){x.direction=/[\u0590-\u05ff]/.test(p.s)?'rtl':'ltr';x.globalAlpha=Math.min(1,p.life*1.5);x.fillStyle=p.col;x.strokeStyle='#1d2340';x.lineWidth=4;x.strokeText(p.s,p.x,p.y);x.fillText(p.s,p.x,p.y);x.globalAlpha=1}
+     x.textAlign='center';x.font='700 26px GalG,GalSans,sans-serif';for(const p of pops){x.direction=/[\u0590-\u05ff]/.test(p.s)?'rtl':'ltr';x.globalAlpha=Math.min(1,p.life*1.5);x.fillStyle=p.col;x.strokeStyle='#1d2340';x.lineWidth=4;x.strokeText(p.s,p.x,p.y);x.fillText(p.s,p.x,p.y);x.globalAlpha=1}
      if(flash){x.fillStyle=`rgba(255,255,255,${flash>1?1:flash})`;x.fillRect(0,0,W,H)} // fully white 0.6s, then fades out over 1s
      requestAnimationFrame(frame)};
     requestAnimationFrame(frame)};

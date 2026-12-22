@@ -6,7 +6,7 @@ const PKS={orangutan:.78,gelada:.86,gorilla:.88,snowmac:.9,howler:.93,proboscis:
 const U=16,V=11,WH=4.2,TB={u0:5,u1:11,v0:4.3,v1:6.7,h:1.05},CH={a:{u:12.25,v:5.5},b:{u:3.75,v:5.5}},SP={a:{u:12.8,v:8.8},b:{u:3.2,v:8.8}}/* user: proposer (a) lower-right chair, accepter (b) upper-left */;
 const CSS=`
 body.trOn .rotP,body.trOn .rotL{display:none!important}
-.trRoom{position:fixed;inset:0;z-index:9500;background:#1a0d2e;overflow:hidden;font-family:Fredoka,Heebo,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+.trRoom{position:fixed;inset:0;z-index:9500;background:#1a0d2e;overflow:hidden;font-family:GalG,GalSans,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
 .trRoom canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .trTop{position:absolute;top:max(30px,calc(env(safe-area-inset-top,0px) + 14px));left:50%;transform:translateX(-50%);display:flex;gap:8px;align-items:center;z-index:3;pointer-events:none;max-width:96vw}
 .trTop b{background:#2a1450dd;border:2px solid #d9a93a;color:#ffe9a8;border-radius:999px;padding:4px 14px;font-size:15px;white-space:nowrap}
@@ -185,13 +185,13 @@ function open(T0,K){
   if(d){const Ox=px-MH/2+d.ox*MH,Oy=py-MH+d.oy*MH,[a,b,c2,e2,e,f]=d.m;x.translate(Ox,Oy);x.transform(a,b,c2,e2,e*MH/100,f*MH/100);x.translate(-Ox,-Oy)}
   if(im)x.drawImage(im,px-52*k,py-152*k+bob,104*k,162*k);else{x.fillStyle='#7a4a1e';x.beginPath();x.arc(px,py-MH*.6,MH*.22,0,7);x.fill()}
   x.restore();
-  const ny=py-MH*.98;x.font=`800 ${Math.max(11,A*.32)}px Fredoka,Heebo,sans-serif`;x.textAlign='center';x.lineWidth=3;x.strokeStyle='#1a0d2e';x.fillStyle=m===meM?'#9fe0ff':'#ffd23f';x.strokeText(m.nm,px,ny);x.fillText(m.nm,px,ny);
+  const ny=py-MH*.98;x.font=`800 ${Math.max(11,A*.32)}px GalG,GalSans,sans-serif`;x.textAlign='center';x.lineWidth=3;x.strokeStyle='#1a0d2e';x.fillStyle=m===meM?'#9fe0ff':'#ffd23f';x.strokeText(m.nm,px,ny);x.fillText(m.nm,px,ny);
   if(m.emo&&m.emoT>0){const e=K.EMOTES.find(q=>q.id===m.emo);const im2=e&&svgImg(K.emoSVG(e),ICON,'emo:'+e.id);const s=A*1.05,bx=px+A*.55,by=ny-A*1.1-Math.max(0,m.emoT-2.2)*A;
    x.fillStyle='#fff';x.strokeStyle='#1a0d2e';x.lineWidth=2;x.beginPath();x.ellipse(bx,by,s*.62,s*.55,0,0,7);x.fill();x.stroke();x.beginPath();x.moveTo(bx-s*.3,by+s*.42);x.lineTo(bx-s*.5,by+s*.75);x.lineTo(bx-s*.05,by+s*.5);x.fill();if(im2)x.drawImage(im2,bx-s*.45,by-s*.45,s*.9,s*.9)}
   else if(m.dn&&m.dnT>0){const bx=px+A*.6,by=ny-A*.9;x.font=`${A*.6}px sans-serif`;x.fillStyle='#ff4fa0';x.fillText('♪',bx,by-Math.sin(tm*6)*A*.15);x.fillStyle='#3b7bff';x.fillText('♫',bx+A*.45,by-A*.3+Math.cos(tm*6)*A*.15)}
-  if(m.say&&m.sayT>0){x.font=`700 ${Math.max(11,A*.3)}px Heebo,sans-serif`;const t=m.say.length>26?m.say.slice(0,25)+'…':m.say,w=x.measureText(t).width+A*.4,by=ny-A*(m.emoT>0?2.3:.85);x.fillStyle='#fffffff0';R2(x,px-w/2,by-A*.42,w,A*.56,A*.2);x.fill();x.fillStyle='#1d2340';x.fillText(t,px,by-A*.03)}};
+  if(m.say&&m.sayT>0){x.font=`700 ${Math.max(11,A*.3)}px GalG,GalSans,sans-serif`;const t=m.say.length>26?m.say.slice(0,25)+'…':m.say,w=x.measureText(t).width+A*.4,by=ny-A*(m.emoT>0?2.3:.85);x.fillStyle='#fffffff0';R2(x,px-w/2,by-A*.42,w,A*.56,A*.2);x.fill();x.fillStyle='#1d2340';x.fillText(t,px,by-A*.03)}};
  const arrowTo=()=>{if(meM.s||ended)return;const C=CH[role],[px,py]=P(C.u,C.v,1.7);const b=Math.sin(tm*5)*A*.15;x.fillStyle='#ffd23f';x.strokeStyle='#3a2400';x.lineWidth=2;x.beginPath();x.moveTo(px,py+b);x.lineTo(px-A*.3,py-A*.4+b);x.lineTo(px+A*.3,py-A*.4+b);x.closePath();x.fill();x.stroke();
-  x.font=`800 ${Math.max(10,A*.28)}px Heebo,sans-serif`;x.textAlign='center';x.fillStyle='#fff';x.strokeStyle='#1a0d2e';x.lineWidth=3;x.strokeText('הכיסא שלך',px,py-A*.55+b);x.fillText('הכיסא שלך',px,py-A*.55+b)};
+  x.font=`800 ${Math.max(10,A*.28)}px GalG,GalSans,sans-serif`;x.textAlign='center';x.fillStyle='#fff';x.strokeStyle='#1a0d2e';x.lineWidth=3;x.strokeText('הכיסא שלך',px,py-A*.55+b);x.fillText('הכיסא שלך',px,py-A*.55+b)};
  const behindTable=m=>{const{u0,u1,v0,v1}=TB;return(m.v<v0+.05&&m.u>u0-.6&&m.u<u1+.6)||(m.u<u0+.05&&m.v>v0-.6&&m.v<v1+.6)||(m.u<u0&&m.v<v0)};
  const draw=()=>{x.setTransform(dpr,0,0,dpr,0,0);x.fillStyle='#140a24';x.fillRect(0,0,W,H);
   if(!bg)buildBg();x.drawImage(bg,ox-bgA[0],oy-bgA[1],bg.width/dpr,bg.height/dpr);
