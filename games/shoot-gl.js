@@ -252,7 +252,7 @@ function make(o){
    if(p.w&&s.pick<=0){const w=WP[p.w],by=p.y+PR+8;if(p.rl>0){spr('px',p.x,by,34,7,0,0x1a0c04,.6);const f=1-p.rl/w.rl;spr('px',p.x-16+16*f,by,32*f,5,0,0xffd23f,1)}else for(let k=0;k<w.mag;k++){const bx=p.x-w.mag*3.5+k*7+2.5;spr('px',bx,by,6.4,7.4,0,0x1a0c04,.6);if(k<p.am)spr('px',bx,by,5,6,0,0xffd23f,1)}}
    if(!p.i)spr('tri',p.x,p.y-PR-43,12,7.5,0,0xffffff,1)}
   for(const f of FT){const k=f.t/.95;label(f.s,f.x,f.y-k*34,22,f.c,5,0,k<.15?.6+k*3:1.05,k<.7?1:(1-k)/.3)}
-  if(s.aim){const a=s.aim,c=a.rpg?0xff5a28:0xffffff;dash(a.x0,a.y0,a.x1,a.y1,10,8,-tt*40,3,c,.85);spr('disc',a.x1,a.y1,a.rpg?14:8,a.rpg?14:8,0,c,.9)}
+  if(s.aim){const a=s.aim,c=a.rpg?0xff5a28:0xffffff,m=a.L.length>1,r=a.rpg?14:m?5:8;for(const q of a.L){dash(q[0],q[1],q[2],q[3],10,8,-tt*40,m?4:6,0x2a1404,a.al*.45);dash(q[0],q[1],q[2],q[3],10,8,-tt*40,m?2:3,c,a.al);spr('disc',q[2],q[3],r,r,0,c,a.al)}}
   if(!s.touch&&s.mouse.used&&!me.dead){const q=s.mouse;spr('thin',q.x,q.y,20,20,0,0xffffff,1);for(const [dx,dy] of[[1,0],[-1,0],[0,1],[0,-1]])line(q.x+dx*5,q.y+dy*5,q.x+dx*14,q.y+dy*14,2,0xffffff,1)}
   /* 8. on-screen things */
   const J=s.J;if(s.gb){const j=J.g,gx=s.gb[0]+(j?j.dx*20:0),gy=s.gb[1]+(j?j.dy*20:0);if(j){const tx=me.x+j.dx*GRR,ty=me.y+j.dy*GRR;dash(me.x,me.y,tx,ty,8,6,0,3,0xff3b3b,.8);for(let k=0;k<30;k++){const a=k/30*TAU;spr('px',tx+Math.cos(a)*GR,ty+Math.sin(a)*GR,16,3,a+Math.PI/2,0xff3b3b,.8)}}ui();spr('disc',gx,gy,58,58,0,0x3bd16f,.85);spr('w_grn',gx,gy,45,45,0,0xffffff,1)}
