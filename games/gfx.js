@@ -117,16 +117,17 @@ function make(o){
  G.text=(x,y,s,c='#ffd23f',sz=22,d=.95)=>{FT.push({x,y,s,c,sz,d,t:0});if(FT.length>10)FT.shift()};
  G.shake=a=>{sh=Math.min(1,Math.max(sh,a))};
  G.boom=(x,y,r,q={})=>{const n=calm()?.5:1,gy=q.g||0;G.flash(x,y,r*4,q.lc||0xffa850,1,.55);G.flash(x,y,r*2,0xfff0c0,1,.18);add({k:'glow',x,y,s:r*3.2,s1:r*3.8,d:.16,c:0xfff2c8,a:1,add:1});
-  for(let i=0;i<14*n;i++){const a=R()*TAU,v=rn(.3,1.5)*r;add({k:'fire',ramp:1,x:x+Math.cos(a)*r*.2,y:y+Math.sin(a)*r*.2,vx:Math.cos(a)*v,vy:Math.sin(a)*v-10,dr:3.6,s:r*rn(.4,.6),s1:r*rn(.8,1.1),d:rn(.28,.52),a:.95,r:R()*6,vr:rn(-2,2)})}
-  if(!q.nosmoke)for(let i=0;i<8*n;i++){const a=R()*TAU,v=rn(.2,.8)*r;add({k:'puff',x:x+Math.cos(a)*r*.25,y:y+Math.sin(a)*r*.25,vx:Math.cos(a)*v,vy:Math.sin(a)*v-22,dr:2,s:r*.5,s1:r*rn(1,1.4),d:rn(.6,1.1),dl:.1,c:q.sc||(i%2?0x4a4038:0x7a6a5a),a:.4,lit:.5,r:R()*6,vr:rn(-.7,.7)})}
+  for(let i=0;i<14*n;i++){const a=R()*TAU,v=rn(.3,1.5)*r;add({k:'fire',ramp:1,x:x+Math.cos(a)*r*.2,y:y+Math.sin(a)*r*.2,vx:Math.cos(a)*v,vy:Math.sin(a)*v-r*.15,dr:3.6,s:r*rn(.4,.6),s1:r*rn(.8,1.1),d:rn(.28,.52),a:.95,r:R()*6,vr:rn(-2,2)})}
+  if(!q.nosmoke)for(let i=0;i<8*n;i++){const a=R()*TAU,v=rn(.2,.8)*r;add({k:'puff',x:x+Math.cos(a)*r*.25,y:y+Math.sin(a)*r*.25,vx:Math.cos(a)*v,vy:Math.sin(a)*v-r*.32,dr:2,s:r*.5,s1:r*rn(1,1.4),d:rn(.6,1.1),dl:.1,c:q.sc||(i%2?0x4a4038:0x7a6a5a),a:.4,lit:.5,r:R()*6,vr:rn(-.7,.7)})}
   for(let i=0;i<18*n;i++){const a=R()*TAU,v=rn(2,5.5)*r;add({k:'streak',spark:1,x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:gy*.5,dr:2.4,s:r*.055,d:rn(.25,.6),c:i%3?0xffb03a:0xfff0b0,a:1,add:1})}
   add({k:'ring',x,y,s:r*.4,s1:r*2.5,d:.34,c:q.rc||0xffcf90,a:.6,add:1});if(q.sh!==0)G.shake(q.sh||.7)};
  G.sparks=(x,y,n,c,sp=200,dir=null,wide=1,s=3)=>{for(let i=0;i<n;i++){const a=dir==null?R()*TAU:dir+rn(-wide,wide),v=rn(.4,1.2)*sp;add({k:'streak',spark:1,x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,dr:3,s:rn(.7,1.2)*s,d:rn(.15,.4),c:i%3?c:0xffffff,a:1,add:1})}};
  G.puffs=(x,y,n,c,s,q={})=>{for(let i=0;i<n;i++)add({k:'puff',x:x+rn(-s,s)*.5,y:y+rn(-s,s)*.25,vx:(q.vx||0)+rn(-1,1)*s*1.6,vy:(q.vy||0)-rn(0,1)*s*1.2,dr:2,s:s*.7,s1:s*rn(1.6,2.4),d:rn(.35,.7)*(q.d||1),c,a:q.a||.45,lit:q.lit==null?.8:q.lit,r:R()*6,vr:rn(-1,1)})};
  G.ring=(x,y,r,c,d=.35,a=.9)=>{add({k:'ring',x,y,s:r*.3,s1:r*2,d,c,a,add:1})};
  G.bits=(x,y,n,k,cs,sp,g2,q={})=>{for(let i=0;i<n;i++){const a=rn(-Math.PI,0),v=rn(.3,1)*sp;add({k:Array.isArray(k)?k[i%k.length]:k,x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:g2,dr:.6,s:rn(.7,1.2)*(q.s||8),ar:q.ar,d:rn(.6,1.1)*(q.d||1),c:Array.isArray(cs)?cs[i%cs.length]:cs,a:1,lit:q.lit||0,r:R()*6,vr:rn(-11,11),fy:q.fy})}};
- G.confetti=(x,y,n=44,s=5)=>{for(let i=0;i<n;i++){const a=rn(-Math.PI,0),v=rn(80,300);add({k:i%6?'px':'ban',x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:260,dr:1.2,s:i%6?rn(.8,1.4)*s:s*3,d:rn(1,1.9),c:i%6?[0xff3b3b,0xffd23f,0x22e06b,0x3b9bff,0xff6bd6][i%5]:0xffffff,a:1,r:R()*6,vr:rn(-9,9)})}};
- G.shift=d=>{for(const q of PT)q.x+=d;for(const q of LI)q.x+=d;for(const q of FT)q.x+=d}; G.count=()=>PT.length;G.clear=()=>{PT.length=LI.length=FT.length=0};
+ G.confetti=(x,y,n=44,s=5)=>{const z=s<3?s/6:1;for(let i=0;i<n;i++){const a=rn(-Math.PI,0),v=rn(80,300)*z;add({k:i%6?'px':'ban',x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:260*z,dr:1.2,s:i%6?rn(.8,1.4)*s:s*3,d:rn(1,1.9),c:i%6?[0xff3b3b,0xffd23f,0x22e06b,0x3b9bff,0xff6bd6][i%5]:0xffffff,a:1,r:R()*6,vr:rn(-9,9)})}};
+ /* shift: the camera moved by dx,dy and zoomed by k; everything that floats in the air goes along */
+ G.shift=(dx,dy=0,k=1)=>{for(const q of PT){q.x=q.x*k+dx;q.y=q.y*k+dy;if(q.fy!=null)q.fy=q.fy*k+dy}for(const L of[LI,FT])for(const q of L){q.x=q.x*k+dx;q.y=q.y*k+dy}}; G.count=()=>PT.length;G.clear=()=>{PT.length=LI.length=FT.length=0};
  const upd=dt=>{for(const q of PT){if(q.dl>0){q.dl-=dt;continue}q.t+=dt;const f=Math.max(0,1-q.dr*dt);q.vx*=f;q.vy=q.vy*f+(q.g||0)*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.r+=q.vr*dt;if(q.zg){q.vz-=q.zg*dt;q.z+=q.vz*dt;if(q.z<0){q.z=0;q.vz*=-.35;q.vx*=.5;q.vy*=.5;q.vr*=.4}}if(q.fy!=null&&q.y>q.fy&&q.vy>0){q.y=q.fy;q.vy*=-.35;q.vx*=.55;q.vr*=.4}}
   let n=0;for(const q of PT)if(q.t<q.d)PT[n++]=q;PT.length=n;for(let i=LI.length;i--;)if((LI[i].t+=dt)>=LI[i].d)LI.splice(i,1);for(let i=FT.length;i--;)if((FT[i].t+=dt)>FT[i].d)FT.splice(i,1);
   sh=Math.max(0,sh-dt*2.8);const m=calm()?0:sh*sh*11;shx=(R()*2-1)*m;shy=(R()*2-1)*m};
@@ -135,7 +136,7 @@ function make(o){
    if(q.z>1)spr('soft',q.x+q.z*.3,q.y+2,s*1.1,s*.55,0,0x10202a,.3*a);
    if(q.spark){const v=Math.hypot(q.vx,q.vy);spr('streak',q.x-q.vx*.02,q.y-q.vy*.02,Math.max(q.s*2,v*.075),q.s*1.5,Math.atan2(q.vy,q.vx),q.c,a,1)}
    else spr(q.k,q.x,q.y-q.z,s,s*(q.ar||(q.k==='ban'?.75:q.k==='leaf'?.6:q.k==='plank'?.34:1)),q.r,q.ramp?ramp(k):q.c==null?0xffffff:q.c,a,q.add||(q.ramp&&k<.45),q.lit)}};
- G.texts=()=>{for(const f of FT){const k=f.t/f.d;G.label(f.s,f.x,f.y-k*f.sz*1.6,f.sz,f.c,5,k<.15?.6+k*3:1.05,k<.7?1:(1-k)/.3)}};
+ G.texts=()=>{for(const f of FT){const k=f.t/f.d;G.label(f.s,f.x,f.y-k*f.sz*1.6,f.sz,f.c,f.sz<8?f.sz*.24:5,k<.15?.6+k*3:1.05,k<.7?1:(1-k)/.3)}};
  /* the FX calls of the games (screen pixels) drawn by this renderer */
  G.fx={burst(px,py,q={}){const [x,y]=G.w2(px,py),z=(q.s||4)/W0.S*2;G.flash(x,y,z*26,0xffe27a,.7,.25);add({k:'glow',x,y,s:z*13,s1:z*8,d:.12,c:0xffffff,a:.9,add:1});G.bits(x,y,Math.min(26,q.n||12),G.bk||['ban','chunk','chunk'],G.bc||0xffffff,(q.sp||200)/W0.S,(q.g||260)/W0.S,{s:z*1.7});G.puffs(x,y,4,0xfff3d8,z*4)},
   ring(px,py,q={}){const [x,y]=G.w2(px,py),c=hx(q.c||'#fff');G.ring(x,y,(q.r||40)/W0.S,c,q.d||.4);G.flash(x,y,(q.r||40)*2/W0.S,c,.4,.3)},
