@@ -12,7 +12,7 @@ window.__GP['capt']=function(c){
  const LV=c.room&&c.room.msg?c.room:null,gs=i=>LV?LV.seat(i):i,own=e=>!LV||e.pi===0||(!LV.real(e.pi)&&LV.host),netP=e=>!!LV&&!own(e);let HOST=!LV||LV.host;
  let SR=Math.random;{let a=(LV?((((__K.M&&__K.M.room&&__K.M.room.seed)||777)^(((__K.M&&__K.M.k)||0)+29)*2654435761)>>>0):(Math.random()*4294967296)>>>0);SR=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
  const srnd=(a,b)=>a+SR()*(b-a);
- const LIM=window.__captLim||(SUN?180:110)/* user 2026-12-21 21:59: normal 1:50, sun 3:00 */,SV=SUN?225:150/* sun: the ship sails faster (user 22:09: fast, 1.5x) */,NAMES=PLAYERS.map(q=>q.name),CL=c.cols||PLAYERS.map(q=>q.color);
+ const LIM=window.__captLim||(SUN?140:110)/* user 2026-12-22 17:52: normal 1:50, sun 2:20 */,SV=SUN?225:150/* sun: the ship sails faster (user 22:09: fast, 1.5x) */,NAMES=PLAYERS.map(q=>q.name),CL=c.cols||PLAYERS.map(q=>q.color);
  /* ---------- tower (world units, h = up from the deck) ---------- */
  const CAPY=705,CAPX0=440,CAPX1=560;
  const POLY=[[[40,55],[190,0],[960,0]],[[105,150],[810,150],[960,205]],[[40,355],[190,300],[895,300]],[[105,450],[810,450],[960,505]],[[40,600],[895,600]],[[CAPX0,CAPY],[CAPX1,CAPY]]];
