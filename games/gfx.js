@@ -210,6 +210,9 @@ function make(o){
  g.addEventListener('webglcontextlost',e=>{e.preventDefault();if(!dead)stop('lost')});
  g.addEventListener('webglcontextrestored',()=>{if(dead)return;try{init();lt=0;G.ok=true;G.why='';g.style.display=''}catch(e){stop('error')}});
  try{init()}catch(e){console.error(e);return null}
+ /* the 2D layer above: invisible (still takes touches) after 3 frames in which it was wiped and nothing was drawn on it; back at once with the first drawing */
+ if(!window.__no2d)try{const cx=cv.getContext('2d');if(cx&&!cv.style.opacity){let dr=1,cl=0,n=0,off=0;for(const k of['fill','stroke','fillRect','strokeRect','fillText','strokeText','drawImage','putImageData'])if(cx[k]){const f=cx[k];cx[k]=function(...a){dr=1;if(off){off=0;cv.style.opacity=''}return f.apply(cx,a)}}
+  const c0=cx.clearRect;cx.clearRect=function(x,y,w,h){if(off&&!G.ok){off=0;cv.style.opacity=''}const m=cx.getTransform();if(!m.b&&w*m.a>=cv.width*.99&&h*m.d>=cv.height*.99){if(!dr&&cl)n++;else n=0;dr=0;cl=1;if(n>2&&!off&&G.ok){off=1;cv.style.opacity='0'}}return c0.call(cx,x,y,w,h)};G.off2=()=>off}}catch(e){}
  A.insertBefore(g,cv);G.canvas=g;G.gl=gl;window.__gfx=G;return G}
 window.GFX={make,on:true,cvs,seeded};
 })();
