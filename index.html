@@ -2178,6 +2178,9 @@ const GLOAD=id=>{if(!GSPLIT[id]||window.__GP[id])return Promise.resolve();return
   pop(){const a=sac();if(!a)return;const t=a.currentTime,s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=noiseBuf(a);f.type='bandpass';f.Q.value=1.2;f.frequency.setValueAtTime(1800+Math.random()*900,t);f.frequency.exponentialRampToValueAtTime(400,t+.08);
    g.gain.setValueAtTime(1,t);g.gain.exponentialRampToValueAtTime(.001,t+.1);s.connect(f).connect(g).connect(OUT(a));s.start(t,Math.random()*.5);s.stop(t+.12);
    const o=a.createOscillator(),g2=a.createGain();o.frequency.setValueAtTime(260,t);o.frequency.exponentialRampToValueAtTime(70,t+.07);g2.gain.setValueAtTime(.6,t);g2.gain.exponentialRampToValueAtTime(.001,t+.08);o.connect(g2).connect(OUT(a));o.start(t);o.stop(t+.09)},
+  /* achievement: a small metal hit, then three rising bells */
+  medal(){const a=sac();if(!a)return;const t=a.currentTime,O=OUT(a);const n=(f,w,v,l,ty)=>{const o=a.createOscillator(),g=a.createGain();o.type=ty||'triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,t+w);g.gain.exponentialRampToValueAtTime(v,t+w+.012);g.gain.exponentialRampToValueAtTime(.0001,t+w+l);o.connect(g).connect(O);o.start(t+w);o.stop(t+w+l+.03)};
+   n(196,.02,.3,.16);n(1170,.02,.08,.2,'square');[[784,.24],[988,.34],[1319,.44]].forEach(([f,w],i)=>{n(f,w,.2,i===2?.9:.35);n(f*2.01,w,.07,i===2?.7:.25,'sine')})},
   bubble(v=.25){const a=sac();if(!a)return;const t=a.currentTime,o=a.createOscillator(),g=a.createGain(),f0=300+Math.random()*500;o.type='sine';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f0*2.6,t+.07);
    g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+.09);o.connect(g).connect(OUT(a));o.start(t);o.stop(t+.1)},
   jump(){const a=sac();if(!a)return;const t=a.currentTime,o=a.createOscillator(),g=a.createGain();o.type='triangle';o.frequency.setValueAtTime(220,t);o.frequency.exponentialRampToValueAtTime(720,t+.18);
@@ -5611,7 +5614,14 @@ window.DRAFTS=[
   achQ.push(a);if(achQ.length===1)achShow();specCheck&&specCheck(true)};
  window.achToast=a=>{achQ.push(a);if(achQ.length===1)achShow()};
   // achievement banner (user): at the top during play too, name + description, glowing, 3 s; several in a row wait their turn
-  const achQ=[],achShow=()=>{const a=achQ[0];if(!a)return;if(document.getElementById('boot')){if(!achShow.w)achShow.w=setTimeout(()=>{achShow.w=0;achShow()},1200);return}let t=$('achToast');if(!t){t=document.createElement('div');t.id='achToast';$('app').appendChild(t)}{const h=String(a.head||''),k=/🔄/.test(h)?'swap':/👥/.test(h)?'party':/🎁/.test(h)?'gift':/🔒/.test(h)?'lock':/🎯/.test(h)?'target':/🖼/.test(h)?'frame':'';a._i=k?SCU.i(k):/🔔/.test(h)?GART.em('bel'):/🔥/.test(h)?GART.em('fir'):/🌈|✨/.test(h)?GART.em('str'):MEDAL(true);a._h=h.replace(/[\u{1F000}-\u{1FAFF}\u2600-\u27BF\uFE0F]/gu,'').trim()}t.innerHTML=`${a._i}<div><b>${a._h||'הישג חדש!'}</b><i>${a.name}</i><s>${a.desc}</s></div>`;SFX.pop&&SFX.pop();t.classList.remove('on');void t.offsetWidth;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>{t.classList.remove('on');setTimeout(()=>{achQ.shift();achShow()},450)},3000)};
+  const achQ=[],AWI=[['--awP','img/ach-wood.webp'],['--awM','img/ach-medal.webp'],['--awS','img/ach-medal-sun.webp']];
+  /* fetched quietly a little after the start, so the plate is ready the first time */setTimeout(()=>{AWI.k=AWI.map(q=>{const m=new Image();m.src=q[1];return m})},9000);
+  const achWin=a=>{const e=document.createElement('div'),g=a.game,pic=g&&GART.has(g);e.id='achWin';e.style.setProperty('--awP',`url(${AWI[0][1]})`);e.style.setProperty('--awM',`url(${AWI[a.sun?2:1][1]})`);
+   e.innerHTML=`<div class="pl"><div class="sh"></div></div><div class="tx"><b>הישג חדש!</b><i>${gTitle(a.name,'gal')}</i><s>${SCU.dsc(a.desc,g)}</s></div><div class="sp">${[...Array(9)].map((_,i)=>{const w=i*.698+.3;return`<u style="--x:${Math.round(Math.cos(w)*98)}px;--y:${Math.round(Math.sin(w)*76)}px"></u>`}).join('')}</div><div class="md"><div class="in${pic?'':' em'}">${pic?`<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice">${GART.th(g)}</svg>`:GART.em('str')}</div></div>`;
+   const go=()=>{$('app').appendChild(e);const i=e.querySelector('i'),t=i.parentNode;const z=t.clientWidth/i.scrollWidth;if(z<1)i.style.fontSize=(27*z).toFixed(1)+'px';const l=t.lastElementChild;if(l.clientHeight>18&&z>=1)i.style.fontSize='22px';if(l.scrollHeight>l.clientHeight+1){l.style.fontSize='11px';if(l.scrollHeight>l.clientHeight+1)l.style.webkitLineClamp=3}SFX.medal&&SFX.medal();
+    setTimeout(()=>{e.classList.add('out');setTimeout(()=>{e.remove();achQ.shift();achShow()},340)},3500)};
+   /* wait for the pictures, at most 1.2 s */let d=0;const f=()=>{if(!d){d=1;go()}};setTimeout(f,1200);Promise.all([AWI[0][1],AWI[a.sun?2:1][1]].map(u=>{const m=new Image();m.src=u;return m.decode().catch(()=>{})})).then(f)};
+  const achShow=()=>{const a=achQ[0];if(!a)return;if(document.getElementById('boot')){if(!achShow.w)achShow.w=setTimeout(()=>{achShow.w=0;achShow()},1200);return}if(a.id&&a.game)return achWin(a);let t=$('achToast');if(!t){t=document.createElement('div');t.id='achToast';$('app').appendChild(t)}{const h=String(a.head||''),k=/🔄/.test(h)?'swap':/👥/.test(h)?'party':/🎁/.test(h)?'gift':/🔒/.test(h)?'lock':/🎯/.test(h)?'target':/🖼/.test(h)?'frame':'';a._i=k?SCU.i(k):/🔔/.test(h)?GART.em('bel'):/🔥/.test(h)?GART.em('fir'):/🌈|✨/.test(h)?GART.em('str'):MEDAL(true);a._h=h.replace(/[\u{1F000}-\u{1FAFF}\u2600-\u27BF\uFE0F]/gu,'').trim()}t.innerHTML=`${a._i}<div><b>${a._h||'הישג חדש!'}</b><i>${a.name}</i><s>${a.desc}</s></div>`;SFX.pop&&SFX.pop();t.classList.remove('on');void t.offsetWidth;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>{t.classList.remove('on');setTimeout(()=>{achQ.shift();achShow()},450)},3000)};
  $('achBtn').onclick=()=>{achRender();show('achs');setTimeout(()=>{const c=document.querySelector('#alist .aitem.claim');if(c)c.scrollIntoView({block:'center',behavior:'smooth'})},120)};
  $('lbBtn').onclick=()=>lbHome(false);
  // ---------- shop + my monkey (user 2026-12-09): buy items with bananas, wear them on your monkey ----------
@@ -10240,6 +10250,30 @@ body.wide #mbody:has(>.pd2)>.podium.pd2{grid-row:1/span 4!important}
 body.wide #mbody:has(>.podium.pd2)>.fBt{margin-bottom:var(--fb,0px)!important}
 .pd2 .p2 .pdB{height:25cqh}.pd2 .p3 .pdB{height:max(21cqh,60px)}.pd2 .p4 .pdB{height:max(18.5cqh,55px)}
 #app:has(>#match>#mbody>.pd2) #achToast{left:29%;max-width:54%}
+/* achievement plate (user 2026-12-23): top of the screen, medal + engraved plate; every animation ends by itself and the element is removed */
+#achWin{position:absolute;z-index:9999;top:max(13px,calc(env(safe-area-inset-top) + 6px));left:50%;width:470px;height:96px;margin-left:-235px;transform:scale(.82);transform-origin:50% 0;pointer-events:none;direction:rtl}
+#achWin.out{transform:translateY(-150px) scale(.82);transition:transform .32s cubic-bezier(.5,0,.9,.4)}
+#achWin>.pl{position:absolute;inset:0;background:var(--awP) 0 0/100% 100% no-repeat;transform-origin:86% 50%;animation:awPl .42s cubic-bezier(.2,1.25,.4,1) .2s both}
+#achWin .tx{position:absolute;left:38px;right:134px;top:10px;bottom:10px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:1px;text-align:right;animation:awTx .3s ease-out .5s both}
+#achWin .tx b{font:700 12.5px/1.05 GalG,GalSans,system-ui,sans-serif;color:#ffe9b0;text-shadow:0 1.5px 0 #0009}
+#achWin .tx i{font:700 27px/1.08 GalG,GalSans,system-ui,sans-serif;font-style:normal;color:#ffd75a;text-shadow:0 2px 0 #3a1c05;white-space:nowrap}
+#achWin .tx s{font:600 12.5px/1.16 GalG,GalSans,system-ui,sans-serif;text-decoration:none;color:#fff;text-shadow:0 1px 2px #000c;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#achWin .sh{position:absolute;inset:9px 38px 9px 38px;overflow:hidden}
+#achWin .sh:after{content:"";position:absolute;top:-10px;bottom:-10px;width:70px;left:0;background:linear-gradient(90deg,#fff0,#fff9,#fff0);transform:translateX(480px) skewX(-20deg);animation:awSh .7s ease-in .85s both}
+#achWin .md{position:absolute;left:324px;top:-32px;width:160px;height:160px;background:var(--awM) 0 0/100% 100% no-repeat;animation:awMd .5s cubic-bezier(.2,1.5,.4,1) both}
+#achWin .md>.in{position:absolute;left:43px;top:43px;width:74px;height:74px;border-radius:50%;overflow:hidden}
+#achWin .md>.in>svg{position:absolute;inset:0;width:100%!important;height:100%!important}
+#achWin .md>.in:after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(90% 60% at 50% 4%,#ffffff70,#fff0 70%);box-shadow:inset 0 3px 7px #000a}
+#achWin .md>.in.em{padding:9px;box-sizing:border-box}#achWin .md>.in.em>svg{position:static}
+#achWin .sp{position:absolute;left:404px;top:48px;width:0;height:0}
+#achWin .sp u{position:absolute;left:-7px;top:-7px;width:14px;height:14px;background:#fff3b0;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);opacity:0;animation:awSp .75s ease-out .26s both}
+@keyframes awPl{0%{transform:scaleX(.05);opacity:0}25%{opacity:1}100%{transform:none;opacity:1}}
+@keyframes awTx{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
+@keyframes awSh{to{transform:translateX(-90px) skewX(-20deg)}}
+@keyframes awMd{from{transform:scale(0) rotate(150deg)}to{transform:none}}
+@keyframes awSp{0%{transform:none;opacity:0}15%{opacity:1}100%{transform:translate(var(--x),var(--y)) scale(1.5) rotate(90deg);opacity:0}}
+#app:has(>#match>#mbody>.pd2) #achWin{left:max(29%,200px)}
+@media (min-width:1000px) and (pointer:fine){#achWin{transform:scale(1.15)}#achWin.out{transform:translateY(-190px) scale(1.15)}}
 </style>
 </body>
 </html>
