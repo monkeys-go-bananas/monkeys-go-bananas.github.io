@@ -1421,8 +1421,8 @@ body.wide .fRank .pcard .pnm{font-size:19px!important}
 <picture><source media="(orientation:landscape), (orientation:portrait) and (pointer:coarse)" srcset="img/loading-wide.webp?v=2"><img class="bootBg" alt="" src="img/loading.webp" fetchpriority="high"></picture><div class="bootIn"><h1 class="bootLogo" dir="ltr">Monkeys Go Bananas</h1><div class="bootBar"><i id="bootFill"></i></div><b id="bootPct">0%</b></div></div>
 <script>/* loading screen (user 2026-12-12): game logo + loading percent while the whole game loads */(()=>{let tg=12,v=0,done=false,ld=0;const t0=Date.now(),F=()=>document.getElementById('bootFill'),P=()=>document.getElementById('bootPct');
 const set=n=>{tg=Math.max(tg,n)};document.addEventListener('DOMContentLoaded',()=>{set(60);const im=[...document.images],n=im.length||1;let k=0;const one=()=>{k++;set(60+25*k/n)};im.forEach(i=>i.complete?one():(i.addEventListener('load',one),i.addEventListener('error',one)));if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>set(90))});
-addEventListener('load',()=>set(100));/* user 2026-12-22: wait for the home monkey + backdrop, at most 9 s more */const tick=()=>{const el=Date.now()-t0;if(el>12000)tg=100;if(tg===100&&!ld)ld=el||1;let rdy=!!ld&&el-ld>9000;try{if(ld&&!rdy)rdy=!!(window.__homeRdy&&window.__homeRdy())}catch(e){rdy=true}if(tg<60)tg=Math.min(58,tg+.15);v+=(tg-v)*.12+(tg>v?.3:0);if(v>tg)v=tg;if(!rdy&&v>97)v=97;const f=F(),pp=P();if(f)f.style.width=v+'%';if(pp)pp.textContent=Math.floor(v)+'%';
- if(v>=99.5&&el>900&&!done){done=true;const b=document.getElementById('boot');if(b){b.style.opacity='0';setTimeout(()=>b.remove(),500)}return}requestAnimationFrame(tick)};requestAnimationFrame(tick)})();</script>
+addEventListener('load',()=>set(100));/* user 2026-12-22: wait for the home monkey + backdrop, at most 9 s more */const tick=()=>{const el=Date.now()-t0;if(el>12000)tg=100;if(tg===100&&!ld)ld=el||1;let rdy=!!ld&&el-ld>19000;try{if(ld&&!rdy)rdy=!!(window.__homeRdy&&window.__homeRdy())}catch(e){rdy=true}if(tg<60)tg=Math.min(58,tg+.15);v+=(tg-v)*.12+(tg>v?.3:0);if(v>tg)v=tg;if(!rdy&&v>97)v=97;const f=F(),pp=P();if(f)f.style.width=v+'%';if(pp)pp.textContent=Math.floor(v)+'%';
+ if(v>=99.5&&el>900&&!done){done=true;const b=document.getElementById('boot');if(b){b.style.opacity='0';setTimeout(()=>b.remove(),500)}try{window.__lobby&&__lobby()}catch(e){}return}requestAnimationFrame(tick)};requestAnimationFrame(tick)})();</script>
 <div id="rot"><div><svg viewBox="0 0 100 100"><rect x="30" y="10" width="40" height="80" rx="8" fill="none" stroke="#ffd23f" stroke-width="6"/><circle cx="50" cy="80" r="4" fill="#ffd23f"/></svg><span class="rotT">סובבו את הטלפון לרוחב</span><br><span class="rotU" style="font-size:15px;font-weight:600;opacity:.8">המשחקון הזה משוחק לרוחב</span></div></div>
 <div id="bg" aria-hidden="true"></div>
 <button id="fs" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>מסך מלא</span></button>
@@ -1518,7 +1518,7 @@ addEventListener('load',()=>set(100));/* user 2026-12-22: wait for the home monk
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/matter-js@0.19.0/build/matter.min.js"></script>
-<script defer src="games/gfx.js?v=8d90b2f1"></script>
+<script defer src="games/gfx.js?v=fb85d6f2"></script>
 <script defer src="games/shoot-gl.js?v=f5a07fbb"></script>
 <script id="restArt">/* PICTURES OF THE GAMES IN THE NEW LOOK (user 2026-12-22 17:43): one set of drawn figures (#em-*) for the explanation screens and for the little picture of every game. window.GART.th(id) = game picture 100x100, GART.card(id,sun,phone) = explanation tiles */
 (()=>{
@@ -1761,27 +1761,33 @@ const GLOAD=id=>{if(!GSPLIT[id]||window.__GP[id])return Promise.resolve();return
  /* music tracks (user 2026-12-10: music silent on the computer while sound effects work): each track plays through an <audio> element;
     if that element fails (error, a refusal other than "needs a tap", or it says it plays but the time does not move), the track switches to
     Web Audio, the same path the sound effects use */
- const mkTrack=url=>{const el=new Audio(url);el.loop=true;el.preload='auto';let useWA=false,playing=false,vol=1,src=null,gain=null,buf=null,off=0,t0=0;
+ const inBoot=()=>{const b=document.getElementById('boot');return!!b&&b.style.opacity!=='0'};window.__songs={n:0};const mkTrack=url=>{const el=new Audio();el.preload='none';el.src=url;el.loop=true;let useWA=false,playing=false,vol=1,src=null,gain=null,buf=null,off=0,t0=0;
   const waStart=()=>{const a=sac();if(!a||!buf||src)return;if(!gain){gain=a.createGain();gain.connect(a.destination)}gain.gain.value=vol;src=a.createBufferSource();src.buffer=buf;src.loop=true;src.connect(gain);t0=a.currentTime-off;src.start(0,off%buf.duration)};
   const waStop=()=>{if(!src)return;try{src.stop()}catch(e){}src.disconnect();src=null;const a=sac();if(a)off=a.currentTime-t0};
   const toWA=on=>{if(useWA)return;useWA=true;playing=!!on;try{el.pause()}catch(e){}
    fetch(url).then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>sac().decodeAudioData(b,ok,no))).then(b=>{buf=b;if(playing)waStart()}).catch(e=>console.warn('music',e))};
-  el.addEventListener('error',()=>toWA(playing||!el.paused));
-  return {el,get paused(){return useWA?!playing:el.paused},get volume(){return vol},set volume(v){vol=v;try{el.volume=v}catch(e){}if(gain)gain.gain.value=v},set loop(v){},get loop(){return true},
+  let full=false,bl=null;const swap=()=>{if(bl&&!useWA&&el.paused&&!el.currentTime&&!full){full=true;el.src=URL.createObjectURL(bl);el.preload='auto';bl=null}};el._sw=swap;fetch(url).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>{bl=new Blob([b],{type:'audio/mpeg'});swap()}).catch(()=>{}).then(()=>{__songs.n++});
+  el.addEventListener('error',()=>{if(full){full=false;el.src=url;if(playing)el.play().catch(()=>{});return}toWA(playing||!el.paused)});
+  return {el,/* a touch on the loading screen only opens the way for the sound (iPhone), silently */unlock(){if(useWA||this._u||!el.paused)return;this._u=1;el.muted=true;const p=el.play();const z=()=>{el.muted=false};if(p&&p.then)p.then(()=>{if(inBoot()){el.pause();try{el.currentTime=0}catch(e){}setTimeout(el._sw,60)}z()}).catch(()=>{this._u=0;z()});else z()},get paused(){return useWA?!playing:el.paused},get volume(){return vol},set volume(v){vol=v;try{el.volume=v}catch(e){}if(gain)gain.gain.value=v},set loop(v){},get loop(){return true},
    get currentTime(){return useWA?0:el.currentTime},set currentTime(v){if(useWA)off=0;else try{el.currentTime=v}catch(e){}},
    play(){if(useWA){if(!playing){playing=true;waStart()}return Promise.resolve()}const ct=el.currentTime,p=el.play();
     setTimeout(()=>{if(!useWA&&!el.paused&&el.currentTime===ct)toWA(true)},2500);
     return Promise.resolve(p).catch(e=>{if(!e||e.name!=='NotAllowedError')toWA(true);throw e})},
    pause(){if(useWA){playing=false;waStop()}else el.pause()},toWA}};
  const music=mkTrack('music.mp3'),music2=mkTrack('music2.mp3');music.loop=music2.loop=true;music.volume=.55*MV();music2.volume=.35*MV();let musicOk=false,inPlay=false;const m2vol=()=>inPlay==='mute'?0:inPlay?.14:.35;
- const musicSync=()=>{const inMatch=!$('match').hidden;for(const[a,on]of[[music,!inMatch],[music2,inMatch&&inPlay!=='mute']]){const want=musicOk&&!state.mute&&on;if(want&&a.paused)a.play().catch(()=>{});else if(!want&&!a.paused){a.pause();if(a===music2&&!inMatch)a.currentTime=0}}
+ const musicSync=()=>{const inMatch=!$('match').hidden;for(const[a,on]of[[music,!inMatch],[music2,inMatch&&inPlay!=='mute']]){const want=musicOk&&!state.mute&&on&&!inBoot();if(want&&a.paused)a.play().catch(()=>{});else if(!want&&!a.paused){a.pause();if(a===music2&&!inMatch)a.currentTime=0}}
   // a game that mutes the music really pauses it (phones such as iPhone ignore the volume setting of an audio element)
   const m=$('muteBtn');if(m&&m._st!==!!state.mute){m._st=!!state.mute;m.innerHTML=window.HUI?HUI.snd(!!state.mute):`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/>${state.mute?'<path d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>':'<path d="M16 8.5q2.5 3.5 0 7M18.5 6q4.5 6 0 12" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/>'}</svg>`;m.setAttribute('aria-label',state.mute?'הפעלת מוזיקה':'השתקת מוזיקה')}};
  // every tap or key press also wakes the shared sound-effects context: browsers only allow sound to start from a user gesture,
  // and some effects (race banana fart) are triggered later by the game loop
  /* music fix (user 2026-12-10: music stopped playing): a play() started outside a tap (after a timer, e.g. back to home after a match) is refused by the browser, mostly on iPhone,
     and was never tried again; now every tap/key retries, and the music resumes when the app comes back to the front */
- addEventListener('pointerdown',()=>{sac();musicOk=true;musicSync()},true);addEventListener('keydown',()=>{sac();musicOk=true;musicSync()},true);
+ const wake=()=>{sac();musicOk=true;if(inBoot()){if(!state.mute)music.unlock();return}musicSync()};/* iPhone counts a touch as permission only when the finger goes up */for(const ev of['pointerdown','pointerup','touchend','click','keydown'])addEventListener(ev,wake,{capture:true,passive:true});
+ window.__lobby=()=>{musicOk=true;musicSync()};
+ /* user 2026-12-23: every button press makes the click sound; a button whose own code also clicks is not heard twice. The games keep their own sounds */
+ setTimeout(()=>{let uiT=0,ev=0;const ck=SFX.click;SFX.click=()=>{if(ev||performance.now()-uiT<90)return;ck.call(SFX)};
+ const btn=e=>{const t=e.target;if(!t||!t.closest||t.closest('#arena'))return false;const b=t.closest('button,a,[role=button],select,summary,label,input[type=checkbox],input[type=radio]');if(b)return!b.disabled&&!(b.tagName==='LABEL'&&b.control);for(let k=t;k&&k!==document.body;k=k.parentElement)if(k.onclick)return true;return getComputedStyle(t).cursor==='pointer'};
+ addEventListener('click',e=>{if(ev||performance.now()-uiT<90||!btn(e))return;SFX.click();uiT=performance.now();ev=1;setTimeout(()=>{ev=0},0)},true)},0);
  setTimeout(()=>{const h=document.getElementById('home');document.body.classList.toggle('onHome',!!h&&!h.hidden)},0);
  addEventListener('visibilitychange',()=>{if(document.hidden){music.pause();music2.pause()}else musicSync()});
  const show=id=>{if(id!=='match')gFont('');let HI=null;{const HB={shop:0,me:1,home:2,fdp:3,achs:4},h=document.getElementById('home');if(id in HB&&h&&h.classList.contains('hub')&&window.hubGo){HI=HB[id];id='home'}}for(const s of document.querySelectorAll('.screen'))s.hidden=s.closest('.hubP')?false:s.id!==id;if(HI!=null)setTimeout(()=>hubGo(HI,true),0);document.body.classList.toggle('onHome',id==='home');for(const sv of document.querySelectorAll('#bg svg,svg.deco'))try{id==='home'&&!window.PHONE?sv.unpauseAnimations():sv.pauseAnimations()}catch(e){}{const ep=document.getElementById('emoPan');if(ep)ep.hidden=true}musicSync();/* user 2026-12-12: home on a phone is always portrait (locks where the phone allows it, e.g. Android app; elsewhere a turn-the-phone screen) */try{const so=screen.orientation,ph=matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<600;if(ph&&so&&so.lock)so.lock('landscape').catch(()=>{})}catch(e){}document.body.classList.add('wide')};
@@ -2272,10 +2278,10 @@ const GLOAD=id=>{if(!GSPLIT[id]||window.__GP[id])return Promise.resolve();return
  // floating score text, flash and screen shake. Positions are in the arena's CSS pixels; FX.cv(canvas,x,y) converts canvas backing pixels.
  const FX=(()=>{let cv=null,x=null,ar=null,P=[],T=[],Rg=[],fl=0,flc='#fff',sh=0,run=false,last=0,shEl=null;
   const lowEnd=(navigator.hardwareConcurrency||4)<=4,CAP=lowEnd?160:320;
-  const ensure=()=>{const a=document.getElementById('arena');if(!a)return false;if(ar!==a||!cv||!cv.isConnected){ar=a;cv=document.createElement('canvas');cv.className='fxc';a.appendChild(cv);x=cv.getContext('2d');P=[];T=[];Rg=[]}
+  const ensure=()=>{const a=document.getElementById('arena');if(!a)return false;if(ar!==a||!cv||!cv.isConnected){ar=a;cv=document.createElement('canvas');cv.className='fxc';cv.style.display='none';a.appendChild(cv);x=cv.getContext('2d');P=[];T=[];Rg=[]}
    if(!a._fxRO&&window.ResizeObserver){a._fxRO=new ResizeObserver(()=>{a._fxW=a.offsetWidth;a._fxH=a.offsetHeight});a._fxRO.observe(a);a._fxW=a.offsetWidth;a._fxH=a.offsetHeight}const w=a._fxW!=null?a._fxW:a.offsetWidth,h=a._fxH!=null?a._fxH:a.offsetHeight,d=Math.min(window.LITE?1.5:2,devicePixelRatio||1);if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d)}x.setTransform(d,0,0,d,0,0);
    if(cv!==a.lastElementChild)a.appendChild(cv);return true};
-  const go=()=>{if(run)return;run=true;last=performance.now();requestAnimationFrame(loop)};
+  const go=()=>{if(run)return;run=true;if(cv)cv.style.display='';last=performance.now();requestAnimationFrame(loop)};
   const loop=now=>{const dt=Math.min(.05,(now-last)/1000);last=now;if(!ensure()){run=false;P=[];T=[];Rg=[];return}
    const w=ar.offsetWidth,h=ar.offsetHeight;x.clearRect(0,0,w,h);
    for(const r of Rg){r.t+=dt;const k=r.t/r.d;x.globalAlpha=Math.max(0,1-k);x.strokeStyle=r.c;x.lineWidth=r.lw*(1-k)+1;x.beginPath();x.arc(r.x,r.y,r.r0+(r.r1-r.r0)*(1-(1-k)*(1-k)),0,7);x.stroke()}Rg=Rg.filter(r=>r.t<r.d);
@@ -2290,7 +2296,7 @@ const GLOAD=id=>{if(!GSPLIT[id]||window.__GP[id])return Promise.resolve();return
     x.save();x.translate(t.x,t.y);x.scale(sc,sc);x.font=`900 ${t.sz}px GalG,GalSans,sans-serif`;x.direction=/[\u0590-\u05ff]/.test(t.s)?'rtl':'ltr';x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';x.lineWidth=t.sz/5;x.strokeStyle='rgba(20,10,40,.85)';x.strokeText(t.s,0,0);x.fillStyle=t.c;x.fillText(t.s,0,0);x.restore()}T=T.filter(t=>t.t<t.d);
    if(fl>0){x.globalAlpha=Math.min(1,fl);x.fillStyle=flc;x.fillRect(0,0,w,h);fl-=dt*3.2}x.globalAlpha=1;
    if(sh>0){sh=Math.max(0,sh-dt*2.6);const el=shEl&&shEl.isConnected?shEl:null;if(el){const m=sh*sh*14;el.style.transform=sh>0?`translate(${(Math.random()*2-1)*m}px,${(Math.random()*2-1)*m}px)`:''}}
-   if(P.length||T.length||Rg.length||fl>0||sh>0)requestAnimationFrame(loop);else{x.clearRect(0,0,w,h);run=false}};
+   if(P.length||T.length||Rg.length||fl>0||sh>0)requestAnimationFrame(loop);else{x.clearRect(0,0,w,h);run=false;cv.style.display='none'}};
   const add=p=>{if(P.length<CAP)P.push(p)};
   const api={
    // svg viewBox units (preserveAspectRatio meet) -> arena CSS pixels
@@ -3115,13 +3121,11 @@ c=mix(c,vec3(1.,.97,.86),smoothstep(.052,.046,d)*.95);o=vec4(min(c,1.),1.);}`;
      c.stop();c.info(me===1?'ניצחת במרוץ!':`סיימת במקום ${me}`);c.after(2600,()=>c.done({order}))};
     /* ---------- the same picture drawn by the graphics card (games/gfx.js); map, lights, buttons and stick stay on the 2D canvas ---------- */
     const GND=`float h(vec2 p){p=fract(p*vec2(.1031,.1130));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*7.13);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
-void main(){vec2 p=vT*uR.zw+uR.xy;vec3 c=texture(uT,vT).rgb;float mx=max(c.r,max(c.g,c.b)),mn=min(c.r,min(c.g,c.b)),gr=smoothstep(.12,.3,(mx-mn)/max(mx,.01));
-float a=n(p*vec2(5.,2.6)+n(p*1.7)*2.),b=n(p*.33),w=n(p*.12+vec2(uTm*.35,uTm*.1));
-c*=mix(.93+.14*n(p*7.),.86+.2*a+.12*b+.07*smoothstep(.5,.75,w),gr);
-float cl=smoothstep(.52,.72,n(p*.035+vec2(uTm*.05,uTm*.018))*.7+n(p*.09+vec2(uTm*.05,0.))*.3);c*=1.-.26*cl;
-c*=uA.rgb;c+=uB.rgb*uB.a*(1.-cl)*(.6+.4*b);
-c*=min(texture(uM,vL).rgb*2.,vec3(1.38));o=vec4(c,1.);}`;
-    if(window.GFX&&GFX.on&&!(window.STG&&STG().gl0))SG=GFX.make({A,cv,calm:()=>!!(window.STG&&!STG().fx),progs:{gnd:GND},amb:[.5,.5,.5]});
+`,GND0=GND+`void main(){vec2 p=vT*uR.zw+uR.xy;vec3 c=texture(uT,vT).rgb;float mx=max(c.r,max(c.g,c.b)),mn=min(c.r,min(c.g,c.b)),gr=smoothstep(.12,.3,(mx-mn)/max(mx,.01));
+float a=n(p*vec2(5.,2.6)+n(p*1.7)*2.),b=n(p*.33);o=vec4(c*mix(.93+.14*n(p*7.),.86+.2*a+.12*b,gr),gr);}`,
+     GNDW=GND+`void main(){vec2 p=(vT*uR.zw-uA.yz)/uA.x;float cl=smoothstep(.52,.72,n(p*.035+vec2(uTm*.05,uTm*.018))*.7+n(p*.09+vec2(uTm*.05,0.))*.3);o=vec4(smoothstep(.5,.75,n(p*.12+vec2(uTm*.35,uTm*.1))),cl,(1.-cl)*(.6+.4*n(p*.33)),1.);}`,
+     GND1=`uniform sampler2D uW;void main(){vec4 c=texture(uT,vec2(vT.x,1.-vT.y));vec3 w=texture(uW,vL).rgb;c.rgb*=(1.+.07*c.a*w.r)*(1.-.26*w.g);c.rgb=(c.rgb*uA.rgb+uB.rgb*uB.a*w.b)*min(texture(uM,vL).rgb*2.,vec3(1.38));o=vec4(c.rgb,1.);}`;
+    if(window.GFX&&GFX.on&&!(window.STG&&STG().gl0))SG=GFX.make({A,cv,calm:()=>!!(window.STG&&!STG().fx),progs:{gnd:GND1,gnd0:GND0,gndw:GNDW},amb:[.5,.5,.5]});
     if(SG){SG.bk=['chunk','ban','px'];SG.bc=0xffffff}
     const GFX_sd=s=>()=>(s=(s*16807)%2147483647)/2147483647,GTR=[];/* trees are own pictures (they sway); flowers and tufts are painted into the ground */
     {const q=GFX_sd((TI+5)*7919);for(let k=0;k<150&&GTR.length<64;k++){const px=q()*(WX+2*GM)-GM,py=q()*(WY+2*GM)-GM;if(px>-9&&px<WX+9&&py>-9&&py<WY+9)continue;if(GTR.some(o=>Math.hypot(o.x-px,o.y-py)<7))continue;GTR.push({x:px,y:py,r:3.4+q()*2.4,p:q()*6,k:q()<.4?1:0,a:q()*6})}GTR.sort((a,b)=>a.y-b.y)}
@@ -3163,7 +3167,7 @@ c*=min(texture(uM,vL).rgb*2.,vec3(1.38));o=vec4(c,1.);}`;
     const gHex=v=>typeof v==='string'&&/^#[0-9a-f]{6}/i.test(v)?parseInt(v.slice(1,7),16):0xffffff;let gLf=0;
     const gDraw=dt=>SG.run(W,H,()=>{const G=SG,TT=G.t;G.world(S,OX,OY);
      const x0=-OX/S-8,y0=-OY/S-8,x1=(W-OX)/S+8,y1=(H-OY)/S+8,vis=(X,Y,m=0)=>X>x0-m&&X<x1+m&&Y>y0-m&&Y<y1+m;
-     G.area('gnd',-GM,-GM,WX+2*GM,WY+2*GM,{t:G.big('ground',W+'x'+H,gGround),uA:SUN?[1.03,.9,.74,0]:[1,1,1,0],uB:SUN?[1,.4,.1,.045]:[1,1,.7,.02]});
+     G.area('gnd',-GM,-GM,WX+2*GM,WY+2*GM,{t:G.once('gnd0',W+'x'+H,gGround,[-GM,-GM,WX+2*GM,WY+2*GM]),w:G.small('gndw',{uA:[S,OX,OY,0]},.25,2),uA:SUN?[1.03,.9,.74,0]:[1,1,1,0],uB:SUN?[1,.4,.1,.045]:[1,1,.7,.02]});
      const sx=SUN?1.5:.8,sy=SUN?1.1:1.2;
      for(const k of skids){if(!vis(k.x,k.y))continue;const a=Math.min(.42,k.life/3*.5),co=Math.cos(k.a),si=Math.sin(k.a);for(const o of[-1.65,1.65])G.spr('px',k.x-co*1.5-si*o,k.y-si*1.5+co*o,1.3,.6,k.a,0x14161e,a)}
      for(const o of GTR){if(!vis(o.x,o.y,8))continue;const z=o.r/8*1.15,p=gTree(o.k),r=o.a+Math.sin(TT*.8+o.p)*.05,q=Math.sin(TT*1.1+o.p)*.25;G.put(p,o.x+sx*1.9,o.y+sy*1.7,z,z,r,.3,0,0,0x062010);G.put(p,o.x+q,o.y+q*.4,z,z,r,1,.8)}
@@ -4056,11 +4060,10 @@ o=vec4(max(c,0.),1.);}`;
      A.appendChild(pv);pv.querySelectorAll('button').forEach(b=>b.onclick=e=>{e.stopPropagation();me.kt=b.dataset.k;SFX.click&&SFX.click();pv.querySelectorAll('button').forEach(q=>{q.style.borderColor=q===b?'#ffd23f':'#fff4';q.style.background=q===b?'#5a4a10':'#2d3566'})})}
     /* ---------- the same picture drawn by the graphics card (games/gfx.js); scores, map, buttons and stick stay on the 2D canvas ---------- */
     const PIT=`float h(vec2 p){p=fract(p*vec2(.1031,.1130));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*7.13);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
-void main(){vec2 p=vT*uR.zw+uR.xy;vec3 c=texture(uT,vT).rgb;float gr=smoothstep(.08,.25,c.g-max(c.r,c.b));
-float a=n(p*vec2(.75,.4)+n(p*.25)*2.),b=n(p*.05),w=n(p*.02+vec2(uTm*.3,uTm*.12));
-c*=mix(1.,.84+.22*a+.1*b+.06*smoothstep(.5,.75,w),gr);
-c*=uA.rgb;c*=min(texture(uM,vL).rgb*2.,vec3(1.45));o=vec4(c,1.);}`;
-    if(window.GFX&&GFX.on&&!(window.STG&&STG().gl0))SG=GFX.make({A,cv,calm:()=>!!(window.STG&&!STG().fx),progs:{pit:PIT},amb:SUN?[.45,.42,.47]:[.5,.5,.5]});
+`,PIT0=PIT+`void main(){vec2 p=vT*uR.zw+uR.xy;vec3 c=texture(uT,vT).rgb;float gr=smoothstep(.08,.25,c.g-max(c.r,c.b)),a=n(p*vec2(.75,.4)+n(p*.25)*2.),b=n(p*.05);o=vec4(c*mix(1.,.84+.22*a+.1*b,gr),gr);}`,
+     PITW=PIT+`void main(){vec2 p=(vT*uR.zw-uA.yz)/uA.x;o=vec4(smoothstep(.5,.75,n(p*.02+vec2(uTm*.3,uTm*.12))));}`,
+     PIT1=`uniform sampler2D uW;void main(){vec4 c=texture(uT,vec2(vT.x,1.-vT.y));c.rgb*=(1.+.06*c.a*texture(uW,vL).r)*uA.rgb*min(texture(uM,vL).rgb*2.,vec3(1.45));o=vec4(c.rgb,1.);}`;
+    if(window.GFX&&GFX.on&&!(window.STG&&STG().gl0))SG=GFX.make({A,cv,calm:()=>!!(window.STG&&!STG().fx),progs:{pit:PIT1,pit0:PIT0,pitw:PITW},amb:SUN?[.45,.42,.47]:[.5,.5,.5]});
     if(SG){SG.bk=['chunk','star'];SG.bc=0xffffff}
     const GMG=60,LED=[0x3b9bff,0x3bf07a],gSeat=[];let gBB={x:BR,o:[1,0,0,0,1,0,0,0,1]},gSk=[],gFl=0,gCel=0,gHop=0;
     const gIco=(()=>{const f=1.618,L=1.902,o=[];for(const a of[-1,1])for(const b of[-f,f])o.push([0,a/L,b/L],[a/L,b/L,0],[b/L,0,a/L]);return o})();
@@ -4093,7 +4096,7 @@ c*=uA.rgb;c*=min(texture(uM,vL).rgb*2.,vec3(1.45));o=vec4(c,1.);}`;
       x.fillStyle='#fff3b0';x.beginPath();x.ellipse(jp?11.6:10.6,-3.9,1.1,1.3,0,0,7);x.ellipse(jp?11.6:10.6,3.9,1.1,1.3,0,0,7);x.fill()});
     const gHead=(p,q)=>{const r=5.2*SZ*.85*Math.max(.9,KS(p).sz*.9);return bake('hd'+p.i+p.kt+'|'+q,r*3.6,r*3.6,r*1.8,r*1.8,S*SG.D*1.15,x=>mheadDir(x,0,0,r,p.col,p.eq,q*Math.PI/16),1.5)};
     const gDraw=()=>SG.run(AW,AH,dt=>{const G=SG,TT=G.t;G.world(S,OX,OY);
-     G.area('pit',-GMG,-GMG,W+2*GMG,H+2*GMG,{t:G.big('pitch',Math.round(S*100),gField),uA:SUN?[1.02,.94,1,0]:[1,1,1,0]});
+     G.area('pit',-GMG,-GMG,W+2*GMG,H+2*GMG,{t:G.once('pit0',Math.round(S*100),gField,[-GMG,-GMG,W+2*GMG,H+2*GMG]),w:G.small('pitw',{uA:[S,OX,OY,0]},.12,2),uA:SUN?[1.02,.94,1,0]:[1,1,1,0]});
      /* floodlights (sun: evening game), fans' cameras, light strips on the walls */
      const lp=SUN?1:.35;if(SUN)for(const[a,b2]of[[.2,.1],[.8,.1],[.2,.9],[.8,.9],[.5,.5]])G.light(W*a,H*b2,270,0xffd9a0,.2);
      if(gSeat.length&&Math.random()<dt*(cele>0?60:5)){const s=gSeat[Math.random()*gSeat.length|0];G.add({k:'flash',x:s[0],y:s[1],s:4,s1:16,d:.12,c:0xffffff,a:.9,add:1,l:1});G.add({k:'glow',x:s[0],y:s[1],s:30,d:.12,c:0xffffff,a:.7,add:1,l:1})}
@@ -5608,7 +5611,7 @@ window.DRAFTS=[
   achQ.push(a);if(achQ.length===1)achShow();specCheck&&specCheck(true)};
  window.achToast=a=>{achQ.push(a);if(achQ.length===1)achShow()};
   // achievement banner (user): at the top during play too, name + description, glowing, 3 s; several in a row wait their turn
-  const achQ=[],achShow=()=>{const a=achQ[0];if(!a)return;let t=$('achToast');if(!t){t=document.createElement('div');t.id='achToast';$('app').appendChild(t)}{const h=String(a.head||''),k=/🔄/.test(h)?'swap':/👥/.test(h)?'party':/🎁/.test(h)?'gift':/🔒/.test(h)?'lock':/🎯/.test(h)?'target':/🖼/.test(h)?'frame':'';a._i=k?SCU.i(k):/🔔/.test(h)?GART.em('bel'):/🔥/.test(h)?GART.em('fir'):/🌈|✨/.test(h)?GART.em('str'):MEDAL(true);a._h=h.replace(/[\u{1F000}-\u{1FAFF}\u2600-\u27BF\uFE0F]/gu,'').trim()}t.innerHTML=`${a._i}<div><b>${a._h||'הישג חדש!'}</b><i>${a.name}</i><s>${a.desc}</s></div>`;SFX.pop&&SFX.pop();t.classList.remove('on');void t.offsetWidth;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>{t.classList.remove('on');setTimeout(()=>{achQ.shift();achShow()},450)},3000)};
+  const achQ=[],achShow=()=>{const a=achQ[0];if(!a)return;if(document.getElementById('boot')){if(!achShow.w)achShow.w=setTimeout(()=>{achShow.w=0;achShow()},1200);return}let t=$('achToast');if(!t){t=document.createElement('div');t.id='achToast';$('app').appendChild(t)}{const h=String(a.head||''),k=/🔄/.test(h)?'swap':/👥/.test(h)?'party':/🎁/.test(h)?'gift':/🔒/.test(h)?'lock':/🎯/.test(h)?'target':/🖼/.test(h)?'frame':'';a._i=k?SCU.i(k):/🔔/.test(h)?GART.em('bel'):/🔥/.test(h)?GART.em('fir'):/🌈|✨/.test(h)?GART.em('str'):MEDAL(true);a._h=h.replace(/[\u{1F000}-\u{1FAFF}\u2600-\u27BF\uFE0F]/gu,'').trim()}t.innerHTML=`${a._i}<div><b>${a._h||'הישג חדש!'}</b><i>${a.name}</i><s>${a.desc}</s></div>`;SFX.pop&&SFX.pop();t.classList.remove('on');void t.offsetWidth;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>{t.classList.remove('on');setTimeout(()=>{achQ.shift();achShow()},450)},3000)};
  $('achBtn').onclick=()=>{achRender();show('achs');setTimeout(()=>{const c=document.querySelector('#alist .aitem.claim');if(c)c.scrollIntoView({block:'center',behavior:'smooth'})},120)};
  $('lbBtn').onclick=()=>lbHome(false);
  // ---------- shop + my monkey (user 2026-12-09): buy items with bananas, wear them on your monkey ----------
@@ -8923,7 +8926,7 @@ Object.assign(window.N1,{SLV,NKI,slv,late(){for(const k in PND){const p=PND[k];d
  (()=>{if(!window.PHONE)return;const FPS=30,IDLE=15,IDLE_MS=15000;let lastTouch=performance.now();
   for(const ev of['pointerdown','pointermove','keydown','wheel'])addEventListener(ev,()=>{lastTouch=performance.now()},{passive:true,capture:true});
   const SLOW=new Set(['cats']),slowG=()=>{return!!window.__curG&&SLOW.has(window.__curG())&&!(window.__gfx&&__gfx.ok)/* the GPU drawing is cheap: 30 fps */};
-  const inG=()=>{const m=document.getElementById('match');return!!m&&!m.hidden};const calm=()=>!inG()||slowG();
+  const inG=()=>{const m=document.getElementById('match');return!!m&&!m.hidden};const calm=()=>!inG()||slowG()||!!document.querySelector('#match .pd2');
   /* user 2026-12-16 (fruit slice felt a bit stuck): fast swipe games run uncapped on phones (short game, mine) */const FAST=new Set(['slice']);window.__zz=()=>window.PHONE&&!inG()&&performance.now()-lastTouch>20000;const fpsNow=t=>!inG()?(t-lastTouch>IDLE_MS?IDLE:FPS):slowG()?IDLE:(window.__curG&&FAST.has(window.__curG()))?0:FPS;/* user 2026-12-16: games 30 a second on phones, still games 15 */
   const raf0=window.requestAnimationFrame.bind(window);let gT=-1,gOk=true,gLast=0;
   const gate=t0=>{const t=(document.timeline&&document.timeline.currentTime)||t0;if(t!==gT){gT=t;const f=fpsNow(t);gOk=!f||t-gLast>=1000/f-4;if(gOk)gLast=t}return gOk};
@@ -8936,9 +8939,9 @@ Object.assign(window.N1,{SLV,NKI,slv,late(){for(const k in PND){const p=PND[k];d
    for(const a of document.getAnimations()){if(a.animationName&&!CA.has(a)){const tm=a.effect&&a.effect.getTiming();if(tm&&tm.iterations===Infinity&&a.playState==='running'){a.pause();CA.add(a)}}}
    for(const a of CA)if(!a.effect||!a.effect.target||!a.effect.target.isConnected)CA.delete(a)};
   const release=()=>{for(const sv of SV)try{if(!decoOff(sv))sv.unpauseAnimations()}catch(e){}for(const a of CA)try{a.play()}catch(e){}CA.clear();owned=false};
-  let nAn=1;const tick=()=>{const t=performance.now();if(document.hidden||window.__zz&&window.__zz()){setTimeout(tick,400);lastT=t;return}if(!calm()){setTimeout(tick,400);lastT=t;if(!owned||t-scanAt>1000){scanAt=t;scan();owned=true;/* in a game: only what is inside the game runs; hidden screens behind it stay paused (battery 2026-12-16) */for(const sv of SV)try{const inM=!!sv.closest('#match');if(inM&&sv.animationsPaused())sv.unpauseAnimations();else if(!inM&&!sv.animationsPaused())sv.pauseAnimations()}catch(e){}for(const a of CA)try{const el=a.effect&&a.effect.target;if(el&&el.closest('#match')){if(a.playState==='paused')a.play()}else if(a.playState!=='paused')a.pause()}catch(e){}}return}const f=fpsNow(t);setTimeout(tick,nAn?1000/f:250);/* battery 2026-12-16: timers, not a 60 Hz frame loop */const dt=Math.min(.25,(t-lastT)/1000||0);lastT=t;nAn=0;
+  let nAn=1,hvA=0,hvN=0;const tick=()=>{const t=performance.now();if(document.hidden||window.__zz&&window.__zz()){setTimeout(tick,400);lastT=t;return}if(!calm()){setTimeout(tick,400);lastT=t;if(!owned||t-scanAt>1000){scanAt=t;scan();owned=true;/* in a game: only what is inside the game runs; hidden screens behind it stay paused (battery 2026-12-16) */for(const sv of SV)try{const inM=!!sv.closest('#match');if(inM&&sv.animationsPaused())sv.unpauseAnimations();else if(!inM&&!sv.animationsPaused())sv.pauseAnimations()}catch(e){}for(const a of CA)try{const el=a.effect&&a.effect.target;if(el&&el.closest('#match')){if(a.playState==='paused')a.play()}else if(a.playState!=='paused')a.pause()}catch(e){}}return}const f=fpsNow(t);setTimeout(tick,nAn?1000/f:250);/* battery 2026-12-16: timers, not a 60 Hz frame loop */const dt=Math.min(.25,(t-lastT)/1000||0);lastT=t;nAn=0;hvA+=dt;const hvG=hvA>=.06;if(hvG)hvA=0;let nP=0;
    if(!owned||t-scanAt>1000){scanAt=t;scan();owned=true}
-   for(const sv of SV){try{if(!sv.animationsPaused())sv.pauseAnimations();if(decoOff(sv)||!vis(sv))continue;nAn++;if(sv._hv==null)sv._hv=sv.querySelectorAll('animate,animateTransform,animateMotion').length>12;if(sv._hv&&(sv._ad=(sv._ad||0)+dt)<.06)continue;sv.setCurrentTime(sv.getCurrentTime()+(sv._hv?sv._ad:dt));sv._ad=0}catch(e){}}
+   for(const sv of SV){try{if(!sv.animationsPaused())sv.pauseAnimations();if(decoOff(sv)||!vis(sv))continue;nAn++;if(sv._np==null)sv._np=sv.querySelectorAll('animate,animateTransform,animateMotion').length;nP+=sv._np;sv._ad=(sv._ad||0)+dt;/* many moving parts on the screen together: all step at once, 15 times a second */if(hvN>9&&!hvG)continue;sv.setCurrentTime(sv.getCurrentTime()+sv._ad);sv._ad=0}catch(e){}}hvN=nP;
    for(const a of CA){const el=a.effect&&a.effect.target;if(!el||!vis(el))continue;nAn++;try{if(a.playState!=='paused')a.pause();a.currentTime=(a.currentTime||0)+dt*1000*(a.playbackRate||1)}catch(e){}}};
   tick();window.__calm={get SV(){return SV},get CA(){return CA},fpsNow}})();
  (()=>{let mx=-1e4,my=-1e4,FL=[],ST=[],last=0,svK=null;const R=150,PUSH=34;
@@ -8974,7 +8977,7 @@ Object.assign(window.N1,{SLV,NKI,slv,late(){for(const k in PND){const p=PND[k];d
 (()=>{let k0='',t0=0;window.__homeRdy=()=>{const H=document.getElementById('home');if(!H||H.hidden||!document.body.classList.contains('onHome'))return true;const now=performance.now(),b=H.querySelector('.h2monk .hm'),sv=b&&b.querySelector(':scope>svg');if(!sv)return false;
  const r=sv.getBoundingClientRect(),w=b.querySelector(':scope>.hmSprW'),hb=window.HBG&&!HBG.err&&H.clientWidth>=H.clientHeight&&H.clientWidth>50;
  const ok=r.width>20&&(!document.fonts||document.fonts.status==='loaded')&&(!hb||(document.body.classList.contains('hbOn')&&!!H.querySelector('.hbS')))&&(!window.PHONE||!window.__hmPic||!!window.__hmPic.err||(!!w&&w.style.display!=='none'));
- const k=ok?[r.x,r.y,r.width,r.height].map(Math.round).join():'';if(k!==k0){k0=k;t0=now}return ok&&now-t0>400}})();
+ const k=ok?[r.x,r.y,r.width,r.height].map(Math.round).join():'';if(k!==k0){k0=k;t0=now}if(!ok||now-t0<=400)return false;/* user 2026-12-23: also the moving monkey and the songs, at most 10 s more */const mv=!window.PHONE||!window.__hmPic||!!window.__hmPic.err||!!(w&&w._o&&!w._o.still);return mv&&(!window.__songs||__songs.n>=2)||now-t0>10400}})();
 /* ---- HOME BACKDROP (user 2026-12-22, after the reference picture; drawn in code): one still picture (nebula, planet, constellations, asteroids, bananas) that drifts very slightly, and a glowing round stand under the monkey. window.HBG ---- */
 (()=>{if(window.HBG||window.STG&&STG().gl0)return;const HB=window.HBG={k:0,ms:0};
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w));c.height=Math.max(1,Math.round(h));return c},TA=6.28319;
