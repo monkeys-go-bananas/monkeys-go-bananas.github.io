@@ -2003,7 +2003,38 @@ const GLOAD=id=>{if(!GSPLIT[id]||window.__GP[id])return Promise.resolve();return
  const frameSVG=(eq,r,rh)=>sqFrame(frOf(eq),fbOf(eq),r,rh);
  const headSVG=(fur,eq)=>{const it=sl=>{const o=ITEMS.find(q=>q.id===(eq||{})[sl]);return o?o.svg:''},[bg,ring]=frameSVG(eq,16);return`<svg class="phd" viewBox="-17.5 -17.5 35 35" aria-hidden="true">${bg}<g transform="translate(0 3.5) scale(.8)">${window.N1&&N1.on&&N1.nm((eq||{}).kind)?`<g transform="scale(.33) translate(0 6)">${N1.headFront(eq,fur)}</g>`:`${mh(0,0,1.05,fur,undefined,(eq||{}).skin,(eq||{}).kind)}<g transform="scale(${10.5/26}) translate(0 10)">${it('eyes')}${it('hat')}</g>`}</g>${ring}</svg>`};
  // player card (user 2026-12-10): square frame with the head, name bottom-left + trophies bottom-right inside it, the player's match score on the card's left side
- const pcard=(i,sc)=>{const p=PLAYERS[i],f=pinfo(i);if(sc===undefined)sc=M&&M.total?M.total[i]:'';return`<span class="pcard" style="--pc:${p.color}"><span class="psq">${headSVG(p.color,f.eq)}<b class="pnm">${p.name}</b><i class="ptr">🏆${f.tr}</i>${f.st>=2?`<i class="pfi">${f.st}🔥</i>`:''}</span><span class="pscore">${sc}</span></span>`};
+ const pcard=(i,sc,noSt)=>{const p=PLAYERS[i],f=pinfo(i);if(sc===undefined)sc=M&&M.total?M.total[i]:'';return`<span class="pcard" style="--pc:${p.color}"><span class="psq">${headSVG(p.color,f.eq)}<b class="pnm">${p.name}</b><i class="ptr">🏆${f.tr}</i>${f.st>=2&&!noSt?`<i class="pfi">${f.st}🔥</i>`:''}</span><span class="pscore">${sc}</span></span>`};
+ /* results rows (user 2026-12-24: long lines hid the names): one number and a small picture per game; x = out / did not finish. tx = the full text (leaderboards, history) */
+ const RSHORT=(id,r,tx)=>{const E=n=>window.GART?GART.em(n):'',N=t=>`<bdi dir="ltr">${t}</bdi>`,X=E('x'),Q=t=>`<span class="tb">${t}</span>`;r=r||{};const S=SUNG(id);switch(id){
+  case'cats':return r.done?tx:(r.dq?X:'')+N(`${r.found}/${r.n||(S?8:6)}`)+E('mk');
+  case'tower':return N(`${r.st||0}/${r.n||3}`)+E('flg')+((r.st||0)>=(r.n||3)?'':Q(N(Math.round(100*(r.fallen||0)/(r.total||1))+'%')));
+  case'balloons':return r.sc!=null?N(r.sc)+E('bal'):r.dq?X+N(`${r.n}/10`)+E('bal'):r.to?N(`${r.n}/10`)+E('bal'):tx;
+  case'draw':return(r.dq?X:'')+N(r.pts)+E('str');
+  case'reef':return(r.dq?X:'')+N(`${r.p}/${r.n||(S?12:8)}`)+E('ban');
+  case'rhythm':return N(r.sc)+E('mus');
+  case'parkour':return r.fin?tx:X+N(`${r.f}/${S?100:40}`);
+  case'race':return r.t!=null?tx:X+N(`${Math.min(S?5:3,(r.lap|0)+1)}/${S?5:3}`)+E('flg');
+  case'swing':case'dash':return r.fin?tx:X+N(`${r.d}%`);
+  case'ship':return r.lv>=(S?5:3)?tx.split(' · ').pop():N(`${r.lv}/${S?5:3}`)+E('roc')+Q(N(r.k)+E('gor'));
+  case'shoot':return N(r.k)+E('boo');
+  case'socc':return N(`${r.my||0}:${r.op||0}`)+(r.g?Q(N(r.g)+E('soc')):'');
+  case'tag':return tx.replace(/^\S+ /,'').replace('שניות!','שנ׳');
+  case'drill':return r.w?E('ok'):N(`${Math.min(S?8:5,(r.lv|0)+1)}/${S?8:5}`)+E('gun');
+  case'logs':return N(`${(+r.h||0).toFixed(1)}/${S?8.5:5.5}`)+E('log');
+  case'match3':case'slice':return N(parseInt(tx)||0)+E('str');
+  case'cannon':return tx.split(' · ')[0];
+  case'golf':return r.in?N(r.s)+E('gbl'):X+N(r.d)+' מ׳';
+  default:return tx}};
+ /* a name always shows whole: smaller letters, then two lines (offset sizes: the same on a turned page) */
+ const fitNames=root=>{if(!root||!root.isConnected)return;const fit=(e,lo,two)=>{e.classList.remove('n2');e.style.removeProperty('--nf');let f=parseFloat(getComputedStyle(e).fontSize)||16;const f0=f;while(e.scrollWidth>e.clientWidth&&f>lo)e.style.setProperty('--nf',(f-=.5)+'px');if(e.scrollWidth>e.clientWidth){e.classList.add('n2');for(f=two;f>7;f-=.5){e.style.setProperty('--nf',f+'px');if(e.scrollWidth<=e.clientWidth&&e.scrollHeight<=e.clientHeight+1)break}}};
+  root.querySelectorAll('.rrow .pcard,.srow .pcard').forEach(c=>{const n=c.querySelector('.pnm'),h=c.querySelector('.psq');if(!n||!h||!c.clientWidth)return;const R=c.parentNode,W=()=>c.clientWidth-h.offsetWidth-14,g=R.querySelector('.sgain'),t=R.querySelector('.stot');R.classList.remove('nt');if(!g&&W()<118)R.classList.add('nt');n.style.setProperty('--nw',Math.max(60,W()-(g?Math.max(0,60+g.offsetWidth-t.offsetWidth-14):0))+'px');fit(n,12,12.5)});
+  root.querySelectorAll('.pdN').forEach(n=>fit(n,9,10.5));root.querySelectorAll('.pcards .pnm').forEach(n=>fit(n,12,12.5));root.querySelectorAll('.awR>b').forEach(n=>fit(n,12,12.5))};
+ const fitLater=root=>{fitNames(root);document.fonts&&document.fonts.ready.then(()=>fitNames(root))};
+ /* win streak at the end of a match (user 2026-12-24): the flame jumps and the number rolls up, or it goes out and the number rolls down to the new one.
+    Runs once, only transform and opacity, then everything is still (battery) */
+ const streakFx=(a,b,me)=>{if(!a&&!b||a===b)return'';const up=b>a;let L=[];if(up)L=[a,b];else{const n=Math.min(6,a-b);for(let k=0;k<=n;k++)L.push(Math.round(a-(a-b)*k/n))}
+  const E=GART.em;return`<span class="wskB ${up?'up':'dn'}${me?' me':''}" style="--k:${L.length-1}" role="img" aria-label="${b}">${up?`<i class="wskG"></i>`:''}<span class="wskF">${E('fir')}</span>${up?[-64,-26,18,58].map((g,i)=>`<i class="wskS" style="--g:${g}deg;--w:${i*.04}s">${E('spa')}</i>`).join(''):`<i class="wskP">${E('puf')}</i>`}<span class="wskN" dir="ltr"><span>${L.map(v=>`<b>${v}</b>`).join('')}</span></span></span>`};
+ const streakSnd=up=>{try{up?(SFX.pop(),SFX.medal&&SFX.medal()):SFX.whoosh()}catch(e){}};
  const pcards=()=>`<div class="pcards">${[0,1,2,3].map(i=>pcard(i)).join('')}</div>`;
  const av=p=>`<div class="av" style="background:${p.color};color:${p.color==='#ffd23f'?'#5a3a00':'#fff'}">${p.name[0]}</div>`;
 
@@ -2968,7 +2999,7 @@ c=mix(c,vec3(1.,.97,.86),smoothstep(.052,.046,d)*.95);o=vec4(min(c,1.),1.);}`;
    sunHowto:'בשמש המרוץ ארוך יותר: 5 הקפות במקום 3. ועל המסלול מופיעים עוד 3 פריטים: מגן (כחול) ששומר עליך 5 שניות, מלכודת (אדומה) ששמים מאחור, וטיל (כתום) שיורה ישר קדימה. חלק מהמחסומים קוצניים: נגיעה בהם עוצרת את המכונית לשנייה. מלכודת וטיל לוקחים ומשתמשים בהם במקש רווח או בכפתור בפינה. מכונית שנתפסת במלכודת או נפגעת מטיל נעצרת לשנייה.',
    noClock:true,ownStart:true,wide:true,
    botResult(){return null},
-   rank(res){const o=res[0].order;return o.map((r,i)=>({pi:r.pi,pts:M.pts[i],text:r.t!=null?sec(r.t):(L=>`הקפה ${Math.min(L,r.lap+1)}/${L} · לא סיים`)(SUNG('race')?6:4)}))},
+   rank(res){const o=res[0].order;return o.map((r,i)=>({pi:r.pi,pts:M.pts[i],text:r.t!=null?sec(r.t):(L=>`הקפה ${Math.min(L,r.lap+1)}/${L} · לא סיים`)(SUNG('race')?5:3)}))},
    play(c){
     const A=c.arena,LAPS=c.sun?5:3,NPT=240,RW=12;
     const TRACKS=[
@@ -5157,7 +5188,7 @@ TUTS.kick=(T,sun)=>{let guided=0;return{
   body.innerHTML=`<h2 class="ttl">${M.league&&inGalaxy(state.trophies)?'הגלקסיה':M.league?LNAME(M.league):'ארנה '+M.arena}</h2>
    ${pcards()}${myChip()}
       <div class="tiles">${M.games.map((g,i)=>`<div class="tile spin" id="rt${i}"><b>${i+1}</b>${thumb(g)}<span>${g.name}</span></div>`).join('')}</div>
-   <div class="ptsL">${trophiesFor(M.arena).map((t,i)=>`<span>${['🥇','🥈','🥉','4️⃣'][i]} <bdi>${t>0?'+':''}${t}</bdi> 🏆</span>`).join('')}</div>`;
+   <div class="ptsL">${trophiesFor(M.arena).map((t,i)=>`<span>${['🥇','🥈','🥉','4️⃣'][i]} <bdi>${t>0?'+':''}${t}</bdi> 🏆</span>`).join('')}</div>`;fitLater(body);
   // roulette (user 2026-12-09): the game pictures spin, then stop one after the other on the 5 drawn games
   const myM=M,stopAt=M.games.map((_,i)=>900+i*450);let el=0;
   const iv=setInterval(()=>{if(M!==myM){clearInterval(iv);return}el+=70;let all=true;
@@ -5239,7 +5270,7 @@ window.DRAFTS=[
   /* user 2026-12-11: no start button. Players 3 s, then the how-to 3 s with a bar at the bottom, then straight into the game; on a phone held upright a wide game first shows "turn the phone" */
   if(window.GART&&GART.has(g.id)){const ph=matchMedia('(pointer:coarse)').matches;body.innerHTML=`<div class="card nIn" style="margin:0"><div class="ilogo${sun?' sunl':''}">${thumb(g)}</div><h2>${gTitle(g.name,g.id)}</h2>${sun?`<span class="snCh">☀ שמש</span>`:''}<p class="goal">${gCap(GART.goal(g.id,sun),g.id)}</p>${GART.card(g.id,sun,ph)}</div><div class="ibar"><i></i></div>`}
   const howHTML=body.innerHTML,my=M,k0=M.k,ok=()=>M===my&&M.k===k0&&!M.playing,T=(fn,ms)=>timers.push(setTimeout(()=>{if(ok())fn()},ms));
-  const players=()=>{/* MERGE PREVIEW: players + how-to on one screen */body.innerHTML=`<div class="mrg">${howHTML.replace('<div class="ibar">',(M.total.some(Boolean)?pcards():pcards().replace('class="pcards"','class="pcards z0"'))+'</div><div class="ibar">')}`;const w=body.querySelector('.mrg'),fz=()=>{if(w&&body.scrollHeight>body.clientHeight+2)w.style.zoom=Math.max(.5,(+w.style.zoom||1)*(body.clientHeight-6)/body.scrollHeight)};requestAnimationFrame(()=>{fz();requestAnimationFrame(()=>{fz();window.__mz=+w.style.zoom||1})});const b=body.querySelector('.ibar i');const D=(g.howMs||3000)+2000;if(b)requestAnimationFrame(()=>{b.style.transition='width '+(D/1000)+'s linear';b.style.width='100%'});T(()=>{M.playing=1;play()},D)};const playersOld=()=>{body.innerHTML=`<div class="card ivs" style="margin:0"><div class="ilogo${sun?' sunl':''}">${thumb(g)}</div><h2>${g.name}</h2><p class="ivsT">השחקנים במשחקון</p></div>${pcards()}`;T(how,3000)};
+  const players=()=>{/* MERGE PREVIEW: players + how-to on one screen */body.innerHTML=`<div class="mrg">${howHTML.replace('<div class="ibar">',(M.total.some(Boolean)?pcards():pcards().replace('class="pcards"','class="pcards z0"'))+'</div><div class="ibar">')}`;fitLater(body);const w=body.querySelector('.mrg'),fz=()=>{if(w&&body.scrollHeight>body.clientHeight+2)w.style.zoom=Math.max(.5,(+w.style.zoom||1)*(body.clientHeight-6)/body.scrollHeight)};requestAnimationFrame(()=>{fz();requestAnimationFrame(()=>{fz();window.__mz=+w.style.zoom||1})});const b=body.querySelector('.ibar i');const D=(g.howMs||3000)+2000;if(b)requestAnimationFrame(()=>{b.style.transition='width '+(D/1000)+'s linear';b.style.width='100%'});T(()=>{M.playing=1;play()},D)};const playersOld=()=>{body.innerHTML=`<div class="card ivs" style="margin:0"><div class="ilogo${sun?' sunl':''}">${thumb(g)}</div><h2>${g.name}</h2><p class="ivsT">השחקנים במשחקון</p></div>${pcards()}`;T(how,3000)};
   const how=()=>{body.innerHTML=howHTML;{const c=body.firstElementChild,fz=()=>{if(c&&body.scrollHeight>body.clientHeight+2)c.style.zoom=Math.max(.55,(c.style.zoom||1)*(body.clientHeight-6)/body.scrollHeight)};requestAnimationFrame(()=>{fz();requestAnimationFrame(fz)})}const b=body.querySelector('.ibar i');if(b)requestAnimationFrame(()=>{b.style.transition='width '+((g.howMs||3000)/1000)+'s linear';b.style.width='100%'});T(()=>{M.playing=1;play()},g.howMs||3000)};
   /* user 2026-12-11: after a wide game, a portrait game on a phone held sideways shows "turn the phone back" */
   const rEl=document.getElementById('rot'),back=!g.wide&&M.k>0&&M.games[M.k-1].wide&&false;
@@ -5270,7 +5301,7 @@ window.DRAFTS=[
   M.pre=[null,1,2,3].map(v=>v===null||!g.showBots?null:g.rank?g.botResult():g.high?Math.round(rnd(...g.bot)):rnd(...g.bot));
   // heads row (user 2026-12-10): in games where the rivals are not on the field, all 4 players' heads (frame + background) sit on top; emotes pop out of them
   const rowOn=(!g.showBots||g.prow);/* user 2026-12-10: cards also in practice */let liveT=0,liveMy=0;
-  body.innerHTML=(rowOn?`<div class="prow" id="prow">${PLAYERS.map((p,i)=>`<span class="ph" data-pi="${i}" style="--pc:${p.color}">${pcard(i,LIVE[g.id]||g.prow?0:'')}</span>`).join('')}</div>`:'')+'<div class="hud"><span id="info"></span><span id="clock">0.00</span></div><div class="arena" id="arena"><div class="center" style="font-size:90px" id="cd">3</div></div>';
+  body.innerHTML=(rowOn?`<div class="prow" id="prow">${PLAYERS.map((p,i)=>`<span class="ph" data-pi="${i}" style="--pc:${p.color}">${pcard(i,LIVE[g.id]||g.prow?0:'',1)}</span>`).join('')}</div>`:'')+'<div class="hud"><span id="info"></span><span id="clock">0.00</span></div><div class="arena" id="arena"><div class="center" style="font-size:90px" id="cd">3</div></div>';
   const arena=$('arena'),info=$('info'),clock=$('clock');
   if(rowOn&&LIVE[g.id]){const L=LIVE[g.id],sun=SUNG(g.id);timers.push(setTimeout(()=>{if(M===null)return;for(const i of [1,2,3])if(M.pre[i]==null)M.pre[i]=g.rank?g.botResult():g.high?Math.round(rnd(...g.bot)):rnd(...g.bot);const t1=performance.now();
     timers.push(setInterval(()=>{const T=ctx.liveT0!=null?(performance.now()-ctx.liveT0)/1000:L.wait?0:(performance.now()-t1)/1000;for(const i of [1,2,3]){if(L.html){const e=document.querySelector(`#prow .ph[data-pi="${i}"] .pscore`),h=L.html(M.pre[i],T);if(e)setH(e,h);continue}const r=M.pre[i],fv=L.bot(r,sun),d=L.dur(r,sun),v=Math.min(fv,Math.floor(fv*Math.min(1,T/d)+(Math.sin(T*1.7+i*2)*.5+.5)*.9));const e=document.querySelector(`#prow .ph[data-pi="${i}"] .pscore`);if(e)setT(e,v)}},300))},2500))}
@@ -5315,10 +5346,11 @@ window.DRAFTS=[
   const g=M.games[M.k];const lbSun=SUNG(g.id);
   let rows;
   const pre=M.pre||[];
-  if(g.rank){rows=g.rank(PLAYERS.map((p,i)=>i===0?myTime:pre[i]!=null?pre[i]:g.botResult()))}
+  let RR=[];if(g.rank){RR=PLAYERS.map((p,i)=>i===0?myTime:pre[i]!=null?pre[i]:g.botResult());rows=g.rank(RR)}
   else{const times=PLAYERS.map((p,i)=>i===0?myTime:pre[i]!=null?pre[i]:g.high?Math.round(rnd(...g.bot)):rnd(...g.bot));
    rows=[0,1,2,3].sort((a,b)=>g.high?times[b]-times[a]:times[a]-times[b]).map((pi,place)=>({pi,pts:M.pts[place],text:g.label?g.label(times[pi]):sec(times[pi])}))}
-  if(M.miss&&M.miss.size){const a=rows.filter(r=>!M.miss.has(r.pi)),b=rows.filter(r=>M.miss.has(r.pi));rows=a.concat(b.map((r,i)=>({...r,place:a.length+i,pts:M.pts[a.length+i],text:'לא סיים'})))}
+  if(M.miss&&M.miss.size){const a=rows.filter(r=>!M.miss.has(r.pi)),b=rows.filter(r=>M.miss.has(r.pi));rows=a.concat(b.map((r,i)=>({...r,place:a.length+i,pts:M.pts[a.length+i],text:'לא סיים',ms:1})))}
+  {const rr=pi=>g.id==='race'?((RR[0]||{}).order||[]).find(o=>o.pi===pi):RR[pi];for(const q of rows)try{q.sh=q.ms?(window.GART?GART.em('x'):'✖'):RSHORT(g.id,rr(q.pi),String(q.text??''))}catch(e){q.sh=q.text}}
   {const w=rows[0]&&rows[0].pi,l=rows[3]&&rows[3].pi;if(w&&Math.random()<.45)emoBot(w,Math.random()<.5?'chimp_happy':'like',2600+Math.random()*1500);if(l&&Math.random()<.35)emoBot(l,Math.random()<.5?'angry':'cry',3300+Math.random()*1500)}
   // results screen (user 2026-12-09: looked cheap): monkey heads in the player colours, round results, then the totals:
   // old total first, a green +N pops up, flies into the total, the total counts up step by step for everyone at once, then rows swap places
@@ -5331,9 +5363,10 @@ window.DRAFTS=[
    medal=p=>`<span class="rmd rm${Math.min(p,4)}">${p}</span>`,gain=new Map(rows.map(r=>[r.pi,r.pts]));
   const before=[0,1,2,3].sort((a,b)=>oldT[b]-oldT[a]||a-b);
   body.innerHTML=`<h2 class="ttl">${thumb(g)}${g.name}</h2>
-   <div class="rres${M.games.length<2?' one':''}">${rows.map(({pi,pts,text,place:pl},place)=>`<div class="rrow${pi?'':' me'}" style="--pc:${PLAYERS[pi].color};animation-delay:${place*.08}s">${medal((pl??place)+1)}${pcard(pi)}<span class="rtx">${text}</span><span class="rpt${pts<0?' neg':''}">${pts<0?pts:'+'+pts}</span></div>`).join('')}</div>
+   <div class="rres${M.games.length<2?' one':''}">${rows.map(({pi,pts,sh,place:pl},place)=>`<div class="rrow${pi?'':' me'}" style="--pc:${PLAYERS[pi].color};animation-delay:${place*.08}s">${medal((pl??place)+1)}${pcard(pi)}<span class="rtx">${sh}</span><span class="rpt${pts<0?' neg':''}">${pts<0?pts:'+'+pts}</span></div>`).join('')}</div>
    <p class="sub rsub">${window.GART?GART.em('tro'):''}סה״כ</p>
    <div class="rstand" id="rstand">${before.map((pi,k)=>`<div class="srow${pi?'':' me'}" data-pi="${pi}" style="--pc:${PLAYERS[pi].color};transform:translateY(${k*56}px)">${(sp=>`<span class="rmd rm${sp}" data-pl>${sp}</span>`)([0,1,2,3].filter(q=>oldT[q]>oldT[pi]).length+1)}${pcard(pi)}<span class="stot"><i data-n>${oldT[pi]}</i></span><span class="sgain${gain.get(pi)<0?' neg':''}">${gain.get(pi)<0?gain.get(pi):'+'+gain.get(pi)}</span></div>`).join('')}</div>`;
+  fitLater(body);
   {const box=$('rstand'),els=[...box.children],T=[];const at=(ms,fn)=>{const h=setTimeout(fn,ms);timers.push(h)};
    at(900,()=>els.forEach(e=>{if(gain.get(+e.dataset.pi))e.querySelector('.sgain').classList.add('on')}));
    at(1900,()=>els.forEach(e=>{const gn=e.querySelector('.sgain');if(gn.classList.contains('on'))gn.classList.add('fly')}));
@@ -5354,7 +5387,7 @@ window.DRAFTS=[
   const rk=pi=>[0,1,2,3].filter(q=>M.total[q]>M.total[pi]).length;
   const myPlace=rk(0),w=PLAYERS[st[0]];
   // win streak (user): every 1st place in a row adds a growing bonus (2nd win +1, 3rd +2, ...); any other place resets it
-  let dmP=null,bonus=0;if(!M.test){if(myPlace===0){state.streak=(state.streak||0)+1;bonus=state.streak-1;
+  const stk0=PLAYERS.map((p,i)=>pinfo(i).st);let dmP=null,bonus=0;if(!M.test){if(myPlace===0){state.streak=(state.streak||0)+1;bonus=state.streak-1;
    // win streak achievements (user 2026-12-09): 10 / 20 / 30 match wins in a row
    for(const n of [10,20,30])if(state.streak>=n&&window.unlockAch)unlockAch('streak_'+n)}else state.streak=0;try{window.dmEv&&dmEv('match',{place:myPlace})}catch(e){}try{dmP=window.dmPay&&dmPay()}catch(e){}}
   /* party match (user 2026-12-11): trophies by my own arena's table, bananas as usual for the place */const tr=PTY?trophiesFor(arenaOf(state.trophies))[myPlace]:trophiesFor(M.arena)[myPlace]+bonus,co=COINS[myPlace];
@@ -5362,11 +5395,13 @@ window.DRAFTS=[
   const gd=(!M.test||PTY)&&myPlace===0&&M.arena>=SUN_ARENA?(M.gal?5:3):0;if(gd)state.gold=(state.gold||0)+gd;
   // you never drop out of an arena you reached: trophies stop at the arena's starting count
   const before=arenaOf(state.trophies);if(!M.test||PTY){state.trophies=Math.max(floorOf(state.trophies),state.trophies+tr);state.coins+=co;save()}const bpX=M.test&&!PTY?0:M.total[0]*(M.league?2:1),bpL=bpX?bpAdd(bpX):[];render();const after=arenaOf(state.trophies);
-  const pod=(pi,h,place)=>{let mk='';try{mk=monkeySVG(eqSafe((pinfo(pi)||{}).eq||{}),null,1)}catch(e){mk=headSVG(PLAYERS[pi].color,(pinfo(pi)||{}).eq)}return`<div class="pod p${h===100?1:h===70?2:h===50?3:4}" style="--pc:${PLAYERS[pi].color}"><div class="pdM">${mk}</div><div class="pdB"><span class="pdN">${PLAYERS[pi].name}</span><b>${place}</b><i>${M.total[pi]}${window.GART?GART.em('str'):''}</i></div></div>`};
+  /* friends' streaks are not known here, so theirs are not shown */const nFr=M.room?(M.room.others||[M.room.fr]).length:0,stk=pi=>M.test||(pi&&pi<=nFr)?'':streakFx(stk0[pi],pi?(rk(pi)===0?stk0[pi]+1:0):state.streak||0,!pi);
+  const pod=(pi,h,place)=>{let mk='';try{mk=monkeySVG(eqSafe((pinfo(pi)||{}).eq||{}),null,1)}catch(e){mk=headSVG(PLAYERS[pi].color,(pinfo(pi)||{}).eq)}return`<div class="pod p${h===100?1:h===70?2:h===50?3:4}" style="--pc:${PLAYERS[pi].color}"><div class="pdM">${mk}${stk(pi)}</div><div class="pdB"><span class="pdN">${PLAYERS[pi].name}</span><b>${place}</b><i>${M.total[pi]}${window.GART?GART.em('str'):''}</i></div></div>`};
   body.innerHTML=`<h2 class="ttl">${myPlace===0?(rk(st[1])===0?'ניצחון משותף!':'ניצחון!'):w.name+' במקום הראשון'}</h2>
    <div class="podium pd2">${pod(st[1],70,rk(st[1])+1)}${pod(st[0],100,rk(st[0])+1)}${pod(st[2],50,rk(st[2])+1)}${pod(st[3],30,rk(st[3])+1)}</div>
    <div class="reward"><div class="pill">${GART.em('tro')}<b>${tr<0?tr:'+'+tr}</b></div><div class="pill">${GART.em('ban')}<b>+${co}</b></div>${gd?`<div class="pill gpill"><svg class="gc" aria-hidden="true"><use href="#i-gcoin"/></svg><b>+${gd}</b></div>`:''}</div>
-   <div class="fEx">${after>before?`<span class="up">${GART.em('str')}ארנה ${after} נפתחה!</span>`:''}${bonus>0?`<span>${GART.em('fir')}רצף ${state.streak} = +${bonus}</span>`:''}${dmP&&dmP.n?`<span>${GART.em('ok')}${dmP.n===1?'משימה':dmP.n+' משימות'} +${dmP.c}${GART.em('ban')} +${dmP.x} XP</span>`:''}${bpX?`<span>${window.SCU?SCU.i('xp'):''}+${bpX} XP${M.league?' ×2':''}</span>`:''}${bpL.length?`<span class="up">באטל פאס: שלב ${bpL[bpL.length-1]}</span>`:''}${M.room&&!PTY&&!MMX?`<span>משחק עם חבר, בלי פרסים</span>`:''}</div><div class="fBt"></div>`;
+   <div class="fEx">${after>before?`<span class="up">${GART.em('str')}ארנה ${after} נפתחה!</span>`:''}${bonus>0?`<span>${GART.em('fir')}<bdi dir="ltr">+${bonus}</bdi>${GART.em('tro')}</span>`:''}${dmP&&dmP.n?`<span>${GART.em('ok')}${dmP.n===1?'משימה':dmP.n+' משימות'} +${dmP.c}${GART.em('ban')} +${dmP.x} XP</span>`:''}${bpX?`<span>${window.SCU?SCU.i('xp'):''}+${bpX} XP${M.league?' ×2':''}</span>`:''}${bpL.length?`<span class="up">באטל פאס: שלב ${bpL[bpL.length-1]}</span>`:''}${M.room&&!PTY&&!MMX?`<span>משחק עם חבר, בלי פרסים</span>`:''}</div><div class="fBt"></div>`;
+  fitLater(body);if(body.querySelector('.wskB.me')){const up=(state.streak||0)>stk0[0];timers.push(setTimeout(()=>streakSnd(up),1250))}
   if(PTY||MMX){if(FR.fu){try{FR.fu()}catch(e){}FR.fu=null}RT.close()}
   if(M.room&&!PTY&&!MMX){const rw=body.querySelector('.reward');if(rw)rw.remove();if(FR.fu){try{FR.fu()}catch(e){}FR.fu=null}btn('לחדר עם החבר',()=>{show('home');frOpen()})}
   {const rec=window.mhSave&&mhSave({myPlace,tr,co,PTY});if(rec){btn('נתוני המשחק',()=>mhOpen(rec));const b=body.querySelector(':scope>.btn:last-of-type');if(b){b.classList.add('b2');b.setAttribute('aria-label','נתוני המשחק');b.innerHTML=SCU.i('stat')}}}
@@ -8399,20 +8434,20 @@ Object.assign(window.N1,{SLV,NKI,slv,late(){for(const k in PND){const p=PND[k];d
   const inM=()=>!!(M&&M.room&&RT.code&&M.k<(M.games||[]).length);
   window.awFin=()=>{const RM=M&&M.room;delete state.awH;if(!RM||!RM.gone)return;const g=Object.keys(RM.gone);if(!g.length)return;const ids=[RM.me,...(RM.others||[]).map(o=>o.id)];while(ids.length<4)ids.push(null);
    const F={c:RM.code,t:M.total.slice(),ids,at:Date.now()};state.awF=state.awF||{};for(const id of g)state.awF[id]=F;save();try{const D=FDB();if(D&&FR.me)D.put(FR.me).catch(()=>{})}catch(e){}};
-  const awShow=(A,T,mi,pl,tr,co,gd,bonus)=>{const L=[A.me,...A.ids];let b=L.length;const loc=T.map((_,i)=>{const id=A.fin.ids[i];if(i===mi)return 0;const j=id?L.indexOf(id):-1;return j>=0?j:b++});
+  const awShow=(A,T,mi,pl,tr,co,gd,bonus,st0)=>{const stN=state.streak||0;if(st0==null)st0=stN;const L=[A.me,...A.ids];let b=L.length;const loc=T.map((_,i)=>{const id=A.fin.ids[i];if(i===mi)return 0;const j=id?L.indexOf(id):-1;return j>=0?j:b++});
    const rk=i=>T.filter((v,q)=>q!==i&&v>T[i]).length,ord=[0,1,2,3].sort((x,y)=>T[y]-T[x]||(x===mi?-1:y===mi?1:0));
    const card=i=>{const q=A.pl[loc[i]]||A.pl[Math.min(loc[i],3)]||{n:'?',c:'#888'};return`<span class="pcard" style="--pc:${q.c}"><span class="psq">${headSVG(q.c,i===mi?state.eq:q.eq)}<b class="pnm">${escH(String(i===mi?'אני':q.n))}</b></span><span class="pscore">${T[i]}</span></span>`};
    const pod=(i,h)=>`<div class="pod" style="height:${h}%"><div>${rk(i)+1}.</div>${card(i)}<div>${T[i]} נק׳</div></div>`;
    const o=document.createElement('div');o.className='awFin';o.innerHTML=`<div class="card"><h2 class="ttl">${pl===0?'ניצחת!':`סיימת במקום ${pl+1}`}</h2>
     <p class="sub">לפי הנקודות שהיו כשיצאת</p>
     <div class="awRs">${ord.map(i=>{const q=A.pl[loc[i]]||A.pl[Math.min(loc[i],3)]||{n:'?',c:'#888'};return`<div class="awR${i===mi?' me':''}" style="--pc:${q.c}"><i>${rk(i)+1}</i><span class="awH">${headSVG(q.c,i===mi?state.eq:q.eq)}</span><b>${escH(String(i===mi?'אני':q.n))}</b><u>${T[i]}</u></div>`}).join('')}</div>
-    ${A.pay?`<div class="reward"><div class="pill">${GART.em('tro')}<b>${tr<0?tr:'+'+tr}</b></div><div class="pill">${GART.em('ban')}<b>+${co}</b></div>${gd?`<div class="pill gpill"><svg class="gc" aria-hidden="true"><use href="#i-gcoin"/></svg><b>+${gd}</b></div>`:''}</div>${bonus>0?`<div class="fEx"><span>${GART.em('fir')}רצף ${state.streak} = +${bonus}</span></div>`:''}`:''}
-    <button class="btn awOk">למסך הבית</button></div>`;document.body.appendChild(o);o.querySelector('.awOk').onclick=()=>{o.remove();try{bump($('tPill'));bump($('cPill'))}catch(e){}}};
+    ${A.pay?`<div class="reward"><div class="pill">${GART.em('tro')}<b>${tr<0?tr:'+'+tr}</b></div><div class="pill">${GART.em('ban')}<b>+${co}</b></div>${gd?`<div class="pill gpill"><svg class="gc" aria-hidden="true"><use href="#i-gcoin"/></svg><b>+${gd}</b></div>`:''}${streakFx(st0,stN,1)}</div>`:''}
+    <button class="btn awOk">למסך הבית</button></div>`;document.body.appendChild(o);fitLater(o);if(A.pay&&st0!==stN)setTimeout(()=>o.isConnected&&streakSnd(stN>st0),1250);o.querySelector('.awOk').onclick=()=>{o.remove();try{bump($('tPill'));bump($('cPill'))}catch(e){}}};
   const awPay=(A,F)=>{A.fin=F;const T=F.t.slice(0,4).map(v=>+v||0);let mi=F.ids.indexOf(A.me);if(mi<0)mi=3;T[mi]=A.P;const pl=T.filter((v,q)=>q!==mi&&v>A.P).length;
-   let tr=0,co=0,gd=0,bonus=0;if(A.pay){if(pl===0){state.streak=(state.streak||0)+1;bonus=state.streak-1;for(const n of [10,20,30])if(state.streak>=n&&window.unlockAch)unlockAch('streak_'+n)}else state.streak=0;
+   let tr=0,co=0,gd=0,bonus=0;const st0=state.streak||0;if(A.pay){if(pl===0){state.streak=(state.streak||0)+1;bonus=state.streak-1;for(const n of [10,20,30])if(state.streak>=n&&window.unlockAch)unlockAch('streak_'+n)}else state.streak=0;
     tr=(A.pty?trophiesFor(arenaOf(state.trophies))[pl]:trophiesFor(A.ar||arenaOf(state.trophies))[pl]+bonus);co=COINS[pl];gd=pl===0&&A.ar>=SUN_ARENA?(A.gal?5:3):0;
     const t0=state.trophies|0;state.trophies=Math.max(floorOf(t0),t0+tr);tr=state.trophies-t0;state.coins+=co;if(gd)state.gold=(state.gold||0)+gd;try{if(A.P>0)bpAdd(A.P*(A.lg?2:1))}catch(e){}try{window.dmEv&&dmEv('match',{place:pl})}catch(e){}}
-   delete state.awP;save();try{render()}catch(e){}awShow(A,T,mi,pl,tr,co,gd,bonus)};
+   delete state.awP;save();try{render()}catch(e){}awShow(A,T,mi,pl,tr,co,gd,bonus,st0)};
   let awBusy=0;const awChk=()=>{const A=state.awP;if(!A||awBusy||(M&&M.room))return;const D=FDB();if(!D||!D.get||!A.ids.length){if(!A.ids.length){delete state.awP;save()}return}awBusy=1;
    D.get(A.ids).then(R=>{if(state.awP!==A)return;for(const r of R){const F=r&&r.aw&&r.aw[A.me];if(F&&F.c===A.c&&Array.isArray(F.t)){awPay(A,F);return}}
     if(Date.now()-A.at>3*36e5){delete state.awP;save();try{achQ.push({name:'המשחק לא הסתיים',desc:'אין הפסד גביעים'});if(achQ.length===1)achShow()}catch(e){}}}).catch(()=>{}).finally(()=>{awBusy=0})};
@@ -10276,6 +10311,35 @@ body.wide #mbody:has(>.pd2)>.podium.pd2{grid-row:1/span 4!important}
 body.wide #mbody:has(>.podium.pd2)>.fBt{margin-bottom:var(--fb,0px)!important}
 .pd2 .p2 .pdB{height:25cqh}.pd2 .p3 .pdB{height:max(21cqh,60px)}.pd2 .p4 .pdB{height:max(18.5cqh,55px)}
 #app:has(>#match>#mbody>.pd2) #achToast{left:29%;max-width:54%}
+/* RESULTS: the name always shows whole (--nw free width, --nf letter size, set by fitNames); short result with a small picture */
+body.wide #mbody .rrow .pcard .pnm,body.wide #mbody .srow .pcard .pnm{max-width:none!important;width:var(--nw,150px);box-sizing:border-box;text-align:start;font-size:var(--nf,16px)!important;text-overflow:clip;line-height:1.25!important}
+body.wide #mbody .rrow .pcard .pnm.n2,body.wide #mbody .srow .pcard .pnm.n2{white-space:normal;overflow-wrap:anywhere;line-height:1.08!important;max-height:2.2em}
+body.wide #mbody .rrow .ptr,body.wide #mbody .srow .ptr{display:none}
+body.wide #mbody .rrow .psq .pfi,body.wide #mbody .srow .psq .pfi{right:-6px;bottom:-3px;font-size:10px;padding:1.5px 3px;border-radius:6px;box-shadow:0 0 0 1.2px #5a1c04}
+.rrow .rtx{display:flex;align-items:center;gap:4px;flex:none}.rrow .rtx .emi{width:20px;height:20px;flex:none}.rrow .rtx .tb{display:flex;align-items:center;gap:4px;margin-inline-start:4px}.rrow.nt .tb{display:none}body.wide #mbody .srow .sgain{inset-inline-end:60px}.rrow .rtx .emi+bdi{margin-inline-start:3px}
+#mbody>.pcards .pnm,#mbody .mrg .pcards .pnm{font-size:var(--nf,17px)!important}
+#mbody>.pcards .pnm.n2,#mbody .mrg .pcards .pnm.n2{white-space:normal;overflow-wrap:anywhere;line-height:1.05!important;max-height:2.15em}
+.pd2 .pdN{font-size:var(--nf,13.5px)}.pd2 .pdN.n2{white-space:normal;overflow-wrap:anywhere;top:-14px;height:27px;line-height:12.5px;display:grid;align-content:center;text-overflow:clip}.pd2 .pdB:has(.n2){padding-top:15px}.pd2 .p4 .pdB:has(.n2),.pd2 .p3 .pdB:has(.n2){gap:0;line-height:1}
+.awR b{font-size:var(--nf,inherit)}.awR b.n2{white-space:normal;overflow-wrap:anywhere;line-height:1.05;max-height:2.15em}
+/* WIN STREAK at the end of a match: one run, transform and opacity only */
+.wskB{position:absolute;left:-2px;bottom:12px;z-index:4;width:38px;height:38px;animation:wskI .4s cubic-bezier(.3,1.5,.5,1) .5s both}.wskB.me{width:56px;height:56px;left:-10px;bottom:10px}
+.awFin .wskB{position:relative;left:0;bottom:0;flex:none;align-self:center;margin:0 8px}
+.wskB>*{position:absolute;inset:0;display:block}.wskB svg{width:100%!important;height:100%!important;display:block;filter:none!important}
+.wskG{inset:-45%!important;border-radius:50%;background:radial-gradient(#ffd24fcc,#ff8a0066 38%,#ff6a0000 68%);opacity:0;animation:wskG .9s ease-out 1.25s both}
+.wskB.up .wskF{transform-origin:50% 88%;animation:wskU .75s ease-out 1.1s both}
+.wskB.dn .wskF{transform-origin:50% 88%;animation:wskD 1.1s ease-in-out 1.1s both}
+.wskS{inset:32%!important;opacity:0;animation:wskS .7s ease-out calc(1.3s + var(--w)) both}
+.wskP{inset:4% 14% 30%!important;opacity:0;animation:wskP 1.1s ease-out 1.85s both}
+.wskN{inset:auto 0 3%!important;height:.62em;font:700 25px/1 GalG,GalSans,system-ui,sans-serif;height:1.12em;overflow:hidden;text-align:center;color:#fff;contain:paint}.wskB.me .wskN{font-size:35px;bottom:1%!important}
+.wskN span{display:block;animation:wskN .5s cubic-bezier(.3,1.35,.5,1) 1.3s both}.wskB.dn .wskN span{animation:wskN calc(.35s + .13s*var(--k)) cubic-bezier(.45,0,.3,1) 1.3s both}
+.wskN b{display:block;height:1.12em;line-height:1.12em;-webkit-text-stroke:.2em #4a1404;paint-order:stroke fill;text-shadow:none}
+@keyframes wskI{from{transform:scale(0)}}
+@keyframes wskU{0%{transform:none}25%{transform:scale(1.15,.72)}55%{transform:scale(1.18,1.5)}78%{transform:scale(1.02,.94)}100%{transform:none}}
+@keyframes wskD{0%{transform:none;opacity:1}15%{transform:scale(1.08) rotate(-7deg)}30%{transform:scale(1.02) rotate(7deg)}100%{transform:scale(.8,.7);opacity:.5}}
+@keyframes wskG{0%{transform:scale(.3);opacity:0}30%{opacity:1}100%{transform:scale(1.35);opacity:0}}
+@keyframes wskS{0%{transform:rotate(var(--g)) translateY(0) scale(.4);opacity:0}25%{opacity:1}100%{transform:rotate(var(--g)) translateY(-300%) scale(1);opacity:0}}
+@keyframes wskP{0%{transform:translateY(20%) scale(.5);opacity:0}30%{opacity:.9}100%{transform:translateY(-75%) scale(1.15);opacity:0}}
+@keyframes wskN{from{transform:none}to{transform:translateY(calc(-1.12em*var(--k)))}}
 /* achievement plate (user 2026-12-23): top of the screen, medal + engraved plate; every animation ends by itself and the element is removed */
 #achWin{position:absolute;z-index:9999;top:max(13px,calc(env(safe-area-inset-top) + 6px));left:50%;width:470px;height:96px;margin-left:-235px;transform:scale(.82);transform-origin:50% 0;pointer-events:none;direction:rtl}
 #achWin.out{transform:translateY(-150px) scale(.82);transition:transform .32s cubic-bezier(.5,0,.9,.4)}
