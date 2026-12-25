@@ -72,13 +72,15 @@ window.__GP['parkour']=function(c){
       if(q&&q.fin){vx=0;break}}
      const n=last,dd=Math.min(.1,(n-(o.f||n))/1000);o.f=n;if(o.x==null||Math.hypot(X-o.x,Y-o.y)>260){o.x=X;o.y=Y}else{const s=1-Math.exp(-10*dd),s2=1-Math.exp(-(air?11:20)*dd);if(!end){o.x+=vx*dd;if(air)o.y+=vh*dd}o.x+=(X-o.x)*s;o.y+=(Y-o.y)*s2}
      return o.g={...g,x:o.x,h:o.y,ar:air?1:0}};
-    const SPC={on:0,i:0,res:null,t0:0,
+    /* user 2026-12-25: when three have reached the flag the game is over; who is out does not count, the one left can still win */
+    const FNW=[0,0,0],FVW=[0,0,0],finN=(F,see)=>{for(let j=0;j<3;j++)if(!F[j]){if(c.room&&j<c.room.n&&!c.room.gone(j+1)){const g=see(j+1);if(g&&(g.f|0)>=TOP)F[j]=1}else{const r=rivals[j];if(r.R.fin&&bclk>=r.n*r.D)F[j]=1}}return F[0]+F[1]+F[2]},finNow=()=>finN(FNW,j=>c.room.now(j));let lastT=0;
+    const SPC={on:0,i:0,res:null,t0:0,z:0,
      D:0,see(j){return SPC.D?c.room.view(j,SPC.D):liveP(j)},live(j){if(c.room&&j<c.room.n){const g=SPC.see(j+1);if(g)return g.age<8000&&!g.o&&(g.f|0)<TOP?{x:g.x,h:g.h}:null}const r=rivals[j];if(bclk>=r.n*r.D+(r.R.fin?0:1.2))return null;const q=rivalAt(r,bclk);return q?{x:q.x,h:q.h}:null},
      list(){const L=[];for(let j=0;j<3;j++){const q=SPC.live(j);if(q)L.push({j,...q})}return L},
      tg(){const L=SPC.list();if(!L.length)return null;const q=L.find(z=>z.j===SPC.i)||L[0];SPC.i=q.j;return q},
      next(){const L=SPC.list();if(!L.length)return;const k=L.findIndex(z=>z.j===SPC.i);SPC.i=L[(k+1)%L.length].j},
-     end(res){if(!c.room){c.after(1500,()=>{off();c.done(res)});return}SPC.res=res;c.after(1500,()=>{SPC.on=1;SPC.t0=t;SPC.D=2;bclk-=2})},
-     tick(){if(!SPC.on)return;const q=SPC.tg();if(!q&&t-SPC.t0>.1&&(SPC.w=SPC.w||t)>t-1)return;/* a second to see the finish */if(q)SPC.w=0;if(!q||t-SPC.t0>120){SPC.on=0;off();c.done(SPC.res);return}c.info(`👀 צופים ב${PLAYERS[q.j+1].name} · הקישו כדי להחליף`)}};
+     end(res){if(!c.room){c.after(1500,()=>{off();c.done(res)});return}SPC.res=res;c.after(1500,()=>{if(finNow()+(res.fin?1:0)>=3){off();c.done(res);return}SPC.on=1;SPC.t0=t;SPC.D=2;bclk-=2})},
+     tick(dt){if(!SPC.on)return;if(finN(FVW,SPC.see)+(SPC.res.fin?1:0)>=3&&(SPC.z+=dt)>1){SPC.on=0;off();c.done(SPC.res);return}const q=SPC.tg();if(!q&&t-SPC.t0>.1&&(SPC.w=SPC.w||t)>t-1)return;/* a second to see the finish */if(q)SPC.w=0;if(!q||t-SPC.t0>120){SPC.on=0;off();c.done(SPC.res);return}c.info(`👀 צופים ב${PLAYERS[q.j+1].name} · הקישו כדי להחליף`)}};
     A.addEventListener('pointerdown',()=>{if(SPC.on)SPC.next()});
     /* ---------- the same picture drawn by the graphics card (games/gfx.js); texts and the height bar stay on the 2D canvas. World units, y = -height ---------- */
     if(window.GFX&&GFX.on&&GFX.SKY&&!(window.STG&&STG().gl0))SG=GFX.make({A,cv,calm:()=>!!(window.STG&&!STG().fx),amb:SUN?[.46,.40,.40]:[.44,.43,.50],progs:{lava:GFX.NZ+`void main(){vec2 p=vec2(uR.x+vT.x*uR.z,uR.y+vT.y*uR.w);float t=uTm,x=p.x+uA.x;float sf=uA.y+sin(p.x*.038+t*3.2)*5.+sin(p.x*.09-t*5.)*2.;float d=p.y-sf;if(d<0.){float g=exp(d*.035)*.75;o=vec4(vec3(1.,.36,.10)*g,0.);return;}
@@ -155,6 +157,7 @@ vec2 q=vec2(x*.012,d*.016-t*.12);float f=fb(q*1.6+fb(q*2.3+t*.10)*1.3),cr=net(q*
       if(!SUN&&t>3)scroll=Math.min(TOP*FH-VH*.55,scroll+Math.min(90,55+t*.8)*dt);
       if(!SUN&&!ended&&p.h+FH*.6<camH){ended=true;c.stop();SFX.boom();c.info(`נפלת מהמסך! פסילה · קומה ${floor}/${TOP}`);FY.shake(.6);FY.flash('#ff5d5d',.35);dqMe=1;SPC.end({fin:false,f:floor,dq:true})}
       if(SUN&&!ended&&p.h<lava+4&&!(secO&&p.x>WW-WALL)){ended=true;c.stop();SFX.boom();c.info(`הלבה תפסה אותך! פסילה · קומה ${floor}/${TOP}`);FY.flash('#ff5a1f',.6);FY.shake(.7);FY.burst(SX(p.x),SY(p.h),{n:22,c:['#ffd23f','#ff7a1f','#ff3b1f'],sp:260,dir:-Math.PI/2,spread:1.6});dqMe=1;SPC.end({fin:false,f:floor,dq:true})}
+      if(!ended&&c.room&&finNow()>=3&&(lastT+=dt)>1){ended=true;c.stop();SFX.boom();c.info(`שלושה הגיעו לדגל · קומה ${floor}/${TOP}`);SPC.end({fin:false,f:floor})}
       if(!ended)c.info(`קומה ${floor}/${TOP} · ${t<3?(SUN?'הלבה עולה עוד ':'המסך עולה עוד ')+Math.ceil(3-t)+'…':sec(t)}`)}
      squash=Math.max(0,squash-dt);
      // camera follows the runner up, down and sideways
@@ -196,6 +199,6 @@ vec2 q=vec2(x*.012,d*.016-t*.12);float f=fb(q*1.6+fb(q*2.3+t*.10)*1.3),cr=net(q*
       x.globalAlpha=1;x.restore()}}
      // height bar on the right
      x.fillStyle='#ffffff22';x.fillRect(W-8,10,4,H-BTN-20);x.fillStyle='#ffd23f';const hb=(H-BTN-20)*Math.min(1,p.h/(TOP*FH));x.fillRect(W-8,H-BTN-10-hb,4,hb);x.fillStyle='#ff5d1f';const lb=(H-BTN-20)*Math.max(0,Math.min(1,(SUN?lava:camH)/(TOP*FH)));x.fillRect(W-10,H-BTN-10-lb,8,3);
-     SPC.tick();requestAnimationFrame(frame)};
+     SPC.tick(dt);requestAnimationFrame(frame)};
     requestAnimationFrame(frame)};
 })();

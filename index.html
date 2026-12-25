@@ -1709,7 +1709,7 @@ window.GQ=(()=>{let lv=0,soft=null,n=0,sum=0;const P=window.PHONE;return{get lv(
  tick(ms){n++;sum+=ms}}})();
 if(window.PHONE)document.documentElement.classList.add('phone');
 /* SPLIT LOADER (2026-12-14, checklist 17): mini-games listed in GSPLIT keep only their metadata here; their play() lives in games/<id>.js and is loaded on demand (preloaded during the match intro). */
-window.__GP=window.__GP||{};const GSPLIT=/*GS*/{"cats":"2411c738","dash":"fc96bd86","tag":"faa5b7ec","troom":"112f5a35","drill":"1addebef","slice":"db230d8f","balloons":"5f0d75b1","reef":"483ee1b9","parkour":"d5bc1f2c","match3":"1c1a71cf","draw":"2d41d13e","capt":"03c45db0"}/*GS*/,GLP={};
+window.__GP=window.__GP||{};const GSPLIT=/*GS*/{"cats":"2411c738","dash":"4a353644","tag":"faa5b7ec","troom":"112f5a35","drill":"1addebef","slice":"db230d8f","balloons":"5f0d75b1","reef":"483ee1b9","parkour":"ad7ee576","match3":"1c1a71cf","draw":"2d41d13e","capt":"03c45db0"}/*GS*/,GLP={};
 const GLOAD=id=>{if(!GSPLIT[id]||window.__GP[id])return Promise.resolve();return GLP[id]||(GLP[id]=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='games/'+id+'.js?v='+GSPLIT[id];sc.onload=()=>window.__GP[id]?res():(delete GLP[id],rej(new Error('bad '+id)));sc.onerror=()=>{delete GLP[id];sc.remove();rej(new Error('load '+id))};document.head.appendChild(sc)}))};
  // ---------- state (saved on this device) ----------
  const KEY='minigames.v1';
@@ -1821,7 +1821,10 @@ const GLOAD=id=>{if(!GSPLIT[id]||window.__GP[id])return Promise.resolve();return
  const myChip=()=>`<p class="mycol"><span class="dot" style="background:${PLAYERS[0].color}"></span>הצבע שלך: <b style="color:${PLAYERS[0].color}">${PLAYERS[0].cname}</b></p>`;
  const PEQ=sl=>{const L=ITEMS.filter(o=>o.slot===sl&&!o.spec&&!o.set&&!o.gp&&!o.uq&&!/^pr_/.test(o.id));return Math.random()<.6?L[Math.floor(Math.random()*L.length)].id:undefined};
  // rival profiles per match (user 2026-12-09: cards show each monkey's items, trophies and win streak); bots: near your trophies, random items and streaks (my pick)
- const dealBots=()=>{const t=state.trophies||0;PLAYERS.forEach((p,i)=>{if(!i)return;p.eq={hat:PEQ('hat'),eyes:PEQ('eyes')};if(Math.random()<.2){const L=Object.keys(KIND).filter(k=>!KIND[k].bp&&!KIND[k].gp);p.eq.kind=L[Math.floor(Math.random()*L.length)]}if(Math.random()<.3){const L=SKINS.filter(k=>!k[3]&&!k[4]);p.eq.skin=L[Math.floor(Math.random()*L.length)][0]}p.tr=Math.max(0,Math.round(t+rnd(-35,35)));{const ba=arenaOf(p.tr),fr=['fr_wood'];if(ba>=2)fr.push('fr_silver','fr_silver');if(ba>=5)fr.push('fr_gold');p.eq.frame=fr[Math.floor(Math.random()*fr.length)];p.eq.fbg=FBGS[Math.floor(Math.random()*Math.min(ba,5))][0]}const r=Math.random();p.streak=r<.5?0:r<.72?1:r<.86?2:r<.94?3:Math.floor(rnd(4,8))})};
+ /* bot names (user 2026-12-25): a random pick each match, never a name that a real player in the match has */
+ const BOTN=['ריקי','נוני','טל','צ׳יקו','מוקי','בובו','לולה','מנגו'];let botOrd=BOTN;
+ const nameBots=(from,real)=>{const L=botOrd.filter(n=>!real.includes(n));PLAYERS.forEach((p,i)=>{if(i>=from)p.name=L[i-from]})};
+ const dealBots=()=>{botOrd=shuffle(BOTN.slice());nameBots(1,[String(state.name||'').trim()]);const t=state.trophies||0;PLAYERS.forEach((p,i)=>{if(!i)return;p.eq={hat:PEQ('hat'),eyes:PEQ('eyes')};if(Math.random()<.2){const L=Object.keys(KIND).filter(k=>!KIND[k].bp&&!KIND[k].gp);p.eq.kind=L[Math.floor(Math.random()*L.length)]}if(Math.random()<.3){const L=SKINS.filter(k=>!k[3]&&!k[4]);p.eq.skin=L[Math.floor(Math.random()*L.length)][0]}p.tr=Math.max(0,Math.round(t+rnd(-35,35)));{const ba=arenaOf(p.tr),fr=['fr_wood'];if(ba>=2)fr.push('fr_silver','fr_silver');if(ba>=5)fr.push('fr_gold');p.eq.frame=fr[Math.floor(Math.random()*fr.length)];p.eq.fbg=FBGS[Math.floor(Math.random()*Math.min(ba,5))][0]}const r=Math.random();p.streak=r<.5?0:r<.72?1:r<.86?2:r<.94?3:Math.floor(rnd(4,8))})};
  const pinfo=i=>{const p=PLAYERS[i];return i?{eq:p.eq||{},tr:p.tr||0,st:p.streak||0}:{eq:state.eq||{},tr:state.trophies||0,st:state.streak||0}};
  // head frames (user 2026-12-10): a frame (material) + a frame background around the monkey head everywhere it shows.
  // Wood = default for everyone, silver = reach the Moon arena, rainbow frame + rainbow background = battle pass, a background per arena reached.
@@ -5253,12 +5256,12 @@ TUTS.kick=(T,sun)=>{let guided=0;return{
   const sk=document.createElement('button');sk.type='button';sk.className='btn no';sk.textContent='דילוג על האימון';sk.style.cssText='font-size:14px;padding:8px 14px;opacity:.85';
   sk.onclick=()=>{state.trained=state.trained||{};state.trained[k]=1;save();M=null;render();show('home')};body.appendChild(sk)}
  // test=true: a practice match in the Sun arena that does not change trophies or coins
- function startMatch(test,room){test=test===true;Math.random=RND0;for(const P of PLAYERS.slice(1))P.name=P.n0||(P.n0=P.name);
+ function startMatch(test,room){test=test===true;Math.random=RND0;
   const arena=room?room.arena:test?SUN_ARENA:arenaOf(state.trophies),pool=GAMES.filter(g=>g.arena<=arena);
   const league=room?room.league:test?0:leagueOf(state.trophies);
   M={arena,test,league,sunSet:arena>=SUN_ARENA&&!test&&leaguesSet()?new Set(GAMES.filter(g=>sunOpen(g.id,league)).map(g=>g.id)):null,pts:pointsFor(arena),games:room?frGames(room):shuffle(pool).slice(0,GAMES_PER_MATCH),k:0,total:[0,0,0,0],gal:!test&&(!room||!!room.mm)&&inGalaxy(state.trophies)};if(room)Math.random=frRng(room.seed^0x5bd1e995);dealColors();dealBots();if(room)Math.random=RND0;
   /* user 2026-12-11 real test: everyone saw themselves in the same colour; colours now belong to the seat in the room, so each player has one colour on every phone */if(room&&room.l2g){const cc=PLAYERS.map(p=>[p.color,p.cname]);PLAYERS.forEach((p,l)=>{const g=room.l2g(l);if(cc[g]){p.color=cc[g][0];p.cname=cc[g][1]}})}
-  /* play with a friend (user 2026-12-11): the friend takes rival 1's place; no trophies (M.test) */if(room){M.room=room;M.test=!room.mm;(room.others||[room.fr||{}]).forEach((f,i)=>{const P=PLAYERS[i+1];if(!P)return;P.name=escH(String(f.n||'חבר').slice(0,12));P.eq=eqSafe(f.eq||{});P.tr=f.tr|0;P.streak=0})}
+  /* play with a friend (user 2026-12-11): the friend takes rival 1's place; no trophies (M.test) */if(room){M.room=room;M.test=!room.mm;(room.others||[room.fr||{}]).forEach((f,i)=>{const P=PLAYERS[i+1];if(!P)return;P.name=escH(String(f.n||'חבר').slice(0,12));P.eq=eqSafe(f.eq||{});P.tr=f.tr|0;P.streak=0});const oth=room.others||[room.fr||{}];nameBots(oth.length+1,[state.name,...oth.map(f=>f.n)].map(n=>String(n||'').trim()))}
   $('prog').textContent='משחק חדש';show('match');const roul=()=>{
   body.innerHTML=`<h2 class="ttl">${M.league&&inGalaxy(state.trophies)?'הגלקסיה':M.league?LNAME(M.league):'ארנה '+M.arena}</h2>
    ${pcards()}${myChip()}
