@@ -522,10 +522,10 @@ vec3 c=mix(uB.rgb,uA.rgb,pow(k,.45));c+=(n*.3+.2*net(p.yx*2.1,uTm))*mix(uC.rgb,v
   else if(ty==='cr'){if(d.q>capQ)applyCap(-1,d.q,'crash')}
   else if(ty==='pu'){if(!got.has(d.x)){applyPU(d.k,d.x);/* the 5 seconds end for everyone together */if(d.k!=='g')puT=Math.max(0,5-ago)}}});
  /* ---------- main loop ---------- */
- const frame=now=>{if(!c.alive()){off();if(SG)SG.free();return}if(FPS&&now-lastD<1000/FPS-3){requestAnimationFrame(frame);return}lastD=now;const dr=Math.min(.05,(now-last)/1000),NS=dr>.026?2:1,dt=dr/NS;last=now;
+ const frame=now=>{if(!c.alive()){off();if(SG)SG.free();return}if(FPS&&now-lastD<1000/FPS-3){requestAnimationFrame(frame);return}lastD=now;const dr=Math.min(LV?.2:.05,(now-last)/1000),NS=Math.max(1,Math.ceil(dr/.026)),dt=dr/NS;last=now;
   if(A.clientWidth>0&&A.clientHeight>0&&(Math.round(A.clientWidth*dpr)!==cv.width||Math.round(A.clientHeight*dpr)!==cv.height))fit();
   if(!ended){pt+=dr;if(phase==='cd'&&pt>=1.6){phase='play';pt=0;SFX.go&&SFX.go()}
-   for(let sub=0;sub<(window.__captFast||1)*NS&&phase==='play';sub++){T+=dt;left-=dt;shake=Math.max(0,shake-dt);prot=Math.max(0,prot-dt);puT=Math.max(0,puT-dt);warnT=Math.max(0,warnT-dt);if(toast){toast.t-=dt;if(toast.t<=0)toast=null}
+   for(let sub=0;sub<(window.__captFast||1)*NS&&phase==='play';sub++){T+=dt;left=LIM-c.clk(dt);shake=Math.max(0,shake-dt);prot=Math.max(0,prot-dt);puT=Math.max(0,puT-dt);warnT=Math.max(0,warnT-dt);if(toast){toast.t-=dt;if(toast.t<=0)toast=null}
     if(LV){HOST=LV.host;netRead(dt)}
     const ce=capE();
     /* ship */
@@ -546,7 +546,7 @@ vec3 c=mix(uB.rgb,uA.rgb,pow(k,.45));c+=(n*.3+.2*net(p.yx*2.1,uTm))*mix(uC.rgb,v
     for(const f of fx)f.t+=dt;if(ghT>0)ghT-=dt;fx=fx.filter(f=>f.t<.6);
     if(LV){netT-=dt;if(netT<=0){netT=.09;netSend()}}
     c.left&&c.left(Math.max(0,left));
-    if(left<=0){finish();break}}
+    if(left<=0||c.over()){finish();break}}
    if(Math.floor(T*3)!==Math.floor((T-dr)*3))liveCards();
    if(phase==='play')c.info('')}
   draw();requestAnimationFrame(frame)};

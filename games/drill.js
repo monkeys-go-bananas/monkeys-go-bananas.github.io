@@ -536,9 +536,9 @@ const wPaint=(x,k,u)=>{const OL='#2a170a';x.save();x.scale(u,u);x.lineJoin='roun
   else if(ty==='ko'){const e=P[LV.loc(d.v)];if(!e||own(e))return;const by=d.by>=0?P[LV.loc(d.by)]:null;ringOut(e,true,by)}
   else if(ty==='pk'){if(!pick.some(p=>p.id===d.id))pick.push({id:d.id,lv:d.lv,x:d.x,k:d.k,t:0})}
   else if(ty==='pt'){for(const p of pick)if(p.id===d.id)p.t=-1}});
- const frame=now=>{if(!c.alive()){off();if(SG)SG.free();return}if(FPS&&now-lastD<1000/FPS-3){requestAnimationFrame(frame);return}lastD=now;const dr=Math.min(.05,(now-last)/1000),NS=dr>.026?2:1,dt=dr/NS;last=now;if(A.clientWidth>0&&A.clientHeight>0&&(Math.round(A.clientWidth*dpr)!==cv.width||Math.round(A.clientHeight*dpr)!==cv.height))fit();
+ const frame=now=>{if(!c.alive()){off();if(SG)SG.free();return}if(FPS&&now-lastD<1000/FPS-3){requestAnimationFrame(frame);return}lastD=now;const dr=Math.min(LV?.2:.05,(now-last)/1000),NS=Math.max(1,Math.ceil(dr/.026)),dt=dr/NS;last=now;if(A.clientWidth>0&&A.clientHeight>0&&(Math.round(A.clientWidth*dpr)!==cv.width||Math.round(A.clientHeight*dpr)!==cv.height))fit();
   if(!ended){pt+=dr;if(phase==='cd'&&pt>=1.6){phase='play';pt=0;SFX.go&&SFX.go()}
-   for(let sub=0;sub<(window.__drillFast||1)*NS&&phase==='play';sub++){T+=dt;left-=dt;
+   for(let sub=0;sub<(window.__drillFast||1)*NS&&phase==='play';sub++){T+=dt;left=LIM-c.clk(dt);
     if(MK==='grav'){gNext-=dt;if(gNext<=3&&gWarn<=0&&gNext>0){nextG=gi===1?2:gi===2?1:(SR()<.5?1:2);gWarn=gNext}if(gWarn>0)gWarn=Math.max(0,gNext);if(gNext<=0){gi=nextG;gNext=srnd(15,20);gWarn=0;gBan=2;SFX.whoosh&&SFX.whoosh()}gBan=Math.max(0,gBan-dt)}
     const me=P[0];me.aim=myAim(me);if(canShoot(me)){const k=WK(me);if(!PH&&mouse.on)me.face=Math.cos(me.aim)<0?-1:1;else if(PH&&aimSt&&Math.hypot(aimSt.dx,aimSt.dy)>.3)me.face=Math.cos(me.aim)<0?-1:1;
      if(window.__drillAuto){}else if(k==='sling'){if(fireHeld)me.chg=Math.min(1,me.chg+dt*(me.rf>0?4:1));if(fireRel||(me.rf>0&&fireHeld&&me.chg>=1&&me.cd<=0)){if(fire(me,me.aim,me.chg))me.chg=0;else if(fireRel)me.chg=0}}
@@ -552,7 +552,7 @@ const wPaint=(x,k,u)=>{const OL='#2a170a';x.save();x.scale(u,u);x.lineJoin='roun
     pickT-=dt;for(const p of pick)p.t+=dt;pick=pick.filter(p=>p.t>=0&&p.t<14);if(pickT<=0){pickT=rnd(6,9);if(pick.length<3)spawnPick()}
     lcT-=dt;if(lcT<=0){lcT=.3;liveCards()}if(LV){netT-=dt;{let ch='';for(const e of P)if(own(e))ch+=(e.on?1:0)+(e.vh>0?'u':'d')+Math.sign(Math.round(e.vx/60))+(e.dead>0?'x':'');if(ch!==netC){netC=ch;netQ=1}}if(netT<=0||netQ&&netT<.05){netT=.09;netSend(netQ);netQ=0}}c.left&&c.left(Math.max(0,left));
     c.info(`${MP.nm} · ${W_(P[0]).nm} (${P[0].lv+1}/${NW})`);
-    if(left<=0){finish();break}}}
+    if(left<=0||c.over()){finish();break}}}
   /* camera follows me (while dead: last spot) */
   const me=P[0];if(!(me.dead>0)){const tx=Math.max(-KOX,Math.min(WW+KOX-VWW,me.x-VWW/2)),th=Math.max(-120,Math.min(FH*NF+160-VWH,me.h-VWH*.42));camX+=(tx-camX)*Math.min(1,dr*5);camH+=(th-camH)*Math.min(1,dr*4)}
   draw(dr);requestAnimationFrame(frame)};
