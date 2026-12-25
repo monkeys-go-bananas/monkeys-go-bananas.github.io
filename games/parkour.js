@@ -61,8 +61,19 @@ window.__GP['parkour']=function(c){
      if(f<.45){const u=f/.45,tk=s.from+(s.to-s.from)*.35*u;return{x:tk,h:k*FH,face,run:Math.sin(tt*22),air:false}}
      const u=(f-.45)/.55,x0=s.from+(s.to-s.from)*.35;return{x:x0+(s.to-x0)*u,h:k*FH+FH*u+Math.sin(Math.PI*u)*45,face,run:0,air:true}};
     /* SPECTATE (user 2026-12-11, friend v2): in a friend room, after I reach the flag or am out, the camera follows another climber who is still going (the friend first, then the bots; tap = next one); the game ends when nobody is climbing any more (or after 2 minutes) */
+    /* user 2026-12-25: a friend is drawn where they are now: the last state is played forward with the same run, jump and landing as mine, and the difference is blended in */
+    let PIN={},sK=-1;const LP={},liveP=j=>{const g=c.room.now(j);if(!g)return null;const o=LP[j]||(LP[j]={});if(o.f===last)return o.g;
+     let X=g.x,Y=g.h,vx=g.vx||0,vh=g.vh||0,air=!!g.ar,ex=Math.min(.5,g.ago),q=null;const k=g.k|0,end=g.o||(g.f|0)>=TOP||X>WW-WALL||g.vx==null;
+     if(!air)q=(F[Math.round(Y/FH)]||[]).find(z=>X>=z.x0-6&&X<=z.x1+6)||null;
+     if(!end)for(;ex>0;ex-=.0167){const h=Math.min(.0167,ex),acc=air?900:1500;if(k&1)vx-=acc*h;if(k&2)vx+=acc*h;if(!(k&3)&&!air){const f=1400*h;vx=Math.abs(vx)<=f?0:vx-Math.sign(vx)*f}vx=Math.max(-340,Math.min(340,vx));
+      if(k&4&&!air){vh=640+Math.abs(vx);air=true;q=null}X+=vx*h;if(X<WALL+9){X=WALL+9;if(vx<0)vx*=-.85}if(X>WW-WALL-9){X=WW-WALL-9;if(vx>0)vx*=-.85}
+      if(!air){if(!q||X<q.x0-6||X>q.x1+6){air=true;vh=0}}
+      if(air){const h0=Y;vh-=G*h;Y+=vh*h;if(vh<=0)for(let i=Math.min(TOP,Math.floor(h0/FH+1e-6));i>=0&&i*FH>=Y-1;i--){if(i*FH>h0+.01||i*FH<Y)continue;const z=F[i].find(z=>X>=z.x0-6&&X<=z.x1+6);if(!z)continue;Y=i*FH;vh=0;q=z;air=false;if(z.spring){air=true;vh=Math.sqrt(2*G*(5*FH+30))}break}if(Y<0){Y=0;vh=0;air=false;q=F[0][0]}}
+      if(q&&q.fin){vx=0;break}}
+     const n=last,dd=Math.min(.1,(n-(o.f||n))/1000);o.f=n;if(o.x==null||Math.hypot(X-o.x,Y-o.y)>260){o.x=X;o.y=Y}else{const s=1-Math.exp(-10*dd),s2=1-Math.exp(-(air?11:20)*dd);if(!end){o.x+=vx*dd;if(air)o.y+=vh*dd}o.x+=(X-o.x)*s;o.y+=(Y-o.y)*s2}
+     return o.g={...g,x:o.x,h:o.y,ar:air?1:0}};
     const SPC={on:0,i:0,res:null,t0:0,
-     D:0,see(j){return SPC.D?c.room.view(j,SPC.D):c.room.ghost(j)},live(j){if(c.room&&j<c.room.n){const g=SPC.see(j+1);if(g)return g.age<8000&&!g.o&&(g.f|0)<TOP?{x:g.x,h:g.h}:null}const r=rivals[j];if(bclk>=r.n*r.D+(r.R.fin?0:1.2))return null;const q=rivalAt(r,bclk);return q?{x:q.x,h:q.h}:null},
+     D:0,see(j){return SPC.D?c.room.view(j,SPC.D):liveP(j)},live(j){if(c.room&&j<c.room.n){const g=SPC.see(j+1);if(g)return g.age<8000&&!g.o&&(g.f|0)<TOP?{x:g.x,h:g.h}:null}const r=rivals[j];if(bclk>=r.n*r.D+(r.R.fin?0:1.2))return null;const q=rivalAt(r,bclk);return q?{x:q.x,h:q.h}:null},
      list(){const L=[];for(let j=0;j<3;j++){const q=SPC.live(j);if(q)L.push({j,...q})}return L},
      tg(){const L=SPC.list();if(!L.length)return null;const q=L.find(z=>z.j===SPC.i)||L[0];SPC.i=q.j;return q},
      next(){const L=SPC.list();if(!L.length)return;const k=L.findIndex(z=>z.j===SPC.i);SPC.i=L[(k+1)%L.length].j},
@@ -112,8 +123,8 @@ vec2 q=vec2(x*.012,d*.016-t*.12);float f=fb(q*1.6+fb(q*2.3+t*.10)*1.3),cr=net(q*
      if(SUN){const lyU=(OY-lava*S)/S;if(lyU<VH+90){Q.world(S,0,0);const a=Math.max(0,lyU-90);Q.area('lava',0,a,VW,VH-a+2,{uA:[camX,lyU,0,0]},1)}}
      else if(t>3||scroll>0){Q.world(S,0,0);Q.quad(Q.C.px,0,VH-26,VW,VH-26,VW,VH+2,0,VH+2,0x000000,1,1,0,0,0x7a1c3a)}
      Q.world(S,-camX*S,OY);Q.texts()});
-    const frame=now=>{if(!c.alive()){off();if(SG)SG.free();return}const dt=Math.min(.034,(now-last)/1000);last=now;if(A.clientWidth>0&&A.clientHeight>0&&(A.clientWidth!==A._fw||A.clientHeight!==A._fh))fit();/* height too: a stale canvas height stretched the picture, so touches and joysticks were off (user) */
-     if(!ended){t+=dt;const k=input(),ground=p.on!==null,MAXV=340,acc=ground?1500:900;
+    const frame=now=>{if(!c.alive()){off();if(SG)SG.free();return}const dt=c.fdt((now-last)/1000);last=now;if(A.clientWidth>0&&A.clientHeight>0&&(A.clientWidth!==A._fw||A.clientHeight!==A._fh))fit();/* height too: a stale canvas height stretched the picture, so touches and joysticks were off (user) */
+     if(!ended){t+=dt+c.sk();const k=PIN=input(),ground=p.on!==null,MAXV=340,acc=ground?1500:900;
       if(k.l){p.vx-=acc*dt;p.face=-1}if(k.r){p.vx+=acc*dt;p.face=1}
       if(!k.l&&!k.r&&ground){const f=1400*dt;p.vx=Math.abs(p.vx)<=f?0:p.vx-Math.sign(p.vx)*f}
       p.vx=Math.max(-MAXV,Math.min(MAXV,p.vx));
@@ -162,7 +173,7 @@ vec2 q=vec2(x*.012,d*.016-t*.12);float f=fb(q*1.6+fb(q*2.3+t*.10)*1.3),cr=net(q*
        if(q.fin){const fx0=x0+w/2;x.strokeStyle='#fff';x.lineWidth=3*S;x.beginPath();x.moveTo(fx0,y);x.lineTo(fx0,y-60*S);x.stroke();
         for(let a=0;a<3;a++)for(let b=0;b<4;b++){x.fillStyle=(a+b)%2?'#1d2340':'#fff';x.fillRect(fx0+b*8*S,y-60*S+a*7*S,8*S,7*S)}}}
       if(i%5===0&&i&&i<TOP){x.fillStyle='#ffd23f88';x.font=`700 ${13*S}px GalG,GalSans,sans-serif`;x.textAlign='left';x.fillText(i,SX(WALL)+4,y-4*S)}}}
-     if(c.room)c.room.pos({x:p.x,h:p.h,fc:p.face,r:p.on&&Math.abs(p.vx)>20?1:0,ar:p.on?0:1,f:floor,o:dqMe});const GHS=[0,1,2].map(j=>c.room&&j<c.room.n?SPC.see(j+1):null);
+     if(c.room){const k=ended?0:(PIN.l?1:0)|(PIN.r?2:0)|(PIN.j&&PIN.auto?4:0);c.room.pos({x:Math.round(p.x*10)/10,h:Math.round(p.h*10)/10,vx:ended?0:Math.round(p.vx),vh:p.on?0:Math.round(p.vh),k,fc:p.face,r:p.on&&Math.abs(p.vx)>20?1:0,ar:p.on?0:1,f:floor,o:dqMe},k!==sK);sK=k}const GHS=[0,1,2].map(j=>c.room&&j<c.room.n?SPC.see(j+1):null);
      // rivals (user 2026-12-09): ghost monkeys in their colours climb ledge to ledge toward their real result
      bclk+=dt;if(SUN)lava=-60+LAVA*Math.max(0,bclk-3);
      if(c.room&&c.room.msg&&c.room.host&&(LKS-=dt)<0){LKS=1;c.room.msg('lk',{c:bclk+SPC.D})}if(c.live){/* user 2026-12-10: cards show each player's floor */const PK=(f,x)=>`<span class="shl">${x?'✖':'קומה'}</span><span class="shk">${f}</span>`;c.live(PK(floor,false),0);rivals.forEach((r,j)=>{const k=r.dead?r.df:Math.min(r.n,Math.floor(bclk/r.D)),out=r.dead||!r.R.fin&&bclk>=r.n*r.D;const GH=GHS[j];if(GH){c.live(PK(GH.f|0,!!GH.o),j+1);return}c.live(PK(k,out),j+1)})}for(const r of rivals){let st=rivalAt(r,bclk);/* user 2026-12-15: bots burn in the lava too */if(SUN&&st&&!GHS[rivals.indexOf(r)]&&st.h<lava+4&&!(r.R.fin&&bclk>=r.n*r.D)){r.dead=1;r.df=Math.max(0,Math.min(r.n,Math.floor(bclk/r.D)));r.R.fin=false;r.R.f=r.df;r.R.dq=true;FY.burst(SX(st.x),SY(st.h),{n:16,c:['#ffd23f','#ff7a1f','#ff3b1f'],sp:220,dir:-Math.PI/2,spread:1.6});st=null}/* live friend (user 2026-12-11): player 2 drawn where the friend really is */{const GH=GHS[rivals.indexOf(r)];if(GH)st=GH.o?null:{x:GH.x,h:GH.h,face:GH.fc<0?-1:1,run:GH.r?Math.sin(t*22):0,air:!!GH.ar}}if(st&&!realMk(SX(st.x),SY(st.h),st.face,1,st.run?Math.sign(st.run)*.6:0,st.air,pinfo(rivals.indexOf(r)+1).eq,.92,false,r.col,rivals.indexOf(r)+1))monkey(SX(st.x),SY(st.h),st.face,1,st.run,st.air,r.col,false,.85)}
