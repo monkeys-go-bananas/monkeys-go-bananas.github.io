@@ -1,10 +1,10 @@
 /* mini-game "reef": play() moved out of index.html (split 2026-12). Shared core names come from window.__KX. */
 (()=>{const __K=window.__KX;const {rnd,shuffle,SFX,FX,SKF}=__K;
-window.__GP['reef']=function(c){
+window.__GP['reef']=function(c){const __K=c.KX||window.__KX,VW=c.view||null;const {SFX}=__K;
     // sun (user 2026-12-09): 60s course and 12 bananas (x1.5); normal stays 40s / 8
     const A=c.arena,DUR=c.sun?60:40,LW=2.2,PEARLS=c.sun?12:8;let pearlN=0;const pearlAt=Array.from({length:PEARLS},(_,i)=>1.5+i*(DUR-5.6)/PEARLS+rnd(-1.2,1.2));A.style.background='#0a4f74';
     A.innerHTML='<canvas style="position:absolute;inset:0;width:100%;height:100%;touch-action:none"></canvas>';
-    let SG=null;const FY={};for(const k of['burst','ring','sparks','boom','text','stars','confetti','smoke'])FY[k]=(...a)=>SG&&SG.ok?SG.fx[k](...a):FX[k]&&FX[k](...a);FY.flash=(...a)=>FX.flash(...a);FY.shake=(a=.5,el)=>{if(!(SG&&SG.ok))return FX.shake(a,el);if(window.STG&&STG().vib&&navigator.vibrate&&a>=.3)try{navigator.vibrate(Math.round(15+a*45))}catch(e){}SG.shake(a)};const cv=A.firstChild,x=cv.getContext('2d'),dpr=Math.min(window.LITE?1.5:2,devicePixelRatio||1);let W=0,H=0,F=0,HY=0;
+    let SG=null;const FY={};for(const k of['burst','ring','sparks','boom','text','stars','confetti','smoke'])FY[k]=(...a)=>SG&&SG.ok?SG.fx[k](...a):FX[k]&&FX[k](...a);FY.flash=(...a)=>FX.flash(...a);FY.shake=(a=.5,el)=>{if(!(SG&&SG.ok))return FX.shake(a,el);if(window.STG&&STG().vib&&navigator.vibrate&&a>=.3)try{navigator.vibrate(Math.round(15+a*45))}catch(e){}SG.shake(a)};c.tap(FY);const cv=A.firstChild,x=cv.getContext('2d'),dpr=Math.min(window.LITE?1.5:2,devicePixelRatio||1);let W=0,H=0,F=0,HY=0;
     const fit=()=>{W=A.clientWidth;H=A.clientHeight;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);x.setTransform(dpr,0,0,dpr,0,0);F=Math.min(W*.62,H*.75);HY=H*.27};fit();
     const CAMZ=-4.2,CAMY=5.4;
     const P=(X,Y,Z)=>{const zr=Z-CAMZ,s=F/zr;return[W/2+X*s,HY+(CAMY-Y)*s*.8,s]};
@@ -24,7 +24,7 @@ window.__GP['reef']=function(c){
      objs.push({k:'pearl',l,z,y:.7});pearlN++};
     const swipe={};
     A.onpointerdown=e=>{e.preventDefault();swipe.x=e.clientX;swipe.y=e.clientY;swipe.on=true};
-    const act=d=>{if(ended)return;const ol=lane;if(d==='l')lane=Math.max(-2,lane-1);if(d==='r')lane=Math.min(2,lane+1);if(lane!==ol)SFX.whoosh();if(d==='u'&&py<.05){vy=7.2;duck=0;SFX.jump()}if(d==='d'){duck=.75;if(py>0)vy=-9;SFX.slide()}if(c.tut)c.tut.ev('act',d)};
+    const act=d=>{if(ended||VW)return;const ol=lane;if(d==='l')lane=Math.max(-2,lane-1);if(d==='r')lane=Math.min(2,lane+1);if(lane!==ol)SFX.whoosh();if(d==='u'&&py<.05){vy=7.2;duck=0;SFX.jump()}if(d==='d'){duck=.75;if(py>0)vy=-9;SFX.slide()}if(c.tut)c.tut.ev('act',d)};
     A.onpointermove=e=>{if(!swipe.on)return;const dx=e.clientX-swipe.x,dy=e.clientY-swipe.y;if(Math.hypot(dx,dy)<28)return;swipe.on=false;act(Math.abs(dx)>Math.abs(dy)?(dx<0?'l':'r'):(dy<0?'u':'d'))};
     A.onpointerup=A.onpointercancel=()=>{swipe.on=false};
     const key=e=>{const m={ArrowLeft:'l',ArrowRight:'r',ArrowUp:'u',ArrowDown:'d'}[e.key];if(m&&c.alive()){e.preventDefault();act(m)}else if(!c.alive())removeEventListener('keydown',key)};
@@ -131,8 +131,13 @@ c+=mix(vec3(.55,.8,.85),vec3(1.,.7,.45),uC.a)*ray*.17;c=mix(c,c*uC.rgb,.5*vT.y);
      Q.xf=null;
      if(!ended&&!CLF&&Math.random()<.10)Q.add({k:'bub',x:sx+Q.rn(-8,8),y:by-u*2,vx:Q.rn(-14,14),vy:-Q.rn(60,120),s:Q.rn(6,14),d:1.2,c:0xffffff,a:.9});
      if(shield||safe>0){const a=safe>0?(Math.sin(t*30)>0?.9:.25):.75+.2*Math.sin(t*6);Q.spr('bub',sx,sy-u*1.1,u*3.7,u*3.7,TT*.4,0x9adcff,a);Q.spr('glow',sx,sy-u*1.1,u*4.6,u*4.6,0,0x5bc0ff,.4*a,1)}};
+    /* watching: what is sent (z + dist stays the same for everything that stands still), and how the watching phone puts it back */
+    const vK=['pearl','magnet','shield','tall','low','bar'],vC=['#ff6f61','#ff9ec4','#ffb020','#b46cff'],r2=v=>Math.round(v*100)/100;let vid=0,vh=0;const vO=new Map();
+    if(c.share)c.share(()=>({t:r2(t),d:r2(dist),a:lane,x:r2(px),y:r2(py),k:duck>0?1:0,m:mag>0?1:0,s:shield?1:0,f:safe>0?1:0,h:hurt>0?1:0,e:ended?1:0,o:objs.flatMap(o=>[o.id||(o.id=++vid),r2(o.l),Math.round((o.z+dist)*20)/20,r2(o.y||0),vK.indexOf(o.k),vC.indexOf(o.col)])}));
+    const vA=dt=>{const{a,b,u}=VW.step(),L=(p,q)=>p+(q-p)*u;t=L(a.t,b.t);dist=L(a.d,b.d);px=L(a.x,b.x);py=L(a.y,b.y);lane=a.a;duck=a.k;mag=a.m;shield=a.s;safe=a.f;ended=!!a.e;if(!ended)swim+=dt;if(a.h&&!vh){vh=1;hurt=1}else hurt=Math.max(0,hurt-dt);
+     objs=VW.merge(vO,a.o,b.o,6,u,(q,i)=>({k:vK[q[i+4]],col:vC[q[i+5]]}));for(const o of objs){o.l=o.x;o.z=o.y-dist;o.y=a.o[o.vi+3]}};
     const frame=now=>{if(!c.alive()){removeEventListener('keydown',key);if(SG)SG.free();return}const dt=Math.min(.04,(now-last)/1000);last=now;if(A.clientWidth>0&&A.clientHeight>0&&(Math.round(A.clientWidth*dpr)!==cv.width||Math.round(A.clientHeight*dpr)!==cv.height))fit();/* height too: a stale canvas height stretched the picture, so touches and joysticks were off (user) */
-     if(!ended){t+=dt;const v=speed(),dz=v*dt;dist+=dz;swim+=dt;nb-=dt;if(nb<=0){nb=rnd(.25,1.1);SFX.bubble(rnd(.06,.16));if(Math.random()<.35)setTimeout(()=>SFX.bubble(rnd(.05,.12)),rnd(60,160))}
+     if(VW)vA(dt);else if(!ended){t+=dt;const v=speed(),dz=v*dt;dist+=dz;swim+=dt;nb-=dt;if(nb<=0){nb=rnd(.25,1.1);SFX.bubble(rnd(.06,.16));if(Math.random()<.35)setTimeout(()=>SFX.bubble(rnd(.05,.12)),rnd(60,160))}
       for(const o of objs)o.z-=dz;nextZ-=dz;if(nextZ<60&&t<DUR-2.5){row(nextZ+0);nextZ+=rnd(9,14)*(1+.3*t/DUR)}
       if(pearlN<PEARLS&&t>=pearlAt[pearlN])pearl();
       if(shAt.length&&t>=shAt[0]){shAt.shift();const z=60,ok=[-2,-1,0,1,2].filter(l=>!objs.some(o=>o.l===l&&Math.abs(o.z-z)<3.5));objs.push({k:'shield',l:(ok.length?ok:[-2,-1,0,1,2])[Math.floor(Math.random()*(ok.length||5))],z,y:.7})}

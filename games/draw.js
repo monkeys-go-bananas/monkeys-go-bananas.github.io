@@ -1,6 +1,6 @@
 /* mini-game "draw": play() moved out of index.html (split 2026-12). Shared core names come from window.__KX. */
 (()=>{const __K=window.__KX;const {rnd,SFX,FX,FEET,SKF,mhead,gear}=__K;
-window.__GP['draw']=function(c){
+window.__GP['draw']=function(c){const __K=c.KX||window.__KX,VW=c.view||null;const {SFX,mhead}=__K;
     const SHAPES={
      circle:{name:'עיגול'},
      hline:{name:'קו שוכב'},
@@ -39,7 +39,7 @@ window.__GP['draw']=function(c){
     const DUR=SUN?75:30,KEYS=Object.keys(SHAPES),A=c.arena; // sun 75 s (user 2026-12-09: much longer; length my pick)
     A.style.background='linear-gradient(#5ec8ff,#bfeaff 70%)';
     A.innerHTML='<canvas style="position:absolute;inset:0;width:100%;height:100%;touch-action:none"></canvas>';
-    let SG=null;const FY={};for(const k of['burst','ring','sparks','boom','text','stars','confetti','smoke'])FY[k]=(...a)=>SG&&SG.ok?SG.fx[k](...a):FX[k]&&FX[k](...a);FY.flash=(...a)=>FX.flash(...a);FY.shake=(a=.5,el)=>{if(!(SG&&SG.ok))return FX.shake(a,el);if(window.STG&&STG().vib&&navigator.vibrate&&a>=.3)try{navigator.vibrate(Math.round(15+a*45))}catch(e){}SG.shake(a)};const cv=A.firstChild,x=cv.getContext('2d'),dpr=Math.min(window.LITE?1.5:2,devicePixelRatio||1);let W=0,H=0;
+    let SG=null;const FY={};for(const k of['burst','ring','sparks','boom','text','stars','confetti','smoke'])FY[k]=(...a)=>SG&&SG.ok?SG.fx[k](...a):FX[k]&&FX[k](...a);FY.flash=(...a)=>FX.flash(...a);FY.shake=(a=.5,el)=>{if(!(SG&&SG.ok))return FX.shake(a,el);if(window.STG&&STG().vib&&navigator.vibrate&&a>=.3)try{navigator.vibrate(Math.round(15+a*45))}catch(e){}SG.shake(a)};c.tap(FY);const cv=A.firstChild,x=cv.getContext('2d'),dpr=Math.min(window.LITE?1.5:2,devicePixelRatio||1);let W=0,H=0;
     const fit=()=>{W=A.clientWidth;H=A.clientHeight;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);x.setTransform(dpr,0,0,dpr,0,0)};fit();
     /* wide (user 2026-12-21): road on the left with 5 full-width platforms, drawing pad on the right; FIN = where the road ends */const PADW=()=>Math.max(220,W*.34),FIN=()=>W-PADW(),TOPY=66,LH=()=>(H-TOPY-4)/5,LY=l=>TOPY+(l+1)*LH(),RB=()=>Math.max(10,Math.min(19,(LH()-34)/2.3)),CW=34;
     const R0=19,COLS=['#ff5d5d','#ffb020','#22b35e','#3b7bff','#ff6fb5','#8a5cff'];
@@ -54,13 +54,13 @@ window.__GP['draw']=function(c){
      const fr=[0,1,2,3,4].filter(l=>!bl.some(o=>o.lane===l&&o.x<CW*2.2)),lane=(fr.length?fr:[0,1,2,3,4])[Math.floor(Math.random()*(fr.length||5))];
      bl.push({k,lane,x:-CW,y:LY(lane)-31-RB()*1.15,vx:sp*FIN()/H,col:COLS[Math.floor(Math.random()*COLS.length)],car:COLS[Math.floor(Math.random()*COLS.length)],ph:Math.random()*6})};
     const at=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
-    cv.onpointerdown=e=>{e.preventDefault();if(ended)return;if(at(e)[0]<FIN()-10)return;/* draw only in the pad on the right */try{cv.setPointerCapture(e.pointerId)}catch(_){}stroke=[at(e)]};
-    cv.onpointermove=e=>{if(stroke)stroke.push(at(e))};
-    cv.onpointerup=cv.onpointercancel=()=>{if(!stroke)return;const p=stroke;stroke=null;if(ended)return;const k=classify(p);
-     if(!k){label={s:'לא זוהתה צורה',life:.8,col:'#1d2340'};sad=.8;return}
-     const hit=bl.filter(b=>b.k===k);if(hit.length>=3&&window.unlockAch)unlockAch(c.sun?'draw_sun_3':'draw_3');if(c.sun&&hit.length>=5&&window.unlockAch)unlockAch('draw_sun_5');if(hit.length)cheer=.9;else sad=.8;hit.slice(0,6).forEach((_,i)=>setTimeout(SFX.pop,i*70));const cmb=hit.length>=2,pp=cmb?2*hit.length:hit.length;label={s:`${SHAPES[k].name}${hit.length?' · +'+pp:''}`,life:.9,col:hit.length?'#22b35e':'#1d2340'};
+    cv.onpointerdown=e=>{e.preventDefault();if(ended)return;if(at(e)[0]<FIN()-10)return;/* draw only in the pad on the right */try{cv.setPointerCapture(e.pointerId)}catch(_){}stroke=[at(e)];vS('s0',stroke[0])};const vS=(n,p)=>c.ev(n,(p[0]-FIN())/PADW()*100,(p[1]-TOPY)/(H-TOPY)*100);
+    cv.onpointermove=e=>{if(stroke){const p=at(e);stroke.push(p);vS('s',p)}};
+    cv.onpointerup=cv.onpointercancel=()=>{if(!stroke)return;const p=stroke;stroke=null;c.ev('s1');if(ended)return;const k=classify(p);
+     if(!k){label={s:'לא זוהתה צורה',life:.8,col:'#1d2340'};c.ev('lab',label.s,label.life,label.col,0);sad=.8;return}
+     const hit=bl.filter(b=>b.k===k);if(hit.length>=3&&window.unlockAch)unlockAch(c.sun?'draw_sun_3':'draw_3');if(c.sun&&hit.length>=5&&window.unlockAch)unlockAch('draw_sun_5');if(hit.length)cheer=.9;else sad=.8;hit.slice(0,6).forEach((_,i)=>setTimeout(SFX.pop,i*70));const cmb=hit.length>=2,pp=cmb?2*hit.length:hit.length;label={s:`${SHAPES[k].name}${hit.length?' · +'+pp:''}`,life:.9,col:hit.length?'#22b35e':'#1d2340'};c.ev('lab',label.s,label.life,label.col,hit.length);
      if(cmb){const n=hit.length,nm=['','','דאבל!','שלישייה!','רביעייה!','חמישייה!'][n]||('קומבו x'+n+'!'),cc=['','','#5ad8ff','#ffd23f','#ff8a3d','#ff4fd8'][n]||'#ff4fd8';FY.text(FIN()/2,H*.3,nm,{c:cc,sz:Math.min(56,28+n*5),d:1.3});FY.text(FIN()/2,H*.3+Math.min(56,28+n*5),'+'+pp,{c:'#fff',sz:26,d:1.1});FY.confetti(FIN()/2,H*.32,{n:Math.min(70,n*10)});if(n>=3&&FY.shake)FY.shake(.15+n*.05);if(FY.ring)FY.ring(FIN()/2,H*.3,{r:60+n*20,c:cc})}
-     for(const b of hit){b.dead=true;score+=cmb?2:1;/* user: popping the balloon blows up the whole truck */{const gy=LY(b.lane);FY.boom(b.x,gy-12,{r:46,sh:.12});FY.burst(b.x,gy-10,{n:12,c:[b.car,'#1d2340','#ffd23f'],k:'rect',sp:200,s:4});b.x-=CW/4}pops.push({x:b.x,y:b.y,life:.4});FY.burst(b.x,b.y,{n:14,c:[b.col,'#fff',b.col],k:'rect',sp:230,s:4});FY.ring(b.x,b.y,{r:50,c:b.col});for(let i=0;i<7;i++){const a=i*.9+Math.random();bits.push({x:b.x,y:b.y,vx:Math.cos(a)*rnd(80,180),vy:Math.sin(a)*rnd(80,180),col:b.col,life:.5})}}
+     for(const b of hit){b.dead=true;score+=cmb?2:1;/* user: popping the balloon blows up the whole truck */{const gy=LY(b.lane);FY.boom(b.x,gy-12,{r:46,sh:.12});FY.burst(b.x,gy-10,{n:12,c:[b.car,'#1d2340','#ffd23f'],k:'rect',sp:200,s:4});b.x-=CW/4}pops.push({x:b.x,y:b.y,life:.4});c.ev('pp',b.x/FIN(),b.lane,b.col);FY.burst(b.x,b.y,{n:14,c:[b.col,'#fff',b.col],k:'rect',sp:230,s:4});FY.ring(b.x,b.y,{r:50,c:b.col});for(let i=0;i<7;i++){const a=i*.9+Math.random();bits.push({x:b.x,y:b.y,vx:Math.cos(a)*rnd(80,180),vy:Math.sin(a)*rnd(80,180),col:b.col,life:.5})}}
      bl=bl.filter(b=>!b.dead)};
     const lose=b=>{ended=true;c.stop();b.burst=true;FY.shake(.7);FY.flash('#ff5d5d',.4);c.info(`מכונית הגיעה לצד ימין · ${score} נקודות`);c.after(1400,()=>c.done({pts:score,dq:true}))};
     /* ---------- the same picture drawn by the graphics card (games/gfx.js); texts stay on the 2D canvas ---------- */
@@ -109,8 +109,13 @@ window.__GP['draw']=function(c){
       const[a,b]=stroke[n-1];Q.spr('glow',a,b,46,46,0,0x8ad8ff,.9,1);if(!CLF&&(gPt+=dt)>.03){gPt=0;Q.add({k:'star',x:a,y:b,vx:Q.rn(-60,60),vy:Q.rn(-60,40),g:120,s:Q.rn(7,12),d:.5,c:[0xffe27a,0x8ad8ff,0xff9ad0][Math.random()*3|0],a:1,add:1})}}
      if(!CLF&&Math.random()<dt*2)Q.add({k:'glow',l:0,x:Math.random()*F,y:H*Q.rn(.3,1),vx:Q.rn(-10,10),vy:Q.rn(-20,-6),s:8,s1:5,d:3.4,c:SUN?0xffe0a0:0xfff8c0,a:.8,add:1,fade:1});
      Q.parts(0);Q.parts();Q.texts()});
+    /* watching: the trucks as numbers, the finger's line point by point, so it is drawn as smoothly as it was */
+    let vid=0;const vO=new Map();
+    if(c.share)c.share(()=>({t:Math.round(t*100)/100,b:bl.flatMap(b=>[b.id||(b.id=++vid),KEYS.indexOf(b.k),b.lane,COLS.indexOf(b.col),COLS.indexOf(b.car),b.burst?1:0]),x:bl.flatMap(b=>[b.id,Math.round(b.x/FIN()*4000),0])}));
+    const vA=dt=>{const{a,b,u}=VW.step();t=a.t+(b.t-a.t)*u;const at=new Map(),F=FIN();for(let i=0;i<a.b.length;i+=6)at.set(a.b[i],i);bl=VW.merge(vO,a.x,b.x,3,u,(q,i)=>{const k=at.get(q[i]),z=a.b;return{k:KEYS[z[k+1]],lane:z[k+2],col:COLS[z[k+3]],car:COLS[z[k+4]],ph:Math.random()*6,bi:q[i]}});for(const o of bl){o.x=o.x/4000*F;o.vx=(o.wx||0)/4000*F*10;o.y=LY(o.lane)-31-RB()*1.15;o.ph+=dt*2;o.burst=!!a.b[at.get(o.bi)+5]}};
+    if(VW){const xy=(x,y)=>[FIN()+x/100*PADW(),TOPY+y/100*(H-TOPY)];VW.on={s0:(x,y)=>{stroke=[xy(x,y)]},s:(x,y)=>{if(stroke)stroke.push(xy(x,y))},s1:()=>{stroke=null},lab:(s,life,col,n)=>{label={s,life,col};if(n)cheer=.9;else sad=.8},pp:(x,l,col)=>{const X=x*FIN(),Y=LY(l)-31-RB()*1.15;pops.push({x:X,y:Y,life:.4});for(let i=0;i<7;i++){const a=i*.9+Math.random();bits.push({x:X,y:Y,vx:Math.cos(a)*rnd(80,180),vy:Math.sin(a)*rnd(80,180),col,life:.5})}}}}
     const frame=now=>{if(!c.alive()){if(SG)SG.free();return}const dt=Math.min(.05,(now-last)/1000);last=now;if(A.clientWidth>0&&A.clientHeight>0&&(Math.round(A.clientWidth*dpr)!==cv.width||Math.round(A.clientHeight*dpr)!==cv.height))fit();/* height too: a stale canvas height stretched the picture, so touches and joysticks were off (user) */
-     if(!ended){t+=dt;next-=dt;if(next<=0&&t<DUR){spawn();next=rnd(1.6,2.2)/(1+2*t/DUR)}
+     if(VW)vA(dt);else if(!ended){t+=dt;next-=dt;if(next<=0&&t<DUR){spawn();next=rnd(1.6,2.2)/(1+2*t/DUR)}
       for(const b of bl){b.x+=b.vx*dt;b.y=LY(b.lane)-31-RB()*1.15;b.ph+=dt*2;if(b.x+CW/2>=FIN()&&!ended)lose(b)}
       if(!ended){c.left(DUR-t);c.info(t<DUR?`נקודות: ${score} · עוד בלונים במשך ${Math.ceil(DUR-t)} שנ׳`:`נקודות: ${score} · פוצצו את ${bl.length} האחרונים!`);if(t>=DUR&&!bl.length){ended=true;c.stop();c.info(`כל הבלונים פוצצו! ${score} נקודות`);c.after(1200,()=>c.done({pts:score,dq:false}))}}}
      for(const b of bits){b.x+=b.vx*dt;b.y+=b.vy*dt;b.vy+=300*dt;b.life-=dt}bits=bits.filter(b=>b.life>0);for(const p of pops)p.life-=dt;pops=pops.filter(p=>p.life>0);
@@ -119,7 +124,7 @@ window.__GP['draw']=function(c){
      {const F=FIN();for(let l=0;l<5;l++){const y=LY(l);x.fillStyle='#6b5a4a';x.fillRect(0,y,F,6);x.fillStyle='#4cc96b';x.fillRect(0,y-2,F,3);x.fillStyle='#ffffff55';for(let k=((t*40)%30)-30;k<F;k+=30)x.fillRect(k,y+2,12,1.5)}
       for(let k=0;k*10<H-TOPY;k++){x.fillStyle=k%2?'#fff':'#ff3b3b';x.fillRect(F-4,TOPY+k*10,8,10)}
       x.fillStyle='#ffffffb0';x.beginPath();x.roundRect(F+8,TOPY-4,W-F-14,H-TOPY,16);x.fill();x.strokeStyle='#3b7bff88';x.lineWidth=2.5;x.setLineDash([8,6]);x.stroke();x.setLineDash([]);
-      }}{const F=FIN();if(!stroke){x.font='700 18px GalG,GalSans,sans-serif';x.textAlign='center';x.fillStyle='#3b7bff99';x.fillText('✏️ ציירו כאן',F+4+(W-F)/2,TOPY+30)}}if(!OLD){cheer=Math.max(0,cheer-dt);sad=Math.max(0,sad-dt)}else{
+      }}{const F=FIN();if(!stroke&&!VW){x.font='700 18px GalG,GalSans,sans-serif';x.textAlign='center';x.fillStyle='#3b7bff99';x.fillText('✏️ ציירו כאן',F+4+(W-F)/2,TOPY+30)}}if(!OLD){cheer=Math.max(0,cheer-dt);sad=Math.max(0,sad-dt)}else{
      // the player: a painter monkey at the bottom; the brush follows the finger while drawing
      {cheer=Math.max(0,cheer-dt);sad=Math.max(0,sad-dt);const u=1.1,hop=cheer>0?Math.abs(Math.sin(cheer*10))*10:0,mx=W-30*u,my=H-6-hop;
       const tip=stroke&&stroke.length?stroke[stroke.length-1]:null,sx=mx+16*u,sy=my-46*u;let ang=tip?Math.atan2(tip[1]-sy,tip[0]-sx):-1.1+Math.sin(t*2)*.15;

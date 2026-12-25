@@ -1,6 +1,6 @@
 /* mini-game "match3": play() moved out of index.html (split 2026-12). Shared core names come from window.__KX. */
 (()=>{const __K=window.__KX;const {PLAYERS,ITEMS,pinfo,rnd,toLocal,SFX,FX,mhead}=__K;
-window.__GP['match3']=function(c){
+window.__GP['match3']=function(c){const __K=c.KX||window.__KX,VW=c.view||null;const {SFX,mhead}=__K;
     // original fruit match-3 in the monkey world (user 2026-12-09): 8x8 board, 6 fruits (my picks), 10 moves (user)
     const cols=c.cols||PLAYERS.map(p=>p.color);
     // rivals' live scores (user): each bot makes its moves every 2.5-4.5 s and reaches its drawn final score
@@ -9,7 +9,7 @@ window.__GP['match3']=function(c){
     const RIV=[1,2,3].map(i=>{const fin=((c.bots||[])[i]||{pts:40}).pts,n=c.sun?15:10,parts=[];let left=fin;for(let k=0;k<n;k++){const p=k===n-1?left:Math.min(left,Math.round(fin/n*rnd(.4,1.6)));parts.push(p);left-=p}let tt=rnd(1.5,3);return{i,steps:parts.map(p=>({t:tt+=rnd(2.5,4.5),p})),sc:0,bump:0}});
     const A=c.arena,N=8,K=6,MOVES=c.sun?15:10,TURN=c.sun?7:5;/* sun (user: more moves and time): 15 moves, 7 s (my pick) */let movesLeft=MOVES,turnT=TURN;/* timer (user: play fairly fast): 5 s per move (my pick); time out = that move is lost */
     A.style.background='linear-gradient(#2d1b5e,#120c3a)';A.innerHTML='<canvas style="position:absolute;inset:0;width:100%;height:100%;touch-action:none"></canvas>';
-    let SG=null;const FY={};for(const k of['burst','ring','sparks','boom','text','stars','confetti','smoke'])FY[k]=(...a)=>SG&&SG.ok?SG.fx[k](...a):FX[k]&&FX[k](...a);FY.flash=(...a)=>FX.flash(...a);FY.shake=(a=.5,el)=>{if(!(SG&&SG.ok))return FX.shake(a,el);if(window.STG&&STG().vib&&navigator.vibrate&&a>=.3)try{navigator.vibrate(Math.round(15+a*45))}catch(e){}SG.shake(a)};const cv=A.firstChild,x=cv.getContext('2d'),dpr=Math.min(window.LITE?1.5:2,devicePixelRatio||1);let W=0,H=0,CS=40,OX=0,OY=0,WD=false;
+    let SG=null;const FY={};for(const k of['burst','ring','sparks','boom','text','stars','confetti','smoke'])FY[k]=(...a)=>SG&&SG.ok?SG.fx[k](...a):FX[k]&&FX[k](...a);FY.flash=(...a)=>FX.flash(...a);FY.shake=(a=.5,el)=>{if(!(SG&&SG.ok))return FX.shake(a,el);if(window.STG&&STG().vib&&navigator.vibrate&&a>=.3)try{navigator.vibrate(Math.round(15+a*45))}catch(e){}SG.shake(a)};c.tap(FY);const cv=A.firstChild,x=cv.getContext('2d'),dpr=Math.min(window.LITE?1.5:2,devicePixelRatio||1);let W=0,H=0,CS=40,OX=0,OY=0,WD=false;
     const fit=()=>{W=A.clientWidth;H=A.clientHeight;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);WD=W>H*1.25;if(WD){CS=Math.floor(Math.min((W-320)/N,(H-80)/N));OX=(W-CS*N)/2;OY=H-CS*N-6}else{CS=Math.floor(Math.min((W-16)/N,(H-130)/N));OX=(W-CS*N)/2;OY=Math.max(110,(H-CS*N)/2+44)}};fit();
     // board: g[r][c] = tile {k, y (drawn row, falls toward r), pop}
     let g=[],sel=null,busy=false,score=0,chain=0,t=0,ended=false,last=performance.now(),fx=[],msg=null,swap=null,down=null;
@@ -134,8 +134,19 @@ window.__GP['match3']=function(c){
      if(flashT>0){Q.spr('glow',W/2,OY+s/2,s*3,s*3,0,0xffd070,flashT*1.4,1)}
      if(!CLF&&Math.random()<dt*2)Q.add({k:'glow',l:0,x:Math.random()*W,y:H*Q.rn(.3,1),vx:Q.rn(-10,10),vy:Q.rn(-20,-6),s:8,s1:5,d:4,c:SUN?0xffd080:0xc8ffb0,a:.8,add:1,fade:1});
      Q.parts(0);Q.parts();Q.texts()});
+    /* watching: every fruit has a number, so one that falls is followed from its old row to the new one */
+    let vid=0;const vR=Math.round;
+    if(c.share)c.share(()=>{let mv=0,y=[],G=[],p=[];g.forEach((row,r)=>row.forEach((o,k)=>{G.push((o.id||(o.id=++vid))*20+o.k+(o.gold?10:0));y.push(vR(o.y*50)/50);if(Math.abs(o.y-r)>.01)mv=1;if(o.pop)p.push(r*N+k)}));return{t:vR(t*100)/100,g:G,y:mv?y:0,p,w:swap?[...swap.a,...swap.b,swap.back?1:0,swap.undone?1:0]:0,s:sel?[...sel]:0,m:movesLeft,u:vR(turnT*10)/10,c:score,n:msg?msg.s:0,f:flashT>0?1:0,e:ended?1:0}},()=>({OX,OY,CS}));
+    let vg=null,vb=null,vm=null,vT=new Map(),vw='';const vA=dt=>{const{a,b,u}=VW.step();t=a.t+(b.t-a.t)*u;
+     if(a.g!==vg){vg=a.g;const T=new Map();g=[];for(let r=0;r<N;r++){g.push([]);for(let k=0;k<N;k++){const v=vg[r*N+k],id=Math.floor(v/20),o=vT.get(id)||{id,pop:0,y:r};o.k=v%10;o.gold=v%20>=10;T.set(id,o);g[r].push(o)}}vT=T}
+     if(b.g!==vb){vb=b.g;vm=new Map();vb.forEach((v,i)=>vm.set(Math.floor(v/20),i))}
+     const P=new Set(a.p);let any=0;for(let r=0;r<N;r++)for(let k=0;k<N;k++){const o=g[r][k],i=r*N+k,y0=a.y?a.y[i]:r,j=vm.get(o.id);let y1=y0;if(j!=null&&(a.y||b.y))y1=b.y?b.y[j]:Math.floor(j/N);o.y=y1>y0?y0+(y1-y0)*u:y0;
+      if(P.has(i)){any=1;if(!o.pop){o.pop=.001;for(let n=0;n<6;n++){const q=Math.random()*7;fx.push({x:OX+(k+.5)*CS,y:OY+(r+.5)*CS,vx:Math.cos(q)*rnd(60,200),vy:Math.sin(q)*rnd(60,200)-60,col:COL[o.k],life:.6})}}else o.pop+=dt}else o.pop=0}
+     popT=any?.1:0;const s=String(a.w);if(s!==vw){vw=s;swap=a.w?{a:[a.w[0],a.w[1]],b:[a.w[2],a.w[3]],back:!!a.w[4],undone:!!a.w[5],u:0}:null}else if(swap)swap.u=Math.min(1,swap.u+dt/.16);
+     sel=a.s||null;movesLeft=a.m;turnT=a.u+(b.u<a.u?(b.u-a.u)*u:0);score=a.c;msg=a.n?{s:a.n,life:1}:null;if(a.f&&flashT<=0&&!vA.f)flashT=.5;vA.f=a.f;ended=!!a.e};
+    if(VW)VW.map=(x,y)=>[(x-VW.init.OX)/VW.init.CS*CS+OX,(y-VW.init.OY)/VW.init.CS*CS+OY];
     const frame=now=>{if(!c.alive()){if(SG)SG.free();return}const dt=Math.min(.04,(now-last)/1000);last=now;if(A.clientWidth>0&&A.clientHeight>0&&(Math.round(A.clientWidth*dpr)!==cv.width||Math.round(A.clientHeight*dpr)!==cv.height))fit();/* height too: a stale canvas height stretched the picture, so touches and joysticks were off (user) */
-     t+=dt;if(!ended&&!busy&&movesLeft>0&&t>1){turnT-=dt;if(turnT<=0){movesLeft--;turnT=TURN;sel=null;msg={s:'נגמר הזמן! הזזה הלכה',life:1.2};SFX.screech&&SFX.screech(.3)}}
+     if(VW)vA(dt);else{t+=dt;if(!ended&&!busy&&movesLeft>0&&t>1){turnT-=dt;if(turnT<=0){movesLeft--;turnT=TURN;sel=null;msg={s:'נגמר הזמן! הזזה הלכה',life:1.2};SFX.screech&&SFX.screech(.3)}}
      /* user 2026-12-14: a swap with no match (undone) keeps the turn timer running on */if(busy&&!(swap&&swap.back))turnT=TURN;
      for(const r of RIV)for(const st of r.steps)if(!st.done&&t>=st.t){st.done=true;r.sc+=st.p;if(st.p)r.bump=1}
      if(ended)for(const r of RIV){r.sc=r.steps.reduce((a,q)=>a+q.p,0)}
@@ -147,7 +158,7 @@ window.__GP['match3']=function(c){
      // falling tiles
      let moving=false;for(let r=0;r<N;r++)for(let cc=0;cc<N;cc++){const o=g[r][cc];if(o.pop)o.pop+=dt;if(o.y<r){o.vy=(o.vy||0)+40*dt;o.y=Math.min(r,o.y+o.vy*dt);moving=true}else{o.y=r;o.vy=0}}
      if(busy&&!swap&&popT<=0&&!moving&&settled()&&!g.some(row=>row.some(o=>o.pop)))clear();
-     // draw
+     }// draw
      x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);const OLD=!(SG&&SG.ok&&gDraw());if(OLD){
      x.save();x.shadowColor='rgba(0,0,0,.45)';x.shadowBlur=18;x.shadowOffsetY=6;x.fillStyle='#2a1f5c';x.beginPath();x.roundRect(OX-8,OY-8,CS*N+16,CS*N+16,18);x.fill();x.restore();x.strokeStyle='#ffffff30';x.lineWidth=2;x.stroke();
      x.fillStyle='#ffffff14';x.beginPath();x.roundRect(OX-6,OY-6,CS*N+12,CS*N+12,16);x.fill();
@@ -155,7 +166,7 @@ window.__GP['match3']=function(c){
      {const u=Math.max(0,turnT/TURN),bw=CS*N,by=OY-16;x.fillStyle='#ffffff22';x.beginPath();(WD?x.roundRect(OX-30,OY,10,bw,5):x.roundRect(OX,by,bw,8,4));x.fill();if(!ended&&movesLeft>0){x.fillStyle=u<.4?(Math.sin(t*20)>0?'#ff3b3b':'#ff9a1f'):'#ffd23f';x.beginPath();(WD?x.roundRect(OX-30,OY+bw*(1-u),10,bw*u,5):x.roundRect(OX+bw*(1-u),by,bw*u,8,4));x.fill()}
       x.font=`900 ${Math.round(CS*.38)}px GalG,GalSans,sans-serif`;x.textAlign='center';x.fillStyle='#fff';x.fillText(`הזזות: ${movesLeft}/${MOVES}`,WD?(OX-30)/2:W/2,WD?OY+bw/2:by-10)
       // score chips: me + the three rivals in their colours, best first
-      const all=[{nm:PLAYERS[0].name,col:cols[0],sc:score,me:true,bump:0},...RIV.map(r=>({i:r.i,nm:PLAYERS[r.i].name,col:cols[r.i],sc:r.sc,bump:r.bump}))].sort((a,b)=>b.sc-a.sc);
+      const all=VW?[]:[{nm:PLAYERS[0].name,col:cols[0],sc:score,me:true,bump:0},...RIV.map(r=>({i:r.i,nm:PLAYERS[r.i].name,col:cols[r.i],sc:r.sc,bump:r.bump}))].sort((a,b)=>b.sc-a.sc);
       const cw=WD?Math.min(140,OX-24):Math.min(96,(W-16)/4),cy0=by-46;x.textBaseline='middle';all.forEach((p,k)=>{const cx=WD?OX+CS*N+OX/2:W/2+(1.5-k)*cw,cy=WD?OY+CS*N/2+(k-1.5)*40:cy0;x.fillStyle=p.me?'#ffffff33':'#ffffff18';x.beginPath();x.roundRect(cx-cw/2+3,cy-14,cw-6,28,10);x.fill();if(p.me){x.strokeStyle='#ffd23f';x.lineWidth=2;x.stroke()}
        if(false){const fl=.6+.4*Math.sin(performance.now()/70+(p.i||0));x.save();x.shadowColor='#ff6a00';x.shadowBlur=10+6*fl;x.strokeStyle=`rgba(255,${120+80*fl|0},0,.95)`;x.lineWidth=2.5;x.beginPath();x.arc(cx+cw/2-17,cy+1,12,0,7);x.stroke();x.restore()}mhead(x,cx+cw/2-17,cy+1,8.5,p.col,p.me?null:BEQ[p.i]);x.fillStyle='#fff';x.font=`700 ${Math.round(Math.min(14,cw/6.5))}px GalG,GalSans,sans-serif`;x.textAlign='right';x.fillText(p.nm,cx+cw/2-30,cy);
        x.textAlign='left';x.fillStyle=p.bump>0?'#7dff9a':'#ffd23f';x.font=`900 ${Math.round(Math.min(16,cw/5.5)*(1+p.bump*.3))}px GalG,GalSans,sans-serif`;x.fillText(p.sc,cx-cw/2+10,cy)});x.textBaseline='alphabetic';

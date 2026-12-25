@@ -1,13 +1,13 @@
 /* mini-game "cats": play() moved out of index.html (split 2026-12). Shared core names come from window.__KX. */
 (()=>{const __K=window.__KX;const {shuffle,gearSVG,CATS_FAST_SUN,CATS_FAST,FX,SFX}=__K;
-window.__GP['cats']=function(c){
-    let SG=null;const FY={};for(const k of['burst','ring','sparks','boom','text','stars','confetti','smoke'])FY[k]=(...a)=>SG&&SG.ok?SG.fx[k](...a):FX[k]&&FX[k](...a);FY.flash=(...a)=>FX.flash(...a);FY.shake=(a=.5,el)=>{if(!(SG&&SG.ok))return FX.shake(a,el);if(window.STG&&STG().vib&&navigator.vibrate&&a>=.3)try{navigator.vibrate(Math.round(15+a*45))}catch(e){}SG.shake(a)};
+window.__GP['cats']=function(c){const __K=c.KX||window.__KX,VW=c.view||null;const {SFX}=__K;
+    let SG=null;const FY={};for(const k of['burst','ring','sparks','boom','text','stars','confetti','smoke'])FY[k]=(...a)=>SG&&SG.ok?SG.fx[k](...a):FX[k]&&FX[k](...a);FY.flash=(...a)=>FX.flash(...a);FY.shake=(a=.5,el)=>{if(!(SG&&SG.ok))return FX.shake(a,el);if(window.STG&&STG().vib&&navigator.vibrate&&a>=.3)try{navigator.vibrate(Math.round(15+a*45))}catch(e){}SG.shake(a)};c.tap(FY);
     const LIMIT=c.sun?120:60;/* user 2026-12-10: normal 1 minute, sun 2 minutes (were 120/180) */
     const N=c.sun?8:6,PAL=['#ffad5c','#6fa8ff','#7ad98b','#ffe066','#ff9ec4','#b9a6ff','#9ee6e0','#d8c3a5'];
     const solve=(reg,limit)=>{let cnt=0,sol=null;const col=Array(N).fill(false),used=Array(N).fill(false),p=[];
      const go=r=>{if(cnt>=limit)return;if(r===N){cnt++;sol=p.slice();return}
       for(let k=0;k<N;k++){if(col[k]||used[reg[r][k]]||(r&&Math.abs(p[r-1]-k)<2))continue;col[k]=used[reg[r][k]]=true;p.push(k);go(r+1);p.pop();col[k]=used[reg[r][k]]=false}};go(0);return{cnt,sol}};
-    let reg,sol;
+    let reg,sol;if(VW){reg=VW.init.reg;sol=VW.init.sol}
     for(let tries=0;tries<3000&&!sol;tries++){
      let perm=null;for(let k=0;k<200&&!perm;k++){const q=shuffle([...Array(N).keys()]);if(q.every((v,i)=>!i||Math.abs(v-q[i-1])>1))perm=q}
      if(!perm)continue;
@@ -17,7 +17,7 @@ window.__GP['cats']=function(c){
       const nb=shuffle([[r+1,k],[r-1,k],[r,k+1],[r,k-1]]).filter(([a,b])=>a>=0&&b>=0&&a<N&&b<N&&reg[a][b]<0);
       if(!nb.length){front.splice(i,1);continue}const[a,b]=nb[0];reg[a][b]=reg[r][k];front.push([a,b]);left--}
      const res=solve(reg,2);if(res.cnt===1)sol=res.sol}
-    const pal=shuffle(PAL).slice(0,N);
+    const pal=VW?VW.init.pal:shuffle(PAL).slice(0,N);
     const CAT='<svg viewBox="0 0 40 40"><circle cx="7" cy="20" r="5" fill="#7a4a24"/><circle cx="7" cy="20" r="2.5" fill="#e8b98a"/><circle cx="33" cy="20" r="5" fill="#7a4a24"/><circle cx="33" cy="20" r="2.5" fill="#e8b98a"/><circle class="face" cx="20" cy="21" r="13" fill="#7a4a24"/><circle cx="20" cy="21" r="13" fill="url(#mkShade)"/><path d="M11 20q2-8 9-4q7-4 9 4q2 12-9 12q-11 0-9-12z" fill="url(#mkFace)"/><ellipse cx="16" cy="20" rx="2.6" ry="3" fill="#fff"/><ellipse cx="24" cy="20" rx="2.6" ry="3" fill="#fff"/><circle cx="16.4" cy="20.4" r="1.7" fill="#1d2340"/><circle cx="24.4" cy="20.4" r="1.7" fill="#1d2340"/><circle cx="17" cy="19.6" r=".6" fill="#fff"/><circle cx="25" cy="19.6" r=".6" fill="#fff"/><ellipse cx="13.5" cy="25" rx="2" ry="1.2" fill="#ff8a8a" opacity=".4"/><ellipse cx="26.5" cy="25" rx="2" ry="1.2" fill="#ff8a8a" opacity=".4"/><path d="M16 26q4 3 8 0" stroke="#1d2340" stroke-width="1.4" fill="none" stroke-linecap="round"/><g transform="translate(20 26) scale(.5)">'+gearSVG(false)+'</g></svg>';
     const X='<svg viewBox="0 0 40 40"><path d="M13 13l14 14M27 13L13 27" stroke="#1d2340" stroke-width="3.5" stroke-linecap="round" opacity=".55"/></svg>';
     const st=Array.from({length:N},()=>Array(N).fill(0)); // 0 empty, 1 X, 2 cat
@@ -96,5 +96,10 @@ window.__GP['cats']=function(c){
      Q.parts();Q.texts()});
     const gTick=()=>{if(!c.alive()){if(SG)SG.free();return}if(gN++%12===0){gW=A.clientWidth;gH=A.clientHeight;gB=gRect()}const now=performance.now();gBusy=Math.max(0,gBusy-(now-gLast)/1000);gLast=now;/* a quiet board is drawn every second frame only */if(!gBusy&&(gOdd^=1)){requestAnimationFrame(gTick);return}if(gW>0&&gB&&gB.s>20&&!(gOn()&&gDraw())){gCss(0);setTimeout(()=>requestAnimationFrame(gTick),300);return}if(gW>0)gCss(1);requestAnimationFrame(gTick)};
     if(SG)requestAnimationFrame(gTick);
-    if(c.tut)c.tut.ev('board',{cells,reg,N,sol});check();tick()};
+    if(c.tut)c.tut.ev('board',{cells,reg,N,sol});
+    /* watching: the board once, then one digit for each square */
+    if(c.share)c.share(()=>({s:st.map(r=>r.join('')).join(''),b:cells.flatMap((e,i)=>e.classList.contains('bad')?[i]:[]),w:won?1:0}),()=>({reg,sol,pal,g:gRect()}));
+    if(VW){let ls='',lb='';VW.map=(x,y)=>{const g=VW.init.g,q=gRect();return[(x-g.x)/g.s*q.s+q.x,(y-g.y)/g.s*q.s+q.y]};
+     const vA=()=>{if(!c.alive())return;const{a}=VW.step();if(a.s!==ls){ls=a.s;for(let i=0;i<N*N;i++){const r=Math.floor(i/N),k=i%N,v=+ls[i];if(st[r][k]!==v){st[r][k]=v;cells[i].innerHTML=v===2?CAT:v===1?X:''}}}const b=a.b.join();if(b!==lb){lb=b;cells.forEach((e,i)=>e.classList.toggle('bad',a.b.includes(i)))}won=!!a.w;requestAnimationFrame(vA)};vA();return}
+    check();tick()};
 })();

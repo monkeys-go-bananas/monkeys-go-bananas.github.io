@@ -1,6 +1,6 @@
 /* mini-game "balloons": play() moved out of index.html (split 2026-12). Shared core names come from window.__KX. */
 (()=>{const __K=window.__KX;const {rnd,KIND,state,monkeySVG,SFX,FX,COLORS}=__K;
-window.__GP['balloons']=function(c){let SG=null;const FY={};for(const k of['burst','ring','sparks','boom','text','stars','confetti','smoke'])FY[k]=(...a)=>SG&&SG.ok?SG.fx[k](...a):FX[k]&&FX[k](...a);FY.flash=(...a)=>FX.flash(...a);FY.shake=(a=.5,el)=>{if(!(SG&&SG.ok))return FX.shake(a,el);if(window.STG&&STG().vib&&navigator.vibrate&&a>=.3)try{navigator.vibrate(Math.round(15+a*45))}catch(e){}SG.shake(a)};let n=10,bomb=null,bombs=[],ended=false;const A=c.arena,SUN=!!c.sun;
+window.__GP['balloons']=function(c){const __K=c.KX||window.__KX,VW=c.view||null;const {state,SFX}=__K;let SG=null;const FY={};for(const k of['burst','ring','sparks','boom','text','stars','confetti','smoke'])FY[k]=(...a)=>SG&&SG.ok?SG.fx[k](...a):FX[k]&&FX[k](...a);FY.flash=(...a)=>FX.flash(...a);FY.shake=(a=.5,el)=>{if(!(SG&&SG.ok))return FX.shake(a,el);if(window.STG&&STG().vib&&navigator.vibrate&&a>=.3)try{navigator.vibrate(Math.round(15+a*45))}catch(e){}SG.shake(a)};c.tap(FY);let n=10,bomb=null,bombs=[],ended=false;const A=c.arena,SUN=!!c.sun;
     // sun version (user): balloon and bombs fly fast and bounce off the walls; 2 moving bombs for every balloon
     let ammo=10,score=0,cur=null,hud=null;/* wide (user 2026-12-21): 5 columns; the balloon and the bombs never share a column */let colB=-1,colU=[];const colX=()=>{const fr=colU.length>=5?[0,1,2,3,4]:[0,1,2,3,4].filter(q=>!colU.includes(q)),ci=fr[Math.floor(Math.random()*fr.length)];colU.push(ci);return Math.max(4,Math.min(A.clientWidth-80,(ci+.5)*A.clientWidth/5-38+rnd(-12,12)))};const movers=[];const mv=b=>{const a=rnd(0,Math.PI*2),sp=rnd(320,440);movers.push({b,x:parseFloat(b.style.left),y:parseFloat(b.style.top),vx:Math.cos(a)*sp,vy:Math.sin(a)*sp})};
     if(SUN){let last=performance.now();const tick=now=>{if(!c.alive())return;const dt=Math.min(.034,(now-last)/1000);last=now;
@@ -52,7 +52,7 @@ window.__GP['balloons']=function(c){let SG=null;const FY={};for(const k of['burs
       <path class="gunL" d="M-18 22Q-14 6 18 -2" stroke="${F}" stroke-width="7" fill="none" stroke-linecap="round"/><path class="gunRA" d="M18 22Q24 14 24 6" stroke="${F}" stroke-width="7" fill="none" stroke-linecap="round"/>
       ${mk}</g></svg>`})();A.appendChild(gun);
     const gunA=gun.querySelector('.gunA'),gunF=gun.querySelector('.gunF');
-    const fire=(tx,ty)=>{const ar=A.getBoundingClientRect(),gr=gun.getBoundingClientRect(),k=gr.height/172,px=gr.left-ar.left+(37+60)*k,py=gr.top-ar.top+(12+95)*k;
+    const fire=(tx,ty)=>{c.ev('fire',Math.round(tx),Math.round(ty));const ar=A.getBoundingClientRect(),gr=gun.getBoundingClientRect(),k=gr.height/172,px=gr.left-ar.left+(37+60)*k,py=gr.top-ar.top+(12+95)*k;
      let an=Math.atan2(tx-px,-(ty-py));an=Math.max(-1.35,Math.min(1.35,an));gunA.setAttribute('transform',`rotate(${(an*180/Math.PI).toFixed(1)})`);{const hx=37+Math.sin(an)*14,hy=12-Math.cos(an)*14,h2x=37+Math.sin(an)*30,h2y=12-Math.cos(an)*30;gun.querySelector('.gunRA').setAttribute('d',`M18 22Q26 12 ${hx.toFixed(1)} ${hy.toFixed(1)}`);gun.querySelector('.gunL').setAttribute('d',`M-18 22Q-14 6 ${h2x.toFixed(1)} ${h2y.toFixed(1)}`)}
      const L=72*k,mx=px+Math.sin(an)*L,my=py-Math.cos(an)*L;gunF.setAttribute('opacity',1);setTimeout(()=>gunF.setAttribute('opacity',0),70);SFX.gun&&SFX.gun();
      if(gOn()){gShot(mx,my,tx,ty,an,px+Math.sin(an)*L*.45,py-Math.cos(an)*L*.45,an>0?-1:1);return}
@@ -79,7 +79,7 @@ window.__GP['balloons']=function(c){let SG=null;const FY={};for(const k of['burs
      <circle cx="20" cy="48" r="5" fill="#ff7aa8" opacity=".5"/><circle cx="56" cy="48" r="5" fill="#ff7aa8" opacity=".5"/>${FACES[Math.floor(Math.random()*FACES.length)]}</svg>`;
     /* user 2026-12-16: no shooting before the countdown ends (taps on the 3-2-1 screen wasted shots / hit bombs); short grace after it */let rdT=0;const cdOn=()=>!!(A.querySelector('.gcd')||document.querySelector('#match .gcd'));const rdy=()=>!cdOn()&&rdT>0&&performance.now()-rdT>150;{const w=()=>{if(!c.alive())return;if(!cdOn()){rdT=performance.now();return}setTimeout(w,50)};setTimeout(w,300)}const at=(e)=>{const r=A.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
     const fx=(cls,html,x,y,ms)=>{const d=document.createElement('div');d.className=cls;d.style.left=x+'px';d.style.top=y+'px';d.innerHTML=html;A.appendChild(d);setTimeout(()=>d.remove(),ms)};
-    const pop=(x,y,col)=>{if(gOn()){gPop(x,y,col);if(SUN&&col!=='#ff7a2f')FY.text(x,y-30,'+1',{c:'#fff'});return}const rays=Array.from({length:10},(_,i)=>`<path class="ray" d="M75 75l${(Math.cos(i*.628)*60).toFixed(1)} ${(Math.sin(i*.628)*60).toFixed(1)}" stroke="#fff" stroke-width="5" stroke-linecap="round" transform="rotate(0)"/>`).join('');
+    const pop=(x,y,col)=>{c.ev('pop',Math.round(x),Math.round(y),col);if(gOn()){gPop(x,y,col);if(SUN&&col!=='#ff7a2f')FY.text(x,y-30,'+1',{c:'#fff'});return}const rays=Array.from({length:10},(_,i)=>`<path class="ray" d="M75 75l${(Math.cos(i*.628)*60).toFixed(1)} ${(Math.sin(i*.628)*60).toFixed(1)}" stroke="#fff" stroke-width="5" stroke-linecap="round" transform="rotate(0)"/>`).join('');
      const bits=Array.from({length:8},(_,i)=>`<path class="bit" style="--dx:${(Math.cos(i*.785)*55).toFixed(0)}px;--dy:${(Math.sin(i*.785)*55+20).toFixed(0)}px" d="M71 71l8 2-3 7z" fill="${col}"/>`).join('');
      fx('pop',`<svg viewBox="0 0 150 150" overflow="visible">${rays}${bits}</svg>`,x,y,550);
      if(col==='#ff7a2f'){FY.boom(x,y,{r:90,sh:.7})}else{FY.burst(x,y,{n:16,c:[col,'#fff',col],sp:240,s:4.5,k:'rect'});FY.ring(x,y,{r:58,c:col});FY.stars(x,y,{n:4,sp:110});if(SUN)FY.text(x,y-30,'+1',{c:'#fff'})}};
@@ -110,6 +110,12 @@ window.__GP['balloons']=function(c){let SG=null;const FY={};for(const k of['burs
     /* user 2026-12-11 17:39: time limit for all the balloons, 10 s (sun 15 s), with the clock at the top; when it runs out the game ends with what you popped */
     const LIMIT=SUN?15:10,T0=performance.now();
     const timeUp=()=>{if(ended)return;if(SUN)return sunEnd();ended=true;bombs.forEach(q=>q.remove());if(cur)cur.remove();c.stop();SFX.boom&&SFX.boom();c.info(`נגמר הזמן! ${10-n}/10 בלונים`);c.after(1200,()=>c.done({to:true,n:10-n,t:LIMIT}))};
-    if(!c.tut){const tL=()=>{if(!c.alive()||ended)return;const el=(performance.now()-T0)/1000;c.left(LIMIT-el);if(el>=LIMIT){timeUp();return}requestAnimationFrame(tL)};requestAnimationFrame(tL)}
-    put()};
+    if(!c.tut&&!VW){const tL=()=>{if(!c.alive()||ended)return;const el=(performance.now()-T0)/1000;c.left(LIMIT-el);if(el>=LIMIT){timeUp();return}requestAnimationFrame(tL)};requestAnimationFrame(tL)}
+    /* watching: middle of every balloon and bomb in 1/2000 of the field */
+    let vid=0;if(c.share)c.share(()=>{const w=A.clientWidth||1,hh=A.clientHeight||1;return{a:ammo,b:[cur,...bombs].filter(b=>b&&b.isConnected).flatMap(b=>[b._i||(b._i=++vid),Math.round((parseFloat(b.style.left)+38)/w*2000),Math.round((parseFloat(b.style.top)+42)/hh*2000),b.col||0])}});
+    if(VW){const mB=new Map(),xy=(x,y)=>VW.map(x,y);let la=null;VW.on.fire=(x,y)=>{const p=xy(x,y);fire(p[0],p[1]);fx('mark',MARK,p[0],p[1],450)};VW.on.pop=(x,y,col)=>{const p=xy(x,y);if(gOn())gPop(p[0],p[1],col)};
+     const vA=()=>{if(!c.alive())return;const{a,b,u}=VW.step(),w=A.clientWidth,hh=A.clientHeight,old=new Set([cur,...bombs]);
+      const L=VW.merge(mB,a.b,b.b,4,u,(q,i)=>{const col=q[i+3],e=document.createElement('button');e.className='balloon';e.type='button';e.innerHTML=col?balloon(col):BOMB;if(col)e.col=col;A.insertBefore(e,gun);return{e}});cur=null;bombs=[];
+      for(const o of L){o.e.style.left=(o.x/2000*w-38).toFixed(1)+'px';o.e.style.top=(o.y/2000*hh-42).toFixed(1)+'px';if(o.e.col)cur=o.e;else bombs.push(o.e)}for(const e of old)if(e&&e!==cur&&!bombs.includes(e))e.remove();
+      if(SUN&&a.a!==la){la=ammo=a.a;drawHud()}requestAnimationFrame(vA)};vA()}else put()};
 })();
