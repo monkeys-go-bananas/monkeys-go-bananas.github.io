@@ -4308,12 +4308,12 @@ o=vec4(max(c,0.),1.);}`;
        Height = highest point of any resting log in the lane (any shape counts). Passing the goal line and holding it 3 s wins; then everyone climbs and is ranked by height */
     const MT=window.Matter,eng=MT.Engine.create();eng.gravity.y=1;eng.gravity.scale=.0016;eng.positionIterations=12;eng.velocityIterations=10;
     lanes.forEach(L=>{L.cat=1<<L.i;L.hold=0;L.drop=null;L.ground=MT.Bodies.rectangle(L.i*CW+CW/2,GROUND+30,PW,60,{isStatic:true,friction:1,frictionStatic:1.5,collisionFilter:{category:L.cat,mask:L.cat}});MT.Composite.add(eng.world,L.ground)});
-    const rest=b=>b!==undefined&&b.speed<.45&&Math.abs(b.angularVelocity)<.03;
+    const rest=b=>b!==undefined&&b.speed<.225&&Math.abs(b.angularVelocity)<.015;
     /* live party member (user 2026-12-11): a real player's lane shows their real tree */const gL=L=>{if(!L.i||!c.room||L.i>c.room.n)return null;const g=c.room.ghost(L.i);return g&&g.age<4000&&g.s?g:null};
-    const hOf=L=>{if(L.fin!=null)return L.fin;if(L.gv)return L.gv.h||0;let m=0;for(const b of L.stack)if(b!==L.drop||(t-b.t0>.3&&b.velocity.y<1.5))m=Math.max(m,GROUND-b.bounds.min.y);return m} /* user 2026-12-11: a wobbling tree still counts, only the log that is still falling does not */,score=L=>Math.round(hOf(L)/LH*10)/10;
+    const hOf=L=>{if(L.fin!=null)return L.fin;if(L.gv)return L.gv.h||0;let m=0;for(const b of L.stack)if(b!==L.drop||(t-b.t0>.3&&b.velocity.y<.75))m=Math.max(m,GROUND-b.bounds.min.y);return m} /* user 2026-12-11: a wobbling tree still counts, only the log that is still falling does not */,score=L=>Math.round(hOf(L)/LH*10)/10;
     const topLog=L=>{if(L.gv)return L.gv.tx!=null?{x:L.gv.tx+DX,y:GROUND-(L.gv.h||0)}:null;let tb=null;for(const b of L.stack)if(b!==L.drop&&(!tb||b.bounds.min.y<tb.bounds.min.y))tb=b;return tb?{x:tb.position.x-L.i*CW,y:tb.bounds.min.y}:null};
     const spawn=L=>{const ty=SUN?TYPES[Math.floor(Math.random()*TYPES.length)]:TYPES[0];/* user 2026-12-11: logs fall from lower down = slide 110 above the tree top (was always at y 80) */L.cur={x:-ty.w/2,w:ty.w,h:ty.h,c:ty.c,birch:ty.birch,dir:1,in:false,y:Math.max(SLY,GROUND-hOf(L)-110),v:130+8*L.stack.length};
-     const top=topLog(L);L.react=rnd(.6,1.6);L.aim=(top?top.x:CW/2)+(Math.random()+Math.random()+Math.random()-1.5)*L.sd*1.4};
+     const top=topLog(L);L.react=rnd(1,2.8);L.aim=(top?top.x:CW/2)+(Math.random()+Math.random()+Math.random()-1.5)*L.sd*1.4};
     const drop=L=>{if(ended||!L.cur||!L.cur.in)return;const g=L.cur;L.cur=null;
      const b=MT.Bodies.rectangle(L.i*CW+g.x,g.y,g.w,g.h,{friction:1,frictionStatic:7.5,frictionAir:.023,restitution:0,density:.002,slop:.02/* user 2026-12-18: stickier logs, tall towers slid apart; 12-19 a bit more: static 4->6, air .015->.02; 12-21 a tiny bit more: 6->7.5, .02->.023 */,chamfer:{radius:Math.min(3,g.h/4)},collisionFilter:{category:L.cat,mask:L.cat}});
      b.g={w:g.w,h:g.h,c:g.c,birch:g.birch};b.t0=t;b.px=topLog(L);MT.Composite.add(eng.world,b);L.stack.push(b);L.drop=b;if(!L.i)SFX.whoosh&&SFX.whoosh()};
@@ -4363,7 +4363,7 @@ o=vec4(max(c,0.),1.);}`;
       /* logs */
       if(L.gv){for(const q of L.gv.s||[])gLog({w:q[3],h:q[4],c:q[5],birch:q[6]},lx+q[0]+DX,q[1],q[2]);if(L.gv.c&&!ended){gLog({w:L.gv.c[2],h:L.gv.c[3],c:L.gv.c[4]},lx+L.gv.c[0]+DX,L.gv.c[1],0)}}
       else for(const b of L.stack){gLog(b.g,b.position.x,b.position.y,b.angle);if(b!==L.drop&&!gHit.has(b)){gHit.add(b);if(!CLF){const by=b.bounds.max.y;Q.puffs(b.position.x,by,mine?6:3,SUN?0xffd8b0:0xcfc4e8,10,{lit:.6,a:.5});for(let k=0;k<(mine?8:3);k++)Q.add({k:'chunk',x:b.position.x+Q.rn(-b.g.w/2,b.g.w/2),y:by,vx:Q.rn(-90,90),vy:Q.rn(-130,-30),g:520,s:Q.rn(2.5,5),d:.6,c:0xc98a4a,r:Math.random()*6,vr:Q.rn(-8,8)})}}}
-      if(L.drop&&!CLF&&mine){const b=L.drop;if(b.velocity.y>3)for(const s of[-1,1])Q.line(b.position.x+s*b.g.w*.4,b.position.y-10,b.position.x+s*b.g.w*.4,b.position.y-44,3,0xffffff,.28,1)}
+      if(L.drop&&!CLF&&mine){const b=L.drop;if(b.velocity.y>1.5)for(const s of[-1,1])Q.line(b.position.x+s*b.g.w*.4,b.position.y-10,b.position.x+s*b.g.w*.4,b.position.y-44,3,0xffffff,.28,1)}
       if(L.cur&&!L.gv){const u=L.cur,X=lx+u.x;if(u.x>-u.w/2+4){if(mine){Q.spr('glow',X,u.y,u.w*1.9,64,0,0xffe27a,.32,1);Q.grad(X-u.w/2,u.y+u.h/2,u.w,GROUND-u.y,0xfff0c0,0x000000,.10,1)}
         /* a small cloud-white hoist holds the log until it is let go */
         Q.line(X-u.w*.28,u.y-u.h/2,X,u.y-u.h/2-14,1.6,0xe8dcc0,.9);Q.line(X+u.w*.28,u.y-u.h/2,X,u.y-u.h/2-14,1.6,0xe8dcc0,.9);Q.spr('disc',X,u.y-u.h/2-15,6,6,0,0xffd23f,1);gLog(u,X,u.y,0)}}
@@ -4379,7 +4379,7 @@ o=vec4(max(c,0.),1.);}`;
      const mc=GFX.hex(lanes[0].col);Q.grad(0,0,CW,4,mc,mc);Q.grad(0,H-4,CW,4,mc,mc);Q.grad(0,0,4,H,mc,mc);Q.grad(CW-4,0,4,H,mc,mc);Q.texts()});
     const frame=now=>{if(!c.alive()){removeEventListener('keydown',kd);if(SG)SG.free();return}const dt=Math.min(.034,(now-last)/1000);last=now;if(A.clientWidth!==AW||A.clientHeight!==AH)fit();
      if(c.tut&&!c.tutB){c.tutB=1;c.tut.ev('begin',{mine:W2(CW/2,GROUND-90)})}
-     t+=dt;const CL=c.clk(dt);if(!ended)for(const L of lanes)L.gv=gL(L);if(!ended){for(let k=0;k<2;k++)MT.Engine.update(eng,dt*500);
+     t+=dt;const CL=c.clk(dt);if(!ended)for(const L of lanes)L.gv=gL(L);if(!ended){/* user 2026-12-25: the same small steps at 30 and 60 frames a second, or towers slide apart on phones */{const K=Math.max(1,Math.min(10,Math.round(dt*240)));for(let k=0;k<K;k++)MT.Engine.update(eng,dt*1000/K)}
       for(const L of lanes){L.stack=L.stack.filter(b=>{if(b.position.y>H+80){MT.Composite.remove(eng.world,b);if(L.drop===b){L.drop=null;L.wait=.5}if(!L.i&&!ended){SFX.boom&&SFX.boom()}return false}return true});
        /* goal: the tower has to stay above the line 3 s */
        if(hOf(L)>=GOAL-.01&&!(c.room&&L.i&&(L.i<=c.room.n||!c.room.host))){L.hold+=dt;if(L.hold>=3){finish(L.i);break}}else L.hold=0}}
