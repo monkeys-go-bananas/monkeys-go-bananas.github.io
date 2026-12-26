@@ -49,6 +49,7 @@ body.trOn .rotP,body.trOn .rotL{display:none!important}
 @media (max-height:520px){.trPanel{bottom:104px;width:min(760px,98vw);flex-wrap:nowrap}.trTab{min-width:0;padding:5px 6px 6px}.trS{max-height:54px}.trSl{grid-template-columns:repeat(4,minmax(0,54px));justify-content:center}.trMsgs{height:40px}.trHint{top:42px}}
 `;
 const svgImg=(html,cache,key)=>{let o=cache.get(key);if(o)return o.ok?o.im:null;o={ok:0,im:new Image()};cache.set(key,o);
+ {const m=/href="(img\/emo\/[^"]+)"/.exec(html||'');if(m){o.im.onload=()=>{o.ok=1};o.im.src=m[1];return null}}
  let s=String(html||'').trim();if(!/xmlns=/.test(s))s=s.replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"');s=s.replace(/class="[^"]*"/,'');
  o.im.onload=()=>{o.ok=1};o.im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);return null};
 
