@@ -254,7 +254,8 @@ const P=G.P={
 /* the real monkey: kind, skin and everything it wears, as one picture. o: i slot, eq, x,y feet, K size, yaw, w step pose, rot, a, lit, fx mirror, dn=1 my monkey (victory dance), H box height for the dance */
 const PK=G.PK={orangutan:.78,gelada:.86,gorilla:.88,snowmac:.9,howler:.93,proboscis:.94,chimp:.96,mandrill:.96,goldsnub:.96,uakari:.97};
 G.im=(eq,yaw,w=0)=>window.rotImg&&(rotImg(eq||{},null,yaw,0,1,w,1)||rotImg(eq||{},null,yaw,0,1,0,1))||null;
-G.mon=(S,o)=>{const k=o.K*(PK[(o.eq||{}).kind]||1),m=S.monkey(G.im(o.eq,o.yaw==null?90:o.yaw,o.w||0),o.i,k*(o.res||1)),r=o.rot||0;let X=o.x,Y=o.y;if(o.piv){X-=o.piv*k*Math.sin(r);Y+=o.piv*k*Math.cos(r)}
+/* sm = the simple small monkey (games/mini.js) */G.sim=(eq,yaw,w=0)=>window.MINI?MINI.rot(eq||{},null,yaw,0,1,w,1)||MINI.rot(eq||{},null,yaw,0,1,0,1):G.im(eq,yaw,w);
+G.mon=(S,o)=>{const k=o.K*(PK[(o.eq||{}).kind]||1),m=S.monkey((o.sm?G.sim:G.im)(o.eq,o.yaw==null?90:o.yaw,o.w||0),o.i,k*(o.res||1)),r=o.rot||0;let X=o.x,Y=o.y;if(o.piv){X-=o.piv*k*Math.sin(r);Y+=o.piv*k*Math.cos(r)}
  S.xf=o.dn&&window.DNC&&window.DNCT?DNCT(X,Y,o.H||140*k):null;if(m)S.put(o.air?{...m,h:m.h*.966,V:m.v+(m.V-m.v)*.966}:m,X,Y+2*k,k*(o.fx||1),k*(o.fy||1),r,o.a==null?1:o.a,o.lit==null?.4:o.lit,o.fl||0);else{S.spr('disc',X,Y-40*k,50*k,66*k,0,0x7a4a24,o.a||1);S.spr('disc',X,Y-92*k,62*k,58*k,0,0x7a4a24,o.a||1);S.spr('disc',X,Y-88*k,42*k,38*k,0,0xe8b98a,o.a||1)}S.xf=null;return k};
 /* the same on a 2D context (fallback drawing not needed; used for pictures baked once) */
 /* the fur (or skin) colour of a monkey, read from its own picture */

@@ -1,6 +1,6 @@
 /* mini-game "match3": play() moved out of index.html (split 2026-12). Shared core names come from window.__KX. */
 (()=>{const __K=window.__KX;const {PLAYERS,ITEMS,pinfo,rnd,toLocal,SFX,FX,mhead}=__K;
-window.__GP['match3']=function(c){const __K=c.KX||window.__KX,VW=c.view||null;const {SFX,mhead}=__K;
+window.__GP['match3']=function(c){const __K=c.KX||window.__KX,VW=c.view||null;const {SFX,mhead:mhead0}=__K,mhead=(x,X,Y,R,f,e,n)=>window.MINI&&MINI.head(x,X,Y,R,f,e==null?__K.state.eq:e,n)||mhead0(x,X,Y,R,f,e,n);/* small monkeys are simple (games/mini.js) */
     // original fruit match-3 in the monkey world (user 2026-12-09): 8x8 board, 6 fruits (my picks), 10 moves (user)
     const cols=c.cols||PLAYERS.map(p=>p.color);
     // rivals' live scores (user): each bot makes its moves every 2.5-4.5 s and reaches its drawn final score
@@ -51,6 +51,19 @@ window.__GP['match3']=function(c){const __K=c.KX||window.__KX,VW=c.view||null;co
      if(q[0]>=0&&q[0]<N&&q[1]>=0&&q[1]<N)trySwap(p,q)};
     cv.onpointerup=cv.onpointercancel=()=>{down=null};
     // after a good swap: pop, drop, refill, repeat while new rows appear (chains score more)
+    const JP=(b,I='#1d1230')=>({el:(x,y,rx,ry,f,w=0,s=I,r=0)=>{b.beginPath();b.ellipse(x,y,rx,ry,r,0,6.2832);if(f){b.fillStyle=f;b.fill()}if(w){b.strokeStyle=s;b.lineWidth=w;b.stroke()}},ph:(d,f,w=0,s=I)=>{const p=new Path2D(d);if(f){b.fillStyle=f;b.fill(p)}if(w){b.strokeStyle=s;b.lineWidth=w;b.stroke(p)}}});
+    /* the greedy fruit (Shelly 2026-12-26): now and then the middle fruit of a row swallows its neighbours, gets fat, burps and pops. It uses the .22 s in which the row disappears anyway, and the burp is drawn over the fruits that are already falling, so the game waits for nothing */
+    let gu=null,guN=2+Math.floor(Math.random()*2),guL=-9;const GUE=.78;
+    const guPick=(R,m,nk)=>{if(VW||c.tut||nk||gu||t-guL<5)return;const L=R.find(L=>L.length>=3&&L.every(id=>m.has(id)&&!g[Math.floor(id/N)][id%N].gold));if(!L||(--guN>0&&L.length<5))return;guN=2+Math.floor(Math.random()*3);guL=t;const at=L[L.length>>1],r=Math.floor(at/N),cc=at%N;gu={k:g[r][cc].k,x:OX+(cc+.5)*CS,y:OY+(r+.5)*CS,t:0,b:0,S:new Set(L.map(id=>g[Math.floor(id/N)][id%N])),n:L.length}};
+    const guTick=dt=>{if(!gu)return;gu.t+=dt;if(gu.t>.36&&!gu.b){gu.b=1;FY.ring(gu.x,gu.y,{r:CS*1.7,c:'#c8f59a',lw:5,d:.3})}if(gu.t>=GUE){FY.burst(gu.x,gu.y,{n:16,c:[COL[gu.k],'#fff',COL[gu.k]],sp:230,g:260});FY.ring(gu.x,gu.y,{r:CS*1.1,c:COL[gu.k],lw:6,d:.22});gu=null}};
+    /* neighbours slide into the mouth: moved place and size, or null for a fruit that is not in it */
+    const guIn=(o,px,py)=>{if(!gu||!gu.S.has(o))return null;const u=Math.min(1,gu.t/.2),e=u*u;return[px+(gu.x-px)*e,py+(gu.y-py)*e,1-e*.85]};
+    /* face on a fruit of radius 10: 0 a wide open mouth, 1 full cheeks, 2 the burp */
+    const guFace=(x,f)=>{const{el,ph}=JP(x);x.lineCap=x.lineJoin='round';for(const s of[-1,1]){el(s*3.300,-3.600,2.900,f===1?2.300:3.200,'#fff',.9);if(f===1)ph(`M${s*3.300-1.800} -3.600h3.600`,0,1.100);else el(s*3.300+(f?0:-s*.5),-3.200,1.300,1.400,'#1d1230')}
+     if(f===0){el(0,3.700,5.600,4.600,'#5a0818',1);ph('M-4.300 1q4.300 1.400 8.600 0l-.500 1.500q-3.800 1.200-7.600 0z','#fff');ph('M-3 6.500q3-2.600 6 0q-1.500 1.700-3 1.700t-3-1.700z','#ff5f86')}
+     else if(f===1){for(const s of[-1,1]){el(s*6.300,2.600,3.200,2.700,'#ffffff50',.9);el(s*6.300,3,1.700,1.200,'#ff5a7a90')}ph('M-2 3.600q2-1.600 4 0',0,1.100)}
+     else{el(0,3.400,3.300,3.700,'#5a0818',1);ph('M-1.800 5.600q1.800-1.600 3.600 0q-.8 1.200-1.800 1.200t-1.800-1.200z','#ff5f86');for(const s of[-1,1])ph(`M${s*5.500} .800q${s*2.500}-1 ${s*3.500} 1`,0,.8)}};
+    const guPose=()=>{const v=gu.t,f=v<.2?0:v<.36?1:2,z=v<.2?1+v*2.200:v<.36?1.440+(v-.2)*2.600:1.860+Math.sin(v*60)*.05-Math.max(0,v-.42)*.35,w=v<.2?.10*Math.sin(v*40):v<.36?.08*Math.sin(v*50):0;return[f,z*(1+w),z*(1-w)]};
     const clear=()=>{const R=runs(),m=new Set(R.flat());let golds=[];
      if(nuke){/* two golden fruits swapped together (user): the whole board blows up */nuke=false;for(let i=0;i<N*N;i++)m.add(i);if(window.unlockAch)unlockAch('match3_sun_nuke');msg={s:'💥 פיצוץ ענק!',life:1.5};SFX.boom&&SFX.boom();SFX.boom&&setTimeout(()=>SFX.boom(),120);flashT=.5}
      if(c.sun&&m.size){/* golden fruit (user): 4+ in a row, or a row of 3+ crossing a column of 3+ (L/T, 5 fruits); placed on the swapped cell if it is in the group */
@@ -67,11 +80,11 @@ window.__GP['match3']=function(c){const __K=c.KX||window.__KX,VW=c.view||null;co
      if(!m.size){chain=0;if(!hint()){msg={s:'אין מהלכים · מערבבים!',life:1.3};const ks=g.flat().map(o=>o.k);
        do{ks.sort(()=>Math.random()-.5);let i=0;for(let r=0;r<N;r++)for(let cc=0;cc<N;cc++)g[r][cc].k=ks[i++]}while(matches().size||!hint())}
       busy=false;return}
-     chain++;const pts=m.size;/* user: one point per fruit popped, no chain bonus */score+=pts;SFX.pop();if(chain>1)SFX.pluck(392+chain*90,.3);
-     {let ax=0,ay=0;for(const id of m){ax+=id%N;ay+=Math.floor(id/N)}ax=OX+(ax/m.size+.5)*CS;ay=OY+(ay/m.size+.5)*CS;FY.text(ax,ay,'+'+pts,{c:chain>1?'#7dff9a':'#fff',sz:Math.min(40,22+pts*2)});if(chain>1)FY.text(W/2,WD?OY+CS*N/2-CS:OY-70,`שרשרת ×${chain}!`,{c:'#ffd23f',sz:28});if(m.size>=N*N*.6){FY.boom(W/2,OY+CS*N/2,{r:CS*N*.7,sh:1})}else if(m.size>=5)FY.shake(.3)}
+     guPick(R,m,m.size>=N*N*.6);const guY=gu&&gu.t===0?CS*1.5:0;chain++;const pts=m.size;/* user: one point per fruit popped, no chain bonus */score+=pts;SFX.pop();if(chain>1)SFX.pluck(392+chain*90,.3);
+     {let ax=0,ay=0;for(const id of m){ax+=id%N;ay+=Math.floor(id/N)}ax=OX+(ax/m.size+.5)*CS;ay=OY+(ay/m.size+.5)*CS;FY.text(ax,ay-guY,'+'+pts,{c:chain>1?'#7dff9a':'#fff',sz:Math.min(40,22+pts*2)});if(chain>1)FY.text(W/2,WD?OY+CS*N/2-CS:OY-70,`שרשרת ×${chain}!`,{c:'#ffd23f',sz:28});if(m.size>=N*N*.6){FY.boom(W/2,OY+CS*N/2,{r:CS*N*.7,sh:1})}else if(m.size>=5)FY.shake(.3)}
      let sx=0,sy=0;for(const id of m){const r=Math.floor(id/N),cc=id%N;g[r][cc].pop=.001;sx+=cc;sy+=r;FY.sparks(OX+(cc+.5)*CS,OY+(r+.5)*CS,{n:3,c:['#fff',COL[g[r][cc].k]],sp:200});
       for(let i=0;i<6;i++){const a=Math.random()*7;fx.push({x:OX+(cc+.5)*CS,y:OY+(r+.5)*CS,vx:Math.cos(a)*rnd(60,200),vy:Math.sin(a)*rnd(60,200)-60,col:COL[g[r][cc].k],life:.6})}}
-     fx.push({txt:'+'+pts,x:OX+(sx/m.size+.5)*CS,y:OY+(sy/m.size+.5)*CS,vx:0,vy:-50,life:1,col:'#ffd23f'});
+     fx.push({txt:'+'+pts,x:OX+(sx/m.size+.5)*CS,y:OY+(sy/m.size+.5)*CS-guY,vx:0,vy:-50,life:1,col:'#ffd23f'});
      popT=.22};
     let popT=0,flashT=0;
     const drop=()=>{for(let cc=0;cc<N;cc++){const col=[];for(let r=N-1;r>=0;r--)if(!g[r][cc].pop)col.push(g[r][cc]);let miss=N-col.length;
@@ -124,13 +137,14 @@ window.__GP['match3']=function(c){const __K=c.KX||window.__KX,VW=c.view||null;co
       if(py<OY-CS*.45)continue;let sc=1+up,a=1;if(o.pop){const u=Math.min(1,o.pop/.22);sc=(1+.35*Math.sin(u*2.4))*(1-u*u);a=1}const me=sel&&sel[0]===r&&sel[1]===cc;
       /* landing squash */if(o.y<r)o.gf=1;else if(o.gf){o.gf=0;o.gl=.22}let sq=0;if(o.gl>0){o.gl-=dt;sq=Math.sin(o.gl/.22*3.14)*.13}
       if(me){sc=1.14+Math.sin(TT*10)*.05;Q.spr('px',OX+(cc+.5)*CS,OY+(r+.5)*CS,CS-4,CS-4,0,0xffd23f,.38);Q.spr('glow',px,py,CS*2.2,CS*2.2,0,0xffe27a,.8,1)}
-      const al=Math.max(0,Math.min(1,(py-(OY-CS*.45))/(CS*.45)));if(sc>.02)L.push([o,px,py,sc,sq,me,al])}
+      const al=Math.max(0,Math.min(1,(py-(OY-CS*.45))/(CS*.45)));const gi=guIn(o,px,py);if(gi){if(Math.abs(px-gu.x)+Math.abs(py-gu.y)<2)continue;[px,py,sc]=gi}if(sc>.02)L.push([o,px,py,sc,sq,me,al])}
      for(const[o,px,py,sc,sq,me,al]of L)Q.spr('soft',px,py+R*.72,R*1.9*sc,R*.7*sc,0,0,.42*al);
      for(const[o,px,py,sc,sq,me,al]of L){if(o.gold){const pu=.5+.5*Math.sin(TT*4+px);Q.spr('glow',px,py,CS*2*sc,CS*2*sc,0,0xffc020,.75+.25*pu,1);Q.spr('disc',px,py,CS*.98*sc,CS*.98*sc,0,0xffd23f,.92);Q.spr('ring',px,py,CS*1.06*sc,CS*1.06*sc,0,0xfff6c0,1)}
-      const tilt=me?Math.sin(TT*9)*.12:0;Q.put(pics[o.k],px,py+R*sq*.7,sc*(1+sq),sc*(1-sq),tilt,al,.35);if(o.pop)Q.put(pics[o.k],px,py,sc,sc,0,Math.min(1,o.pop*9),.35,0,0xffffff,1);
+      const tilt=me?Math.sin(TT*9)*.12:0;Q.put(pics[o.k],px,py+R*sq*.7,sc*(1+sq),sc*(1-sq),tilt,al,.35);if(o.pop&&!(gu&&gu.S.has(o)))Q.put(pics[o.k],px,py,sc,sc,0,Math.min(1,o.pop*9),.35,0,0xffffff,1);
       if(o.gold)for(let i=0;i<3;i++){const a=TT*2.2+i*2.094;Q.spr('star',px+Math.cos(a)*CS*.46*sc,py+Math.sin(a)*CS*.46*sc,11,11,TT*4,0xffffff,1,1)}}
      for(const f of fx)if(!f.txt&&!f.gs){f.gs=1;if(!CLF||Math.random()<.4)Q.add({k:Math.random()<.5?'disc':'glow',x:f.x,y:f.y,vx:f.vx*1.25,vy:f.vy*1.2,g:520,s:Q.rn(5,11),s1:2,d:Q.rn(.4,.7),c:GFX.hex(f.col),a:1})}
-     if(popT>0&&!gE){gE=1;for(let r=0;r<N;r++)for(let k=0;k<N;k++){const o=g[r][k];if(o.pop){const X=OX+(k+.5)*CS,Y=OY+(r+.5)*CS,cl=GFX.hex(COL[o.k]);Q.ring(X,Y,CS*.9,cl,.32);Q.flash(X,Y,CS*2.4,cl,.5,.26);if(o.gold){Q.flash(X,Y,CS*7,0xffd060,.9,.4);Q.ring(X,Y,CS*3.4,0xffe27a,.5)}}}}else if(popT<=0)gE=0;
+     if(gu){const[f,zx,zy]=guPose();Q.spr('soft',gu.x,gu.y+R*.8*zy,R*2.2*zx,R*.9,0,0,.5);Q.put(gb('guB'+gu.k,R*5,R*5,R*2.5,R*2.5,b=>gFruit(b,gu.k,R*2)),gu.x,gu.y,zx/2,zy/2,0,1,.35);Q.put(gb('guF'+f,R*5,R*5,R*2.5,R*2.5,b=>{b.scale(R*.2,R*.2);guFace(b,f)}),gu.x,gu.y,zx/2,zy/2,0,1,.35)}
+     if(popT>0&&!gE){gE=1;for(let r=0;r<N;r++)for(let k=0;k<N;k++){const o=g[r][k];if(o.pop&&!(gu&&gu.S.has(o))){const X=OX+(k+.5)*CS,Y=OY+(r+.5)*CS,cl=GFX.hex(COL[o.k]);Q.ring(X,Y,CS*.9,cl,.32);Q.flash(X,Y,CS*2.4,cl,.5,.26);if(o.gold){Q.flash(X,Y,CS*7,0xffd060,.9,.4);Q.ring(X,Y,CS*3.4,0xffe27a,.5)}}}}else if(popT<=0)gE=0;
      if(flashT>0){Q.spr('glow',W/2,OY+s/2,s*3,s*3,0,0xffd070,flashT*1.4,1)}
      if(!CLF&&Math.random()<dt*2)Q.add({k:'glow',l:0,x:Math.random()*W,y:H*Q.rn(.3,1),vx:Q.rn(-10,10),vy:Q.rn(-20,-6),s:8,s1:5,d:4,c:SUN?0xffd080:0xc8ffb0,a:.8,add:1,fade:1});
      Q.parts(0);Q.parts();Q.texts()});
@@ -145,7 +159,7 @@ window.__GP['match3']=function(c){const __K=c.KX||window.__KX,VW=c.view||null;co
      popT=any?.1:0;const s=String(a.w);if(s!==vw){vw=s;swap=a.w?{a:[a.w[0],a.w[1]],b:[a.w[2],a.w[3]],back:!!a.w[4],undone:!!a.w[5],u:0}:null}else if(swap)swap.u=Math.min(1,swap.u+dt/.16);
      sel=a.s||null;movesLeft=a.m;turnT=a.u+(b.u<a.u?(b.u-a.u)*u:0);score=a.c;msg=a.n?{s:a.n,life:1}:null;if(a.f&&flashT<=0&&!vA.f)flashT=.5;vA.f=a.f;ended=!!a.e};
     if(VW)VW.map=(x,y)=>[(x-VW.init.OX)/VW.init.CS*CS+OX,(y-VW.init.OY)/VW.init.CS*CS+OY];
-    const frame=now=>{if(!c.alive()){if(SG)SG.free();return}const dt=Math.min(.04,(now-last)/1000);last=now;if(A.clientWidth>0&&A.clientHeight>0&&(Math.round(A.clientWidth*dpr)!==cv.width||Math.round(A.clientHeight*dpr)!==cv.height))fit();/* height too: a stale canvas height stretched the picture, so touches and joysticks were off (user) */
+    const frame=now=>{if(!c.alive()){if(SG)SG.free();return}guTick(Math.min(.05,Math.max(0,(now-last)/1000)));const dt=Math.min(.04,(now-last)/1000);last=now;if(A.clientWidth>0&&A.clientHeight>0&&(Math.round(A.clientWidth*dpr)!==cv.width||Math.round(A.clientHeight*dpr)!==cv.height))fit();/* height too: a stale canvas height stretched the picture, so touches and joysticks were off (user) */
      if(VW)vA(dt);else{t+=dt;if(!ended&&!busy&&movesLeft>0&&t>1){turnT-=dt;if(turnT<=0){movesLeft--;turnT=TURN;sel=null;msg={s:'נגמר הזמן! הזזה הלכה',life:1.2};SFX.screech&&SFX.screech(.3)}}
      /* user 2026-12-14: a swap with no match (undone) keeps the turn timer running on */if(busy&&!(swap&&swap.back))turnT=TURN;
      for(const r of RIV)for(const st of r.steps)if(!st.done&&t>=st.t){st.done=true;r.sc+=st.p;if(st.p)r.bump=1}
@@ -179,7 +193,7 @@ window.__GP['match3']=function(c){const __K=c.KX||window.__KX,VW=c.view||null;co
       let sc=1;if(o.pop)sc=Math.max(0,1-o.pop/.22)*1.25;if(sel&&sel[0]===r&&sel[1]===cc){sc=1.12+Math.sin(t*10)*.05;x.fillStyle='#ffd23f55';x.beginPath();x.roundRect(OX+cc*CS+2,OY+r*CS+2,CS-4,CS-4,10);x.fill()}
       if(o.gold&&sc>0){const R0=CS*.48*sc,gl=x.createRadialGradient(px,py,R0*.2,px,py,R0*1.1);gl.addColorStop(0,'#fff6b0');gl.addColorStop(.6,'#ffd23f');gl.addColorStop(1,'#ffd23f00');x.fillStyle=gl;x.beginPath();x.arc(px,py,R0*1.1,0,7);x.fill();
        x.strokeStyle='#ffb300';x.lineWidth=2.5;x.beginPath();x.arc(px,py,R0*.95,0,7);x.stroke();x.fillStyle='#fff';for(let i=0;i<3;i++){const a=t*2+i*2.1;x.beginPath();x.arc(px+Math.cos(a)*R0*.85,py+Math.sin(a)*R0*.85,2,0,7);x.fill()}}
-      if(sc>0&&py>OY-CS)fruit(o.k,px,py,CS*.42*sc)}
+      if(sc>0&&py>OY-CS)fruit(o.k,px,py,CS*.42*sc)}if(gu){const[f,zx,zy]=guPose(),q=CS*.044;fruit(gu.k,gu.x,gu.y,CS*.42*zy);x.save();x.translate(gu.x,gu.y);x.scale(zx*q,zy*q);guFace(x,f);x.restore()}
      x.restore();if(flashT>0){flashT-=dt;x.fillStyle=`rgba(255,240,180,${flashT*1.4})`;x.fillRect(0,0,W,H)}}else if(flashT>0)flashT-=dt;
      for(const f of fx){f.x+=f.vx*dt;f.y+=f.vy*dt;if(!f.txt)f.vy+=400*dt;f.life-=dt;x.globalAlpha=Math.max(0,Math.min(1,f.life*2));
       if(f.txt&&!OLD){}else if(f.txt){x.font=`900 ${Math.round(CS*.5)}px GalG,GalSans,sans-serif`;x.textAlign='center';x.lineWidth=4;x.strokeStyle='#1d2340';x.strokeText(f.txt,f.x,f.y);x.fillStyle=f.col;x.fillText(f.txt,f.x,f.y)}

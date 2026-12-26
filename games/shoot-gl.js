@@ -73,6 +73,9 @@ function make(o){
  cell('tri',32,20,x=>{x.fillStyle='#fff';x.strokeStyle='#0008';x.lineWidth=2;x.beginPath();x.moveTo(3,2);x.lineTo(29,2);x.lineTo(16,18);x.closePath();x.stroke();x.fill()});
  /* a clump of leaves for the bushes, two greens as today */
  for(const [k,d,m,l,sd] of[['bshD','#1f6b2c','#2f8a3a','#3a9c46',3],['bshL','#2f8a3a','#4cbf55','#7fe07a',9]])cell(k,150,150,x=>{const r=seeded(sd*991);x.fillStyle=d;x.beginPath();x.arc(75,75,50,0,7);x.fill();for(let i=0;i<64;i++){const u=i/64,a=r()*TAU,q=(1-u)*50+6*r(),px=75+Math.cos(a)*q,py=75+Math.sin(a)*q,L=17+r()*7;x.save();x.translate(px,py);x.rotate(a+(r()-.5)*.9);x.fillStyle=u<.35?d:u<.75?m:l;x.strokeStyle='#17501f';x.lineWidth=1.4;x.beginPath();x.moveTo(-L*.6,0);x.quadraticCurveTo(0,-L*.62,L,0);x.quadraticCurveTo(0,L*.62,-L*.6,0);x.fill();x.stroke();x.strokeStyle='#ffffff30';x.beginPath();x.moveTo(-L*.4,0);x.lineTo(L*.7,0);x.stroke();x.restore()}});
+ /* Shelly's jokes: a strip of peel (tinted like the monkey) and the banana that was inside */
+ cell('jpel',44,96,x=>{x.fillStyle='#fff';x.strokeStyle='#2a1a10';x.lineWidth=4;x.lineJoin='round';x.beginPath();x.moveTo(6,4);x.quadraticCurveTo(0,46,20,92);x.quadraticCurveTo(44,46,38,4);x.closePath();x.fill();x.stroke();x.fillStyle='#fff8';x.beginPath();x.ellipse(15,34,4,22,.05,0,7);x.fill();x.strokeStyle='#0003';x.lineWidth=2.5;x.beginPath();x.moveTo(26,10);x.quadraticCurveTo(27,46,21,80);x.stroke()});
+ cell('jban',100,160,x=>{x.lineJoin=x.lineCap='round';const g=x.createLinearGradient(20,0,84,0);g.addColorStop(0,'#fffbe0');g.addColorStop(.6,'#ffeea6');g.addColorStop(1,'#e8c860');x.fillStyle=g;x.strokeStyle='#5a3a10';x.lineWidth=5;x.beginPath();x.moveTo(52,5);x.bezierCurveTo(78,14,84,60,80,100);x.bezierCurveTo(77,140,66,155,50,155);x.bezierCurveTo(32,155,21,138,20,100);x.bezierCurveTo(18,56,28,14,52,5);x.fill();x.stroke();for(const[a,r]of[[37,13],[64,11]]){x.fillStyle='#fff';x.lineWidth=3.500;x.beginPath();x.ellipse(a,52,r,r*1.15,0,0,7);x.fill();x.stroke();x.fillStyle='#1d1230';x.beginPath();x.arc(a,54,3.600,0,7);x.fill()}x.fillStyle='#5a0818';x.beginPath();x.ellipse(51,86,9,12,0,0,7);x.fill();x.stroke();x.strokeStyle='#c9a04088';x.lineWidth=3;x.beginPath();x.moveTo(34,112);x.lineTo(35,140);x.moveTo(52,112);x.lineTo(52,146);x.moveTo(68,110);x.lineTo(66,138);x.stroke()});
  const gunPad=6;for(const k in WSV){const q=WSV[k];cell('w_'+k,q.w*3+gunPad*2,(q.h||24)*3+gunPad*2)}
  let gunsLeft=new Set(Object.keys(WSV)),atDirty=false;
  const gunsIn=()=>{for(const k of gunsLeft){const im=WIM[k];if(!im||!im.complete||!im.naturalWidth)continue;const c=C['w_'+k];ax.drawImage(im,c.x+gunPad,c.y+gunPad,c.w-gunPad*2,c.h-gunPad*2);gunsLeft.delete(k);atDirty=true}};gunsIn();
@@ -148,7 +151,7 @@ function make(o){
 
  /* ---------- monkeys: each turned picture goes once into one shared texture ---------- */
  const last=[null,null,null,null];
- const mkCell=p=>{const im=window.rotImg&&window.rotImg(p.eq,p.col,90-p.a*180/Math.PI,0);let key=im;if(!im){if(last[p.i])return last[p.i];key='fb'+p.i+p.col}
+ const mkI=p=>{const im=window.rotImg&&(window.MINI?MINI.rot:window.rotImg)(p.eq,p.col,90-p.a*180/Math.PI,0);return im},mkCell=(p,im0)=>{const im=im0||mkI(p);let key=im;if(!im){if(last[p.i])return last[p.i];key='fb'+p.i+p.col}
   let c=mkMap.get(key);if(!c){const w=mkCv.width,h=mkCv.height,x=mkCv.getContext('2d');if(mkN>=mkCols*mkRows){mkMap.clear();mkN=0;last.fill(null)}x.clearRect(0,0,w,h);x.imageSmoothingQuality='high';if(im)x.drawImage(im,0,0,w,h);else{x.save();x.scale(w/104,h/162);x.fillStyle=p.col;x.beginPath();x.ellipse(52,118,26,32,0,0,7);x.fill();x.restore();o.head(x,w/2,h*.4,w*.34,p.col,p.eq)}
    const cx=(mkN%mkCols)*(w+2),cy=Math.floor(mkN/mkCols)*(h+2);mkN++;gl.bindTexture(gl.TEXTURE_2D,mkT);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);gl.texSubImage2D(gl.TEXTURE_2D,0,cx,cy,gl.RGBA,gl.UNSIGNED_BYTE,mkCv);c={u:cx/MKS,v:cy/MKS,U:(cx+w)/MKS,V:(cy+h)/MKS};mkMap.set(key,c)}
   if(im)last[p.i]=c;return c};
@@ -186,6 +189,7 @@ function make(o){
    if((p.fc||0)!==m.fc){m.fc=p.fc||0;if(!p.dead){const L=GLEN[p.w]+8,ca=Math.cos(p.a),sa=Math.sin(p.a),fxx=p.x+ca*L,fy=p.y-6+sa*L,big=p.w==='shot'||p.w==='rpg'?1.5:p.w==='snp'?1.3:p.w==='smg'?.8:1;m.rc=big;m.fl=.075;m.big=big;m.fa=rn(-.12,.12);light(fxx,fy,180*big,0xffb860,.6,.11);if(!p.i)sh=Math.max(sh,.16*big);
      if(p.w!=='rpg')add({k:'case',x:p.x+ca*6,y:p.y-2,vx:-sa*rn(30,60)*(ca<0?-1:1)-ca*20,vy:rn(-6,26),dr:1,z:10,vz:rn(70,120),g:420,s:5,ar:.5,d:.8,a:1,lit:1,r:R()*6,vr:rn(-16,16)});
      for(let i=0;i<3;i++)add({k:'puff',x:fxx,y:fy,vx:ca*rn(10,50),vy:sa*rn(10,50)-10,dr:2,s:8,s1:24*big,d:rn(.25,.5),c:0xe8dcc8,a:.3,lit:.7,r:R()*6})}}
+   if(p.vl>0)p.vl-=dt;if(p.dead&&!m.wd){const im=mkI(p);p.vl=0;m.pe=im?0:9;m.px=p.x;m.py=p.y;m.pp=0;m.pf=im&&window.GFX&&GFX.fur?GFX.fur(im):0x7a4a24;if(im&&o.joke&&Math.abs(p.x-me.x)<620&&Math.abs(p.y-me.y)<420)o.joke.peel(p)}m.wd=p.dead>0;if(m.pe<PEE)m.pe+=dt;
    m.fl=Math.max(0,(m.fl||0)-dt);if(p.dead||hidn)continue;
    const v=Math.hypot(p.vx,p.vy);if(v>70){m.dust-=dt*v/200;if(m.dust<=0){m.dust=.17;add({k:'puff',x:p.x+rn(-4,4)-p.vx*.03,y:p.y+16,vx:-p.vx*.1+rn(-6,6),vy:-p.vy*.1-8,s:6,s1:20,d:.5,c:0xd8b480,a:.42,lit:1,r:R()*6});
      if(o.inBush(p))for(let i=0;i<2;i++)add({k:'leaf',x:p.x+rn(-10,10),y:p.y+rn(-8,8),vx:rn(-50,50),vy:rn(-40,20),dr:1.5,z:14,vz:rn(30,90),g:180,s:9,ar:.6,d:.9,a:1,lit:1,r:R()*6,vr:rn(-7,7)})}}
@@ -203,10 +207,37 @@ function make(o){
   const T=(x,y)=>[ox+x*ca-y*fy*sa,oy+x*sa+y*fy*ca],pd=gunPad/3*s;const [ex,ey]=T(8,1);line(ox,oy,ex,ey,4.4,hx(p.col),al);
   const x0=8-q.gx*s-pd,y0=-q.gy*s-pd,x1=x0+q.w*s+pd*2,y1=y0+(q.h||24)*s+pd*2,a=T(x0,y0),b=T(x1,y0),d=T(x1,y1),e=T(x0,y1);quad(c,...a,...b,...d,...e,0xffffff,al,0,.75);
   if(m.fl>0){const f=m.fl/.075,[mx,my]=T(GLEN[w]+6,-1),sz=46*m.big*(.7+.5*f);const L=T(GLEN[w]+6+sz*.34,-1);spr('flash',L[0],L[1],sz,sz*.75,p.a+m.fa,0xffd060,f,1);spr('flash',L[0],L[1],sz*.62,sz*.45,p.a+m.fa,0xffffff,f,1);spr('glow',mx,my,sz*1.7,sz*1.7,0,0xffb040,.65*f,1)}};
- const body=(p,al)=>{const m=M[p.i],c=mkCell(p),k=.31,mv=Math.min(1,Math.hypot(p.vx,p.vy)/120),sw=Math.sin(p.ph||0)*mv,bob=-Math.abs(sw)*3,sq=1+Math.abs(sw)*.035-.018*mv,lean=p.vx*.013,up=Math.sin(p.a)<-.35,hw=52*k,ht=162*k*sq,fy=p.y+16+bob;
+ const body=(p,al)=>{if(p.vl>0&&viDraw(p,al))return;const m=M[p.i],c=mkCell(p),k=.31,mv=Math.min(1,Math.hypot(p.vx,p.vy)/120),sw=Math.sin(p.ph||0)*mv,bob=-Math.abs(sw)*3,sq=1+Math.abs(sw)*.035-.018*mv,lean=p.vx*.013,up=Math.sin(p.a)<-.35,hw=52*k,ht=162*k*sq,fy=p.y+16+bob;
   if(up){useT(atT);gun(p,m,al)}useT(mkT);const fl=m.hitT>0?.7:p.i?0:0;quad(c,p.x-hw+lean,fy-ht,p.x+hw+lean,fy-ht,p.x+hw,fy,p.x-hw,fy,0xffffff,al,0,.85,fl);if(!up){useT(atT);gun(p,m,al)}};
  const shadow=p=>{const c=mkCell(p),hw=52*.31;quad(c,p.x-hw+27,p.y+16+24,p.x+hw+27,p.y+16+24,p.x+hw,p.y+13,p.x-hw,p.y+13,0,.30)};
 
+ /* ---------- jokes (Shelly 2026-12-26): peeling like a banana when knocked out, the laugh of a villain on a streak ---------- */
+ /* a funny face painted on the real monkey picture (Shelly's jokes, 2026-12-26). Everything is a kept picture: painted once, then only moved. YF = mouth x, mouth y, size and neck height of every kind in the picture turned 60 degrees (104 x 162 units); in the face's own units the eyes are at -5,-17 and 9,-17 and the mouth at 0,0 */
+ const YF={'':[69,93,1,105],chimp:[72,91,1,102],golden:[70,94,1,105],gorilla:[72,92,1.05,100],tarsier:[65,109,.8,117],baboon:[74,94,1,105],mandrill:[77,95,1,102],snowmac:[73,91,1,108],pygmy:[68,107,.8,116],proboscis:[72,98,.9,103],tamarin:[65,98,.8,114],uakari:[69,97,1,105],gelada:[71,97,1,102],howler:[71,90,1,104],gibbon:[66,98,.9,108],douc:[70,98,.9,107],liontail:[72,98,1,105],marmoset:[63,114,.7,120],ayeaye:[65,103,.85,113],orangutan:[80,86,1.15,100],goldsnub:[72,96,1,105],cyborg:[76,90,1,103]};
+ const JP=(b,I='#1d1230')=>({el:(x,y,rx,ry,f,w=0,s=I,r=0)=>{b.beginPath();b.ellipse(x,y,rx,ry,r,0,6.2832);if(f){b.fillStyle=f;b.fill()}if(w){b.strokeStyle=s;b.lineWidth=w;b.stroke()}},ph:(d,f,w=0,s=I)=>{const p=new Path2D(d);if(f){b.fillStyle=f;b.fill(p)}if(w){b.strokeStyle=s;b.lineWidth=w;b.stroke(p)}}});
+ const JIM=eq=>window.GFX&&(GFX.sim||GFX.im)(eq,60,0),JK=(eq,K)=>K*(GFX.PK[(eq||{}).kind]||1);
+ /* 160 x 200 units, feet at 80,196. o: k = bigger head, r = tilted head, body = another picture below the neck, tint = colour over the head */
+ const JCC=new WeakMap(),JF=(im,eq,key,fn,o={})=>{let C=JCC.get(im);if(!C)JCC.set(im,C={});if(C[key])return C[key];const z=1.7,cc=GFX.cvs(160*z,200*z),b=cc.getContext('2d'),q=im.width/104,[mx,my,s,nk]=YF[(eq||{}).kind||'']||YF[''],B=o.body||im,q2=B.width/104,k=o.k||1.22;b.imageSmoothingQuality='high';b.scale(z,z);
+  b.translate(28,34);b.save();b.translate(52,nk);b.rotate(o.r||0);b.scale(k,k);b.translate(-52,-nk);b.drawImage(im,0,0,104*q,(nk+1)*q,0,0,104,nk+1);if(o.tint){b.globalCompositeOperation='source-atop';b.fillStyle=o.tint;b.fillRect(-30,-40,170,nk+42)}b.restore();
+  b.globalCompositeOperation='destination-over';b.drawImage(B,0,(nk-8)*q2,104*q2,(162*.966-nk+8)*q2,0,nk-8,104,162*.966-nk+8);b.globalCompositeOperation='source-over';
+  b.translate(52,nk);b.rotate(o.r||0);b.scale(k,k);b.translate(mx-52,my-nk);b.scale(s,s);b.lineCap=b.lineJoin='round';fn(b,JP(b),o.fur||'#6b4326');return C[key]=cc};
+ /* the mouth (plus dx,dy in face units) on the screen */
+ const JM=(eq,X,Y,k,o={},fx=1,rot=0,dx=0,dy=0)=>{const[mx,my,s,nk]=YF[(eq||{}).kind||'']||YF[''],K=o.k||1.22,c=Math.cos(o.r||0),n=Math.sin(o.r||0),u=((mx-52)+dx*s)*K,v=((my-nk)+dy*s)*K,x=(u*c-v*n)*k*fx,y=(u*n+v*c+nk-162)*k,C=Math.cos(rot),N=Math.sin(rot);return[X+x*C-y*N,Y+2*k+x*N+y*C]};
+ const JPUT=(Q,pc,X,Y,k,res,fx=1,fy=1,rot=0,a=1,lit=.4)=>Q.put(Q.pic(pc,160,200,80,196,Math.max(.4,Math.min(1.7,res*k*1.1)),b=>b.drawImage(pc,-80,-196,160,200)),X,Y+2*k,k*fx,k*fy,rot,a,lit);
+ const viC=new WeakMap(),viIm=(p,f)=>{const im=mkI({eq:p.eq,col:p.col,a:Math.PI/6});if(!im)return null;const pc=JF(im,p.eq,'vi'+f,(b,{el,ph})=>{
+   ph(f?'M-15-1Q4 9 22-3Q22 17 5 18Q-13 17-15-1z':'M-14 0Q4 7 20-2Q19 9 5 10Q-10 9-14 0z','#5a0818',2.4);ph(f?'M-13 1Q4 10 20-1L18 5Q4 13-11 6z':'M-12 1Q4 8 18-1L17 4Q4 10-10 5z','#fff',1.2);if(f)el(5,13.500,7,3.600,'#ff5f86');
+   /* one eye huge, one small, rings and red veins */
+   for(const[x,y,r]of[[-9,-18,11],[12,-18,8]]){el(x,y,r,r*1.08,'#fffbe0',2.200);for(let i=0;i<6;i++){const a=i*1.05+.4;ph(`M${x+Math.cos(a)*r*.95} ${y+Math.sin(a)*r}L${x+Math.cos(a+.2)*r*.55} ${y+Math.sin(a+.2)*r*.55}`,0,1.100,'#ff2a2a')}el(x,y,r*.42,r*.42,0,1.300,'#ff2a2a');el(x+(f?1:-1),y+(f?-1:1),r*.2,r*.2,'#1d1230')}
+   ph('M-23-35Q-12-35-1-23M23-34Q14-33 6-24',0,5)},{k:1.12,tint:'rgba(150,30,255,.16)'});let q=viC.get(pc);if(!q){q=document.createElement('canvas');q.width=208;q.height=324;q.getContext('2d').drawImage(pc,28*1.7,34*1.7,104*1.7,162*1.7,0,0,208,324);viC.set(pc,q)}return q};
+ const viDraw=(p,al)=>{const v=2-p.vl,f=v<.05?0:(v/.3|0)<4?v/.3%1<.6?1:0:v*5&1,im=viIm(p,f);if(!im)return false;const c=mkCell(p,im),k=.31*(1.35+.12*Math.min(1,v*6,p.vl*4)),fx=Math.cos(p.a)<0?-1:1,j=Math.sin(v*42)*1.300*(f?1:.4),hw=52*k*fx,ht=162*k*(f?1.050:.98),y=p.y+16;
+  useT(atT);spr('glow',p.x,p.y-20,120,110,0,0x9a2aff,.55*al,1);useT(mkT);quad(c,p.x-hw+j,y-ht,p.x+hw+j,y-ht,p.x+hw,y,p.x-hw,y,0xffffff,al,0,.9);useT(atT);gun(p,M[p.i],al);
+  if(f){const a=v*2.200;for(let i=0;i<3;i++){const b=-2.300+i*.75;line(p.x+Math.cos(b)*44,y-46+Math.sin(b)*32,p.x+Math.cos(b)*(54+(v*60%8)),y-46+Math.sin(b)*(40+(v*60%8)),2.600,0xffe27a,al)}}return true};
+ /* the peel: what is still monkey ends at a line that runs down, under it there is banana, and four strips of its own colour hang from the line */
+ const PEE=.95,peDraw=(p,m)=>{const v=m.pe,u=Math.min(1,v/.5),e=u*u*(3-2*u),c=mkCell(p),k=.31,X=m.px+(v<.5?Math.sin(v*70)*1:0),y1=m.py+16,h=162*k*.86,y0=y1-h,yl=y0+h*e*.93,go=Math.max(0,Math.min(1,(v-.62)/.16)),fa=v>.78?Math.max(0,1-(v-.78)/.17):1,w=52*k;
+  if(u>.05&&go<1){const z=(1-go)*(1+Math.sin(Math.min(1,go*3)*3.140)*.2),bh=h*1.060*z,by=y1-h*.52;spr('jban',X,by-(go?go*16:0),bh*.62,bh,Math.sin(v*24)*.07,0xffffff,1,0,.8)}
+  if(u<1){useT(mkT);const d={u:c.u,U:c.U,V:c.V,v:c.V-(c.V-c.v)*(h*(1-e*.93))/(162*k)};quad(d,X-w,yl,X+w,yl,X+w,y1,X-w,y1,0xffffff,1,0,.85);useT(atT)}
+  const cl=m.pf;for(let i=0;i<4;i++){const s=[-1,1,-.45,.45][i],op=Math.min(1,u*2.200),L=6+e*24,a=(s<0?-1:1)*(Math.abs(s)>.5?1.05:.42)*op*(1+.10*Math.sin(v*22+i)),x=X+s*w*.55,yy=v>.62?Math.min(y1-1,yl+(v-.62)*60):yl,fl=v>.62?Math.min(1,(v-.62)/.16):0,A=a+(s<0?-1:1)*fl*.5;spr('jpel',x-Math.sin(A)*L*-.5,yy+Math.cos(A)*L*.42*(1-fl*.6),11,L,-A,cl,fa,0,.8)}
+  if(v>.62&&!m.pp){m.pp=1;for(let i=0;i<7;i++){const a=i/7*TAU;add({k:'puff',x:X,y:y1-h*.6,vx:Math.cos(a)*52,vy:Math.sin(a)*40-14,dr:2,s:8,s1:22,d:.38,c:0xfff6d0,a:.75,lit:1})}add({k:'ring',x:X,y:y1-h*.6,s:10,s1:62,d:.22,c:0xfff0a0,a:.9,add:1})}};
  /* ---------- one frame ---------- */
  let lt=0,tt=0,slow=0,okT=0;
  const draw=s=>{if(gl.isContextLost()){stop('lost');return}const now=performance.now(),dt=Math.min(.05,Math.max(0,(now-(lt||now))/1000)),raw=lt?now-lt:0;lt=now;tt+=dt;fno++;
@@ -238,6 +269,7 @@ function make(o){
   /* 5. bushes: leaves sway and part around whoever walks in (never around a hidden rival, that would give the place away) */
   useT(atT);const vis=P.filter(p=>!p.dead&&seen(p));bushes.forEach((L,i)=>{const b=bush[i];if(!on(b[0]+b[2]/2,b[1]+b[3]/2,Math.max(b[2],b[3])))return;for(const q of L){let dx=Math.sin(tt*1.4+q.p)*1.3,dy=Math.cos(tt*1.1+q.p*1.7)*.8;for(const p of vis){const ex=q.x-p.x,ey=q.y-p.y,d=Math.hypot(ex,ey)+.1;if(d<44){const f=(1-d/44)*(7+Math.min(5,Math.hypot(p.vx,p.vy)*.03));dx+=ex/d*f;dy+=ey/d*f}}q.dx=(q.dx||0)+(dx-(q.dx||0))*Math.min(1,dt*9);q.dy=(q.dy||0)+(dy-(q.dy||0))*Math.min(1,dt*9);spr(q.k,q.x+q.dx,q.y+q.dy-(q.k==='bshL'?3:0),q.s,q.s,q.p+Math.sin(tt*1.2+q.p)*.05,0xffffff,.96,0,1)}});
   for(const p of vis)if(o.inBush(p))body(p,.55);
+  useT(atT);for(const p of P){const m=M[p.i];if(p.dead&&m.pe<PEE)peDraw(p,m)}
   /* 6. shields, shots and particles */
   useT(atT);for(const p of vis){if(p.sh>0){const f=Math.min(1,p.sh*3),s2=62+2*Math.sin(tt*6);spr('bub',p.x,p.y-5,s2,s2*1.06,tt*.35,0x4aa8ff,.95*f);spr('bub',p.x,p.y-5,s2,s2*1.06,-tt*.2,0x2060ff,.5*f,1);spr('soft',p.x-10,p.y-22,18,10,-.6,0xffffff,.5*f,1)}if(p.rf>0)spr('ring',p.x,p.y+12,56+Math.sin(tt*12)*4,26,0,0xffd23f,.7,1)}
   for(const n of s.nades){const u=Math.min(1,n.t/n.T),x=n.x0+(n.x1-n.x0)*u,y=n.y0+(n.y1-n.y0)*u-Math.sin(u*Math.PI)*70;spr('w_grn',x,y,24,24,tt*11,0xffffff,1);spr('glow',x,y,34,34,0,0xff4a2a,.4+.4*Math.sin(tt*30),1)}
@@ -246,7 +278,7 @@ function make(o){
    const sn=q.k==='snp',L=Math.min(run+6,sn?190:q.k==='shot'?34:62),w=sn?9:9;spr('streak',q.x-ca*L/2,q.y-sa*L/2,L,w,a,sn?0xa8dcff:0xffa52a,.95,1);spr('streak',q.x-ca*L*.3,q.y-sa*L*.3,L*.6,w*.45,a,0xffffff,.9,1);spr('glow',q.x,q.y,30,30,0,sn?0x9ad0ff:0xffb83a,.75,1);spr('bul',q.x,q.y,sn?17:15,sn?6:8.4,a,sn?0xe8f6ff:0xffffff,1)}
   parts();
   /* 7. names, ammo, hearts of the match */
-  for(const p of P){if(p.dead){label('💫',p.x,p.y,22,'#fff',0,0,1,.6);label(String(Math.ceil(p.dead)),p.x,p.y-20,16,'#fff',4,0,1,.85);continue}if(!seen(p))continue;
+  for(const p of P){if(p.dead&&M[p.i].pe<PEE)continue;if(p.dead){label('💫',p.x,p.y,22,'#fff',0,0,1,.6);label(String(Math.ceil(p.dead)),p.x,p.y-20,16,'#fff',4,0,1,.85);continue}if(!seen(p))continue;
    const y=p.y-PR-30,sw2=SUN&&p.w&&s.pick<=0,tw=text(`${p.nm} · ${p.k}`,12,'#fff',3).w;label(`${p.nm} · ${p.k}`,p.x-(sw2?11:0),y,12,'#fff',3);
    if(sw2){const q=WSV[p.w];spr('w_'+p.w,p.x-11+tw/2+q.w*.15,y,(q.w+4)*.3,((q.h||24)+4)*.3,0,0xffffff,1)}
    if(p.w&&s.pick<=0){const w=WP[p.w],by=p.y+PR+8;if(p.rl>0){spr('px',p.x,by,34,7,0,0x1a0c04,.6);const f=1-p.rl/w.rl;spr('px',p.x-16+16*f,by,32*f,5,0,0xffd23f,1)}else for(let k=0;k<w.mag;k++){const bx=p.x-w.mag*3.5+k*7+2.5;spr('px',bx,by,6.4,7.4,0,0x1a0c04,.6);if(k<p.am)spr('px',bx,by,5,6,0,0xffd23f,1)}}

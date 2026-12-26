@@ -4,7 +4,7 @@
    Respawn keeps the weapon, falls from above to the bottom floor (steer, no shooting), 0.5 s shield after landing.
    Pickups: speed banana, shield 5 s. Sun: 3 maps (gravity flip, portals, ice), 8 weapons, bigger map.
    Controls (user): left joystick moves like tag, right joystick = weapon. Numbers, looks of details and bots are mine. */
-(()=>{const __K=window.__KX;const {state,SFX,FX,sec,PLAYERS,shade,shuffle,pinfo}=__K;
+(()=>{const __K=window.__KX;const {state,SFX,FX,sec,PLAYERS,shade,shuffle,pinfo}=__K;const rotImg=window.MINI?MINI.rot:window.rotImg;/* small monkeys are simple (games/mini.js) */
 window.__GP['drill']=function(c){
  const A=c.arena,SUN=!!c.sun,rnd=(a,b)=>a+Math.random()*(b-a),PI=Math.PI;
  /* LIVE (user 2026-12-16: in a party everyone must play the SAME game). Each phone runs its own monkey, the host runs the bots and the pickups.
