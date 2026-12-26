@@ -4149,11 +4149,6 @@ o=vec4(max(c,0.),1.);}`;
      x.fillStyle=TC[0];x.fillText(String(sc[0]),CX-26,26);x.fillStyle='#fff';x.fillText(':',CX,25);x.fillStyle=TC[1];x.fillText(String(sc[1]),CX+26,26);
      x.font='700 11px GalG,GalSans,sans-serif';x.fillStyle=TC[0];x.fillText('כחול',CX-62,24);x.fillStyle=TC[1];x.fillText('ירוק',CX+62,24);
      if(SUN){x.setTransform(dpr,0,0,dpr,0,0);const bx=BX(),by=BY();x.globalAlpha=BB!=null?1:.85;x.fillStyle=me.fuel>0?'#ff8a1f':'#6b7080';x.beginPath();x.arc(bx,by,38,0,7);x.fill();x.strokeStyle='#0006';x.lineWidth=7;x.beginPath();x.arc(bx,by,38,0,7);x.stroke();x.strokeStyle=me.fuel>=100?'#fff6b0':'#fff';x.lineWidth=7;x.beginPath();x.arc(bx,by,38,-Math.PI/2,-Math.PI/2+2*Math.PI*me.fuel/100);x.stroke();x.globalAlpha=1;x.font='800 15px GalG,GalSans,sans-serif';x.textAlign='center';x.fillStyle='#fff';x.fillText('בוסט',bx,by-2);x.font='700 12px GalG,GalSans,sans-serif';x.fillText(Math.round(me.fuel)+'%',bx,by+14);
-      /* clearer boost gauge (user 2026-12-10): panel top-left, 10 segments, glows when full, blinks "אסוף בוסט!" when empty */
-      {const gx=Math.max(6,AW/2-85-12-176),gy=2,f=me.fuel/100;x.fillStyle='#0b1a10d0';x.beginPath();x.roundRect(gx,gy,176,34,15);x.fill();x.strokeStyle=f>0?'#ffb02e':'#5d6270';x.lineWidth=2;x.stroke();
-       x.fillStyle=f>0?'#ffb02e':'#8a8f9c';x.beginPath();x.moveTo(gx+14,gy+27);x.quadraticCurveTo(gx+6,gy+18,gx+14,gy+7);x.quadraticCurveTo(gx+15,gy+15,gx+19,gy+14);x.quadraticCurveTo(gx+24,gy+20,gx+14,gy+27);x.fill();
-       for(let k=0;k<10;k++){const lit=f*10>k+.01,part=Math.max(0,Math.min(1,f*10-k));x.fillStyle='#2a2e38';x.fillRect(gx+28+k*14,gy+9,11,16);if(lit){x.fillStyle=f>=.999?`hsl(${40+10*Math.sin(t*6)},100%,60%)`:k<3?'#ff5a1f':'#ff9a1f';x.fillRect(gx+28+k*14,gy+9+16*(1-part),11,16*part)}}
-       x.font='800 12px GalG,GalSans,sans-serif';x.textAlign='center';if(f<=0&&Math.sin(t*6)>0){x.fillStyle='#ffd23f';x.fillText('אספו בוסט!',gx+98,gy+50)}}
       x.setTransform(dpr*S,0,0,dpr*S,dpr*OX,dpr*OY);
       if(me.fuel>0){x.fillStyle='#000a';x.fillRect(me.x-SZ*13,me.y+SZ*12,26,5);x.fillStyle='#ff9a1f';x.fillRect(me.x-SZ*12,me.y+SZ*13,24*me.fuel/100,3)}}
      mini();if(J){x.setTransform(dpr,0,0,dpr,0,0);x.strokeStyle='#ffffff66';x.lineWidth=3;x.beginPath();x.arc(J.ox,J.oy,50,0,7);x.stroke();x.fillStyle='#ffffff88';x.beginPath();x.arc(J.ox+J.dx*50,J.oy+J.dy*50,20,0,7);x.fill();x.setTransform(dpr*S,0,0,dpr*S,dpr*OX,dpr*OY)}
@@ -5512,7 +5507,7 @@ window.DRAFTS=[
   const rk=pi=>[0,1,2,3].filter(q=>M.total[q]>M.total[pi]).length;
   const myPlace=rk(0),w=PLAYERS[st[0]];
   // win streak (user): every 1st place in a row adds a growing bonus (2nd win +1, 3rd +2, ...); any other place resets it
-  const stk0=PLAYERS.map((p,i)=>pinfo(i).st);let dmP=null,bonus=0;if(!M.test){if(myPlace===0){state.streak=(state.streak||0)+1;bonus=state.streak-1;
+  const stk0=PLAYERS.map((p,i)=>pinfo(i).st);let dmP=null,bonus=0;if(!M.test){if(myPlace===0){state.streak=(state.streak||0)+1;bonus=Math.min(10,state.streak-1);
    // win streak achievements (user 2026-12-09): 10 / 20 / 30 match wins in a row
    for(const n of [10,20,30])if(state.streak>=n&&window.unlockAch)unlockAch('streak_'+n)}else state.streak=0;try{window.dmEv&&dmEv('match',{place:myPlace})}catch(e){}try{dmP=window.dmPay&&dmPay()}catch(e){}}
   /* party match (user 2026-12-11): trophies by my own arena's table, bananas as usual for the place */const tr=PTY?trophiesFor(arenaOf(state.trophies))[myPlace]:trophiesFor(M.arena)[myPlace]+bonus,co=COINS[myPlace];
@@ -8569,7 +8564,7 @@ Object.assign(window.N1,{SLV,NKI,slv,late(){for(const k in PND){const p=PND[k];d
     ${A.pay?`<div class="reward"><div class="pill">${GART.em('tro')}<b>${tr<0?tr:'+'+tr}</b></div><div class="pill">${GART.em('ban')}<b>+${co}</b></div>${gd?`<div class="pill gpill"><svg class="gc" aria-hidden="true"><use href="#i-gcoin"/></svg><b>+${gd}</b></div>`:''}${streakFx(st0,stN,1)}</div>`:''}
     <button class="btn awOk">למסך הבית</button></div>`;document.body.appendChild(o);fitLater(o);if(A.pay&&st0!==stN)setTimeout(()=>o.isConnected&&streakSnd(stN>st0),1250);o.querySelector('.awOk').onclick=()=>{o.remove();try{bump($('tPill'));bump($('cPill'))}catch(e){}}};
   const awPay=(A,F)=>{A.fin=F;const T=F.t.slice(0,4).map(v=>+v||0);let mi=F.ids.indexOf(A.me);if(mi<0)mi=3;T[mi]=A.P;const pl=T.filter((v,q)=>q!==mi&&v>A.P).length;
-   let tr=0,co=0,gd=0,bonus=0;const st0=state.streak||0;if(A.pay){if(pl===0){state.streak=(state.streak||0)+1;bonus=state.streak-1;for(const n of [10,20,30])if(state.streak>=n&&window.unlockAch)unlockAch('streak_'+n)}else state.streak=0;
+   let tr=0,co=0,gd=0,bonus=0;const st0=state.streak||0;if(A.pay){if(pl===0){state.streak=(state.streak||0)+1;bonus=Math.min(10,state.streak-1);for(const n of [10,20,30])if(state.streak>=n&&window.unlockAch)unlockAch('streak_'+n)}else state.streak=0;
     tr=(A.pty?trophiesFor(arenaOf(state.trophies))[pl]:trophiesFor(A.ar||arenaOf(state.trophies))[pl]+bonus);co=COINS[pl];gd=pl===0&&A.ar>=SUN_ARENA?(A.gal?5:3):0;
     const t0=state.trophies|0;state.trophies=Math.max(floorOf(t0),t0+tr);tr=state.trophies-t0;state.coins+=co;if(gd)state.gold=(state.gold||0)+gd;try{if(A.P>0)bpAdd(A.P*(A.lg?2:1))}catch(e){}try{window.dmEv&&dmEv('match',{place:pl})}catch(e){}}
    delete state.awP;save();try{render()}catch(e){}awShow(A,T,mi,pl,tr,co,gd,bonus,st0)};
