@@ -2,7 +2,7 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><style id="landRotCss">#rot,#rot.show,.rotL,.rotP,body.wide .rotL{display:none!important}
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><style id="landRotCss">html{touch-action:manipulation}#rot,#rot.show,.rotL,.rotP,body.wide .rotL{display:none!important}
 @media (orientation:portrait) and (pointer:coarse){html{overflow:hidden!important;height:100%;overscroll-behavior:none}
 html body{position:fixed!important;top:0!important;left:0!important;margin:0!important;width:100vh!important;width:100dvh!important;width:var(--rotW,100dvh)!important;height:100vw!important;height:var(--rotH,100vw)!important;overflow:hidden!important;transform-origin:0 0!important;transform:translateX(var(--rotH,100vw)) rotate(90deg)!important}
 html body.wide #app#app{position:fixed!important;inset:auto!important;left:var(--rsT,0px)!important;right:var(--rsB,0px)!important;top:var(--rsR,0px)!important;bottom:var(--rsL,0px)!important;width:auto!important;height:auto!important}}</style>
@@ -41,8 +41,13 @@ html body.wide #app#app{position:fixed!important;inset:auto!important;left:var(-
   if(!pr&&document.body){pr=document.createElement('div');pr.style.cssText='position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)';document.documentElement.appendChild(pr)}
   const w=document.documentElement.clientWidth||screen.width,h=H0&&H0.get?H0.get.call(window):screen.height;R.setProperty('--rotW',h+'px');R.setProperty('--rotH',w+'px');
   if(pr){const c=getComputedStyle(pr);R.setProperty('--rsT',c.paddingTop);R.setProperty('--rsB',c.paddingBottom);R.setProperty('--rsL',c.paddingLeft);R.setProperty('--rsR',c.paddingRight)}};
- window.landRotApply=()=>{meas();apply()};addEventListener('resize',()=>meas());
- mq.addEventListener?mq.addEventListener('change',()=>{meas();apply();setTimeout(()=>dispatchEvent(new Event('resize')),50)}):mq.addListener(apply);
+ window.landRotApply=()=>{meas();apply()};
+ /* the iPhone reports old sizes and old safe edges for a moment after a turn (buttons at the edge then lie under the clock and do not answer): measure again until settled */
+ const key=()=>{const R=document.documentElement.style;return on()+['--rotW','--rotH','--rsT','--rsB','--rsL','--rsR'].map(k=>R.getPropertyValue(k)).join()+innerWidth+'x'+innerHeight};
+ let last='',tm=[],own=0;const again=()=>{if(document.documentElement.scrollTop||document.documentElement.scrollLeft)scrollTo(0,0);meas();apply();const k=key();if(k!==last){last=k;own=1;dispatchEvent(new Event('resize'));own=0}};
+ const settle=()=>{if(own)return;meas();last=key();tm.forEach(clearTimeout);tm=[80,250,600,1200,2200].map(t=>setTimeout(again,t))};
+ for(const n of['resize','orientationchange','pageshow'])addEventListener(n,settle);document.addEventListener('visibilitychange',()=>{if(!document.hidden)settle()});if(window.visualViewport)visualViewport.addEventListener('resize',settle);
+ mq.addEventListener?mq.addEventListener('change',()=>{meas();apply();settle();setTimeout(()=>dispatchEvent(new Event('resize')),50)}):mq.addListener(apply);
  document.addEventListener('DOMContentLoaded',()=>{meas();apply();new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.nodeName==='STYLE'||n.nodeName==='LINK'){setTimeout(apply,0);return}}).observe(document.documentElement,{childList:true,subtree:true})});
  addEventListener('load',()=>{meas();apply()});
 })();</script>
@@ -609,7 +614,7 @@ body:not(.onHome) #bg *,body:not(.onHome) .deco *,html.phone #bg *,html.phone .d
 .bphead small{display:block;font-size:13px;opacity:.95;margin:0 14px}
 .bplist{flex:1;overflow-y:auto;padding:4px 4px 30px}
 /* battle pass track (user 2026-12-10): one long horizontal track, a dot per level, swipe / drag sideways; level 1 on the LEFT, progress to the right (user 2026-12-10) */
-#bpList.bptrack{direction:ltr;overflow-x:auto;overflow-y:hidden;display:flex;align-items:stretch;padding:0 calc(50% - 46px);min-width:0;scrollbar-width:none;cursor:grab;touch-action:pan-x;user-select:none;-webkit-user-select:none;overscroll-behavior:contain}
+#bpList.bptrack{direction:ltr;overflow-x:auto;overflow-y:hidden;display:flex;align-items:stretch;padding:0 calc(50% - 46px);min-width:0;scrollbar-width:none;cursor:grab;touch-action:manipulation;user-select:none;-webkit-user-select:none;overscroll-behavior:contain}
 #bpList.bptrack::-webkit-scrollbar{display:none}#bpList.bptrack.drag{cursor:grabbing}
 .bpcol{direction:rtl;flex:none;width:92px;display:grid;grid-template-rows:1fr 46px 1fr;justify-items:center;position:relative}
 .bpcol::before{content:'';position:absolute;top:50%;left:0;right:0;height:10px;margin-top:-5px;background:#ffffff55}
@@ -882,7 +887,7 @@ body.dsk:where(:not(.gplay)) .gtop,body.dsk:where(:not(.gplay)) #mbody{zoom:var(
 body.dsk:where(:not(.gplay)) .lbyG .lbyM{height:145px!important}
 /* user 2026-12-10: car soccer too small on the phone: on short screens the cards + clock move up into the top bar row, the round pill and info line hide, so the pitch gets the height */
 body.short:has(.soccRow) #prog{visibility:hidden}body.short:has(.soccRow) .hud{display:none}body.short:has(.soccRow) .gbody{overflow:visible}
-body.short .prow.soccRow{margin-top:calc(-1 * var(--gtopH,46px));padding-inline:92px 64px;pointer-events:none;position:relative;z-index:3}body.short .prow.soccRow .dclk{font-size:20px;padding:2px 8px 3px}body.short .prow.soccRow .dclk .dv{left:8px;top:2px}
+body.short .prow.soccRow{margin-top:calc(-1 * var(--gtopH,46px));padding-inline:92px 64px;pointer-events:none;position:relative;z-index:3}body.short .prow.soccRow{padding-inline:0}body.short .prow.soccRow .dclk{font-size:20px;padding:2px 8px 3px;transform:translate(calc(50% + 91px),-6px)}body.short .prow.soccRow .dclk .dv{left:8px;top:2px}
 /* user 2026-12-10: every landscape (wide) game on a phone: while playing, the game area fills the whole screen edge to edge; the top bar, player cards and info line float over it */
 body.short.wide.gplay #match{overflow:hidden}body.short.wide.gplay #arena{position:absolute;inset:0;/* absolute in the full-screen #match, not fixed: iOS mis-places touches on fixed elements (user: stick off the finger) */border-radius:0;min-height:0;z-index:1;margin:0;border:0}
 body.short.wide.gplay .gbody{overflow:visible}body.short.wide.gplay .gtop{position:relative;z-index:4;pointer-events:none}body.short.wide.gplay .gtop>*{pointer-events:auto}
@@ -4006,7 +4011,7 @@ o=vec4(max(c,0.),1.);}`;
     const camUp=()=>{if(!CAM)return;const tx=me.x+(ball.x-me.x)*.3,ty=me.y+(ball.y-me.y)*.3;if(!camOn){camX=tx;camY=ty;camOn=true}else{camX+=(tx-camX)*.12;camY+=(ty-camY)*.12}
      const VW=AW/S,VH=AH/S,M=30,cl=(v,V,L)=>V>=L+2*M?L/2:Math.max(V/2-M,Math.min(L-V/2+M,v));camX=cl(camX,VW,W);camY=cl(camY,VH,H);OX=AW/2-camX*S;OY=AH/2-camY*S};
     const scr=top=>{if(CAM)x.setTransform(dpr,0,0,dpr,dpr*(AW/2-CX),top?0:dpr*(AH/2-CY))};
-    const mini=()=>{if(!CAM)return;x.setTransform(dpr,0,0,dpr,0,0);const mw=Math.min(92,AW*.12),k=mw/W,mh=H*k,mx=8,my=AH-mh-8;/* user: minimap smaller, in the corner */
+    const mini=()=>{if(!CAM)return;x.setTransform(dpr,0,0,dpr,0,0);const mw=Math.min(92,AW*.12),k=mw/W,mh=H*k,mx=8,my=8;/* user: minimap smaller, in the corner */
      x.globalAlpha=.62;x.fillStyle='#0b1a10';x.beginPath();x.roundRect(mx-3,my-3,mw+6,mh+6,6);x.fill();x.fillStyle='#3ea84f';x.fillRect(mx,my,mw,mh);
      x.fillStyle=TC[0];x.fillRect(mx-3,my+GT*k,3,(GB-GT)*k);x.fillStyle=TC[1];x.fillRect(mx+mw,my+GT*k,3,(GB-GT)*k);
      x.strokeStyle='#fff8';x.lineWidth=1;x.strokeRect(mx+(camX-AW/S/2)*k,my+(camY-AH/S/2)*k,AW/S*k,AH/S*k);
@@ -5379,7 +5384,7 @@ window.DRAFTS=[
   M.pre=[null,1,2,3].map(v=>v===null||!g.showBots?null:g.rank?g.botResult():g.high?Math.round(rnd(...g.bot)):rnd(...g.bot));
   // heads row (user 2026-12-10): in games where the rivals are not on the field, all 4 players' heads (frame + background) sit on top; emotes pop out of them
   const rowOn=(!g.showBots||g.prow);/* user 2026-12-10: cards also in practice */let liveT=0,liveMy=0;
-  body.innerHTML=(rowOn?`<div class="prow" id="prow">${PLAYERS.map((p,i)=>`<span class="ph" data-pi="${i}" style="--pc:${p.color}">${pcard(i,LIVE[g.id]||g.prow?0:'',1)}</span>`).join('')}</div>`:'')+'<div class="hud"><span id="info"></span><span id="clock">0.00</span></div><div class="arena" id="arena"><div class="center" style="font-size:90px" id="cd">3</div></div>';
+  body.innerHTML=(rowOn?`<div class="prow" id="prow">${(g.id==='socc'?[]:PLAYERS).map((p,i)=>`<span class="ph" data-pi="${i}" style="--pc:${p.color}">${pcard(i,LIVE[g.id]||g.prow?0:'',1)}</span>`).join('')}</div>`:'')+'<div class="hud"><span id="info"></span><span id="clock">0.00</span></div><div class="arena" id="arena"><div class="center" style="font-size:90px" id="cd">3</div></div>';
   const arena=$('arena'),info=$('info'),clock=$('clock');
   if(rowOn&&LIVE[g.id]){const L=LIVE[g.id],sun=SUNG(g.id);timers.push(setTimeout(()=>{if(M===null)return;for(const i of [1,2,3])if(M.pre[i]==null)M.pre[i]=g.rank?g.botResult():g.high?Math.round(rnd(...g.bot)):rnd(...g.bot);const t1=performance.now();
     timers.push(setInterval(()=>{const T=ctx.liveT0!=null?(performance.now()-ctx.liveT0)/1000:L.wait?0:(performance.now()-t1)/1000;for(const i of [1,2,3]){if(L.html){const e=document.querySelector(`#prow .ph[data-pi="${i}"] .pscore`),h=L.html(M.pre[i],T);if(e)setH(e,h);continue}const r=M.pre[i],fv=L.bot(r,sun),d=L.dur(r,sun),v=Math.min(fv,Math.floor(fv*Math.min(1,T/d)+(Math.sin(T*1.7+i*2)*.5+.5)*.9));const e=document.querySelector(`#prow .ph[data-pi="${i}"] .pscore`);if(e)setT(e,v)}},300))},2500))}
@@ -9504,6 +9509,39 @@ addEventListener('pointermove',e=>{const f=F.get(e.pointerId);if(f){f.x=e.client
 for(const n of['pointerup','pointercancel'])addEventListener(n,e=>F.delete(e.pointerId),O);
 for(const n of['touchstart','touchmove','touchend','touchcancel'])addEventListener(n,see,O);
 addEventListener('blur',all);addEventListener('pagehide',all);document.addEventListener('visibilitychange',()=>{if(document.hidden)all()});window.__touchF=F})();
+</script><script id="scrollFix">
+/* SCROLL + TAP RESCUE (user 2026-12-25: on the iPhone lists do not scroll and buttons do not answer, more so after turning the phone).
+   The phone scrolls and clicks by itself; only where it did not, this does it. */
+(()=>{const O={capture:true,passive:true},W=window;let g=null,raf=0,scT=0,eat=0,mine=0;
+const can=(e,ax)=>{if(!(ax?e.scrollHeight-e.clientHeight>3:e.scrollWidth-e.clientWidth>3))return false;const c=getComputedStyle(e);return/(auto|scroll)/.test(ax?c.overflowY:c.overflowX)};
+const no=t=>{for(let e=t;e&&e.nodeType===1;e=e.parentElement){if(e.matches('input,textarea,select,canvas'))return true;if(getComputedStyle(e).touchAction==='none')return true}return false};
+const find=(t,ax)=>{for(let e=t;e&&e!==document.body;e=e.parentElement)if(e.nodeType===1&&can(e,ax))return e;return null};
+const get=G=>G.ax?G.el.scrollTop:G.el.scrollLeft;
+const set=(G,v)=>{mine=performance.now();const s=G.el.style,b=s.scrollBehavior;s.scrollBehavior='auto';if(G.ax)G.el.scrollTop=v;else G.el.scrollLeft=v;s.scrollBehavior=b;return get(G)};
+const stop=()=>{if(raf){cancelAnimationFrame(raf);raf=0}};
+addEventListener('scroll',()=>{if(performance.now()-mine>60)scT=performance.now()},O);
+addEventListener('touchstart',e=>{const run=raf;stop();if(e.touches.length!==1||!(e.target instanceof Element)){g=null;return}
+ const q=e.touches[0],n=performance.now();g={t:e.target,x:q.clientX,y:q.clientY,lx:q.clientX,ly:q.clientY,n,ln:n,mv:0,v:0,still:!run&&n-scT>150,no:null};
+ /* a list that is its own layer group: its pictures stay inside it for the phone's own finger search */
+ const l=find(e.target,1);if(l&&!l.__iso){l.__iso=1;if(getComputedStyle(l).isolation!=='isolate')l.style.isolation='isolate'}},O);
+addEventListener('touchmove',e=>{const G=g;if(!G||e.touches.length!==1){g=null;return}const q=e.touches[0],n=performance.now(),dx=q.clientX-G.x,dy=q.clientY-G.y;G.mv=Math.max(G.mv,Math.hypot(dx,dy));
+ if(G.no===null&&G.mv>9){G.no=no(G.t);G.ax=Math.abs(dy)>=Math.abs(dx)?1:0;if(!G.no){G.el=find(G.t,G.ax);if(!G.el)G.no=true;else{G.s=get(G);G.t0=n;G.c=0}}}
+ const p=G.ax?q.clientY:q.clientX;
+ if(G.no===false){
+  if(!G.on){if(Math.abs(get(G)-G.s)>1){G.no=true}else if(++G.c>=3&&n-G.t0>45&&G.t.isConnected){G.on=1;G.p=p;G.w=G.s}}
+  else{if(Math.abs(get(G)-G.w)>3){G.no=true;G.on=0;G.v=0;return}/* the phone scrolls after all */
+   const d=G.p-p,dt=Math.max(4,n-G.ln);G.p=p;G.w=set(G,G.w+d);G.v=G.v*.6+d/dt*.4}}
+ G.ln=n},O);
+const end=e=>{const G=g;g=null;if(!G)return;const n=performance.now();
+ if(G.on){eat=n;if(e.type==='touchend'&&n-G.ln<60&&Math.abs(G.v)>.05){let v=Math.max(-3,Math.min(3,G.v)),l=n,w=get(G);const f=t=>{const dt=Math.min(40,Math.max(1,t-l));l=t;v*=Math.pow(.997,dt);w+=v*dt;const r=set(G,w);if(Math.abs(v)<.03||Math.abs(r-w)>2||!G.el.isConnected){raf=0;return}raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f)}return}
+ /* a short still touch on a button that got no click */
+ if(e.type!=='touchend'||e.touches.length||G.mv>9||n-G.n>450||!G.still)return;
+ const b=G.t.closest('button,a,[role=button],[onclick]');if(!b||b.disabled||b.closest('.arena'))return;
+ const k={t:G.t,b,x:G.x,y:G.y,n};setTimeout(()=>{if(e.defaultPrevented||W.__lastClick>=k.n-5||!k.b.isConnected||k.b.disabled)return;const h=document.elementFromPoint(k.x,k.y);if(!h||!k.b.contains(h))return;k.did=1;resc=performance.now();k.t.isConnected?k.t.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,view:W,...at(k)})):0},380)};
+let resc=-1e9;const at=k=>W.ROT90&&W.ROT90()?{clientX:document.documentElement.clientWidth-k.y,clientY:k.x}:{clientX:k.x,clientY:k.y};
+addEventListener('touchend',end,O);addEventListener('touchcancel',end,O);W.__lastClick=-1e9;
+addEventListener('click',e=>{const n=performance.now();if(e.isTrusted&&(n-eat<80||n-resc<350)&&e.detail){e.stopImmediatePropagation();e.preventDefault();return}W.__lastClick=n},true);
+})();
 </script><style id="boxTap">
 .trBig:not(.tapHit){animation:none!important}
 .tapB{position:relative;transform-origin:50% 85%}
@@ -9975,7 +10013,7 @@ body.wide #me #meCats button{height:100%!important;max-height:86px;min-height:0;
 body.wide #me #meCats button i{transform:none;height:74%;aspect-ratio:1;display:grid;place-items:center;font-size:24px}body.wide #me #meCats button .sI{width:100%;height:100%;vertical-align:0;filter:drop-shadow(0 2px 2px #0006)}
 body.wide #me #meCats button.on{background:var(--scGo),var(--gF) border-box;box-shadow:0 0 0 1.5px #4a2404,0 0 14px #ffcf4aaa}
 body.wide #me #meCatT{font-size:clamp(20px,6cqh,30px)!important;line-height:38px;color:#ffe08a;text-shadow:0 2px 0 #7a3a06,0 4px 8px #0009}
-body.wide #me #meList{padding:3px 5px 12px!important;overflow:auto!important}
+body.wide #me #meList{padding:3px 5px 12px!important;overflow:auto!important;position:relative!important;z-index:0;isolation:isolate}
 body.wide #me #meList .sgrid{grid-template-columns:repeat(auto-fill,minmax(clamp(102px,14.500cqw,160px),1fr))!important;gap:11px!important}
 body.wide #me #meList .sitem{border:3px solid #0000;border-radius:18px;padding:5px 4px 7px;box-shadow:0 0 0 1.5px #150a40,0 5px 9px #0008}
 body.wide #me #meList .sitem.rar:not(.r-u){background:radial-gradient(62% 46% at 50% 40%,#ffffffb0,#fff0) padding-box,linear-gradient(180deg,#ffffff70,#ffffff1a 40%,#fff0 42%) padding-box,var(--rb) padding-box,var(--sF) border-box!important}
