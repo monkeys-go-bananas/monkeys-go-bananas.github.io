@@ -7,7 +7,7 @@ window.__GP['race']=function(c){
      {name:'כליה',pts:[[22,18],[78,18],[86,52],[58,72],[86,94],[78,124],[22,124],[14,70]],grass:'#7cc35a'},
      {name:'פינה',pts:[[16,16],[46,16],[48,74],[84,80],[86,124],[16,124]],grass:'#d9c27a'},
      {name:'נחש',pts:[[16,16],[84,16],[84,44],[34,48],[34,70],[84,74],[84,124],[16,124]],grass:'#4fb08a'},
-     {name:'מחומש',pts:[[50,12],[88,58],[72,128],[28,128],[12,58]],grass:'#9bc95a'}];
+     {name:'בוטן',pts:[[28,16],[14,40],[36,70],[14,100],[28,124],[72,124],[86,100],[64,70],[86,40],[72,16]],grass:'#9bc95a'}];
     TRACKS.forEach(t=>t.pts=t.pts.map(([a,b])=>[b,100-a]));const WX=140,WY=100,VF=.45,BM=6,GM=44;/* landscape: x<->y */
     // random track, never the same as last time on this device
     let lastT=-1;try{lastT=+(localStorage.getItem('minigames.lastTrack')??-1)}catch(e){}
