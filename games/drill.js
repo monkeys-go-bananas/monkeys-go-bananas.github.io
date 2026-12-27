@@ -130,7 +130,7 @@ window.__GP['drill']=function(c){
    o.type=k==='shot'||k==='lnch'?'sawtooth':'square';o.frequency.setValueAtTime(f,t0);o.frequency.exponentialRampToValueAtTime(f*.35,t0+d);g.gain.setValueAtTime(.07,t0);g.gain.exponentialRampToValueAtTime(.001,t0+d);o.connect(g).connect(ac.destination);o.start(t0);o.stop(t0+d+.02)}catch(_){}};
  const immune=t=>t.dead>0||t.fall||t.sh>0||t.spawnSh>0;
  const knock=(t,by,dx,dy,kb,word)=>{if(LV&&!own(t)){for(let i=0;i<4;i++)fx.push({x:t.x,h:t.h+28,vx:rnd(-120,120),vh:rnd(-40,150),life:.3,c:'#ffd23f'});return}if(immune(t)){if(t.sh>0||t.spawnSh>0)fx.push({ring:1,x:t.x,h:t.h+28,life:.3});return}
-  const L=Math.hypot(dx,dy)||1;dx/=L;dy/=L;const m=KBM/Math.sqrt(gm());t.vx+=dx*kb*m;t.vh=Math.max(t.vh,0)+Math.max(dy*kb,kb*.32)*m;t.on=null;t.kb=Math.min(1.1,.35+kb/1400);t.last={by,t:T};
+  const L=Math.hypot(dx,dy)||1;dx/=L;dy/=L;const m=KBM/Math.sqrt(gm());t.vx+=dx*kb*m;t.vh=Math.max(t.vh,0)+Math.max(dy*kb,kb*.32)*m;t.on=null;t.kb=Math.min(1.1,.35+kb/1400);t.last={by,t:T};if(kb>420)window.SHM&&SHM('drill',t.pi,0.08,()=>!t.dead&&[SX(t.x),SY(t.h+38),105*S,t.face,24],SG);
   if(word||Math.random()<.35)fx.push({txt:word||(kb>600?'BOOM!':'POW!'),x:t.x,h:t.h+64,vx:0,vh:50,life:.8});
   for(let i=0;i<8;i++)fx.push({x:t.x,h:t.h+28,vx:rnd(-160,160),vh:rnd(-60,200),life:.35,c:'#ffd23f'});
   if(t.pi===0||by.pi===0){FX.shake&&FX.shake(Math.min(.3,kb/3000));SFX.hit?SFX.hit():SFX.click&&SFX.click()}};
@@ -184,7 +184,7 @@ window.__GP['drill']=function(c){
    if(inR&&a.ft<=0){if(fire(e,e.aim,k==='sling'?rnd(.4,1):0))a.ft=e.rf>0?RFG[k]:k==='clus'?.12:rnd(.75,1.5)/* user 2026-12-20: bots a bit weaker, slower fire (was .55-1.2, clus .09) */}}
   return o};
  /* ---------- physics ---------- */
- const ringOut=(e,net,byN)=>{if(e.dead&&!net)return;e.dead=3;/* user: 3 s before coming back */e.boom=null;e.swing=0;e.sHit=null;e.rf=0;for(let i=BX.length-1;i>=0;i--)if(BX[i].o===e)BX.splice(i,1);const by=net?byN:e.last&&T-e.last.t<7&&e.last.by!==e?e.last.by:null;if(!net&&LV)LV.msg('ko',{v:gs(e.pi),by:by?gs(by.pi):-1});
+ const ringOut=(e,net,byN)=>{if(e.dead&&!net)return;e.dead=3;/* user: 3 s before coming back */e.boom=null;e.swing=0;e.sHit=null;e.rf=0;for(let i=BX.length-1;i>=0;i--)if(BX[i].o===e)BX.splice(i,1);const by=net?byN:e.last&&T-e.last.t<7&&e.last.by!==e?e.last.by:null;if(e.pi===0){window.SHB&&SHB();}if(!net&&LV)LV.msg('ko',{v:gs(e.pi),by:by?gs(by.pi):-1});
   fx.push({txt:by?(by.pi===0?'העפת!':NAMES[by.pi]+' העיף'):'נפל!',x:Math.max(80,Math.min(WW-80,e.x)),h:Math.max(60,Math.min(FH*4,e.h)),vx:0,vh:30,life:1.3,big:1});
   if(e.pi===0||(by&&by.pi===0))SFX.boom&&SFX.boom();
   if(by&&!by.dead&&!ended&&!window.__drillNoWin){by.k++;if(by.lv>=NW-1){winner=by;finish();return}by.lv++;const w=W_(by);by.ammo=w.mag;by.rl=0;by.cd=.3;by.boom=null;for(let i=BX.length-1;i>=0;i--)if(BX[i].o===by)BX.splice(i,1);
@@ -345,7 +345,7 @@ const wPaint=(x,k,u)=>{const OL='#2a170a';x.save();x.scale(u,u);x.lineJoin='roun
    else if(k==='sp'){x.fillStyle='#ffd23f';x.strokeStyle='#a87a10';x.lineWidth=1.2*S;x.beginPath();x.moveTo(-10*S,-3*S);x.quadraticCurveTo(0,11*S,11*S,-4*S);x.quadraticCurveTo(0,4*S,-10*S,-3*S);x.fill();x.stroke();x.shadowBlur=0;x.font=`${10*S}px system-ui`;x.textAlign='center';x.fillText('⚡',0,-8*S)}
    else{x.fillStyle='#8fe0ff';x.strokeStyle='#2a6a9a';x.lineWidth=1.6*S;x.beginPath();x.moveTo(0,-12*S);x.lineTo(10*S,-7*S);x.lineTo(9*S,4*S);x.quadraticCurveTo(5*S,10*S,0,13*S);x.quadraticCurveTo(-5*S,10*S,-9*S,4*S);x.lineTo(-10*S,-7*S);x.closePath();x.fill();x.stroke();x.fillStyle='#ffffffaa';x.fillRect(-2*S,-7*S,4*S,14*S)}};
  /* ---------- the same arena drawn by the graphics card (games/gfx.js); aim lines, weapon box, small map and texts stay on the 2D canvas ---------- */
- if(window.GFX&&GFX.on&&!(window.STG&&STG().gl0))SG=GFX.make({A,cv,calm:()=>!!(window.STG&&!STG().fx)});
+ if(window.GFX&&GFX.on&&!(window.STG&&STG().gl0))SG=GFX.make({A,cv,calm:()=>!!(window.STG&&!STG().fx)});if(SG)SG.me=()=>!P[0].dead&&[SX(P[0].x),SY(P[0].h+38),108*S,P[0].face,24];
  const bake=(key,w,h,px,py,res,fn,ttl)=>SG.pic(key,w,h,px,py,res,g=>{const sv=x;x=g;try{fn()}finally{x=sv}},ttl);
  /* shading painted once onto the map picture: light from the top left, soft shadow under every floor */
  const worldGL=()=>{const c2=GFX.cvs(WCv.width,WCv.height),g=c2.getContext('2d'),k=c2.width/(WCW/S),X=v=>v-WX0,Y=h=>WH1-h;g.setTransform(k,0,0,k,0,0);
@@ -518,6 +518,9 @@ const wPaint=(x,k,u)=>{const OL='#2a170a';x.save();x.scale(u,u);x.lineJoin='roun
   if(phase==='done'&&winner&&!window.DNC){x.fillStyle='#0b0826aa';x.fillRect(0,H*.32,W,H*.2);x.textAlign='center';x.fillStyle='#ffd23f';x.strokeStyle='#0b0826';x.lineWidth=5;x.font=`700 ${Math.min(40,H*.09)}px GalG,GalSans,sans-serif`;const t2=winner.pi===0?'ניצחת! 🏆':`${NAMES[winner.pi]} ניצח!`;x.strokeText(t2,W/2,H*.44);x.fillText(t2,W/2,H*.44)}};
  let nextG=1;
  const liveCards=()=>{if(!c.live)return;for(const e of P){const k=WK(e);c.live(`<span class="shl">נשק ${e.lv+1}/${NW}</span><span class="shk">💥 ${e.k}</span>`,e.pi)}};
+ /* after the end: everyone in the air comes down; beside the floors = a hop to the nearest one (game-src/dancefloor) */
+ const gAt=(X,h)=>{for(let i=Math.min(NF-1,Math.floor((h+2)/FH));i>=0;i--)if(segAt(i,X))return i*FH;return null},gNear=(X,h)=>{let b=null,m=1e9;for(const r of F)for(const q of r){const e=Math.max(q.x0+30,Math.min(q.x1-30,X)),D=Math.abs(e-X)+Math.abs(q.lv*FH-h)*.6;if(D<m){m=D;b=[e,q.lv*FH]}}return b},
+  land=dt=>{for(const e of P){if(e.dead>0){if(e.pi)continue;respawn(e)}e.sq=Math.max(0,e.sq-dt);if(e.on){dnEdge(e,dt,gAt);continue}if(dnLand(e,dt,gAt,gNear,G0*gm())){e.h=Math.round(e.h/FH)*FH;e.vh=0;e.kb=0;e.fall=false;e.on=segAt(Math.round(e.h/FH),e.x);e.sq=.15}else e.vh=-60}};
  const finish=()=>{if(ended)return;ended=true;phase='done';c.stop();
   const res=e=>({lv:e.lv+(e===winner?1:0),k:e.k,w:e===winner?1:0});
   try{if(__K.M&&(!LV||LV.host)){const M=__K.M;M.pre=M.pre||[];for(let i=1;i<4;i++)if(!LV||!LV.real(i))M.pre[i]=res(P[i])}}catch(_){}
@@ -553,6 +556,7 @@ const wPaint=(x,k,u)=>{const OL='#2a170a';x.save();x.scale(u,u);x.lineJoin='roun
     lcT-=dt;if(lcT<=0){lcT=.3;liveCards()}if(LV){netT-=dt;{let ch='';for(const e of P)if(own(e))ch+=(e.on?1:0)+(e.vh>0?'u':'d')+Math.sign(Math.round(e.vx/60))+(e.dead>0?'x':'');if(ch!==netC){netC=ch;netQ=1}}if(netT<=0||netQ&&netT<.05){netT=.09;netSend(netQ);netQ=0}}c.left&&c.left(Math.max(0,left));
     c.info(`${MP.nm} · ${W_(P[0]).nm} (${P[0].lv+1}/${NW})`);
     if(left<=0||c.over()){finish();break}}}
+  if(ended)land(dr);
   /* camera follows me (while dead: last spot) */
   const me=P[0];if(!(me.dead>0)){const tx=Math.max(-KOX,Math.min(WW+KOX-VWW,me.x-VWW/2)),th=Math.max(-120,Math.min(FH*NF+160-VWH,me.h-VWH*.42));camX+=(tx-camX)*Math.min(1,dr*5);camH+=(th-camH)*Math.min(1,dr*4)}
   draw(dr);requestAnimationFrame(frame)};

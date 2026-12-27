@@ -43,7 +43,7 @@ window.__GP['match3']=function(c){const __K=c.KX||window.__KX,VW=c.view||null;co
     fresh();
     const cell=e=>{const q=toLocal(cv,e),cc=Math.floor((q.x-OX)/CS),r=Math.floor((q.y-OY)/CS);return r>=0&&r<N&&cc>=0&&cc<N?[r,cc]:null};
     const adj=(a,b)=>Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1])===1;
-    const trySwap=(a,b)=>{sel=null;busy=true;lastSwap=[a[0]*N+a[1],b[0]*N+b[1]];nuke=c.sun&&g[a[0]][a[1]].gold&&g[b[0]][b[1]].gold;sw(a,b);swap={a,b,u:0,back:!nuke&&matches().size===0};if(!swap.back)movesLeft--;/* only swaps that pop use a move (my pick) */SFX.click()};
+    const trySwap=(a,b)=>{sel=null;busy=true;lastSwap=[a[0]*N+a[1],b[0]*N+b[1]];nuke=c.sun&&g[a[0]][a[1]].gold&&g[b[0]][b[1]].gold;sw(a,b);swap={a,b,u:0,back:!nuke&&matches().size===0};if(!swap.back)movesLeft--;else{window.SHB&&SHB();}/* only swaps that pop use a move (my pick) */SFX.click()};
     cv.onpointerdown=e=>{e.preventDefault();if(busy||ended)return;const p=cell(e);if(!p){sel=null;return}down={p,x:e.clientX,y:e.clientY};
      if(sel&&adj(sel,p)){trySwap(sel,p);down=null;return}sel=sel&&sel[0]===p[0]&&sel[1]===p[1]?null:p};
     cv.onpointermove=e=>{if(!down||busy||ended)return;const dx=e.clientX-down.x,dy=e.clientY-down.y;if(Math.hypot(dx,dy)<CS*.45)return;
@@ -55,7 +55,7 @@ window.__GP['match3']=function(c){const __K=c.KX||window.__KX,VW=c.view||null;co
     /* the greedy fruit (Shelly 2026-12-26): now and then the middle fruit of a row swallows its neighbours, gets fat, burps and pops. It uses the .22 s in which the row disappears anyway, and the burp is drawn over the fruits that are already falling, so the game waits for nothing */
     let gu=null,guN=2+Math.floor(Math.random()*2),guL=-9;const GUE=.78;
     const guPick=(R,m,nk)=>{if(VW||c.tut||nk||gu||t-guL<5)return;const L=R.find(L=>L.length>=3&&L.every(id=>m.has(id)&&!g[Math.floor(id/N)][id%N].gold));if(!L||(--guN>0&&L.length<5))return;guN=2+Math.floor(Math.random()*3);guL=t;const at=L[L.length>>1],r=Math.floor(at/N),cc=at%N;gu={k:g[r][cc].k,x:OX+(cc+.5)*CS,y:OY+(r+.5)*CS,t:0,b:0,S:new Set(L.map(id=>g[Math.floor(id/N)][id%N])),n:L.length}};
-    const guTick=dt=>{if(!gu)return;gu.t+=dt;if(gu.t>.36&&!gu.b){gu.b=1;FY.ring(gu.x,gu.y,{r:CS*1.7,c:'#c8f59a',lw:5,d:.3})}if(gu.t>=GUE){FY.burst(gu.x,gu.y,{n:16,c:[COL[gu.k],'#fff',COL[gu.k]],sp:230,g:260});FY.ring(gu.x,gu.y,{r:CS*1.1,c:COL[gu.k],lw:6,d:.22});gu=null}};
+    const guTick=dt=>{if(!gu)return;gu.t+=dt;if(gu.t>.36&&!gu.b){gu.b=1;window.SHM&&SHM('gulp',0,0.05,()=>gu&&[gu.x,gu.y,CS*4.6],SG);FY.ring(gu.x,gu.y,{r:CS*1.7,c:'#c8f59a',lw:5,d:.3})}if(gu.t>=GUE){FY.burst(gu.x,gu.y,{n:16,c:[COL[gu.k],'#fff',COL[gu.k]],sp:230,g:260});FY.ring(gu.x,gu.y,{r:CS*1.1,c:COL[gu.k],lw:6,d:.22});gu=null}};
     /* neighbours slide into the mouth: moved place and size, or null for a fruit that is not in it */
     const guIn=(o,px,py)=>{if(!gu||!gu.S.has(o))return null;const u=Math.min(1,gu.t/.2),e=u*u;return[px+(gu.x-px)*e,py+(gu.y-py)*e,1-e*.85]};
     /* face on a fruit of radius 10: 0 a wide open mouth, 1 full cheeks, 2 the burp */

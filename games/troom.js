@@ -65,7 +65,7 @@ function open(T0,K){
  document.body.appendChild(root);document.body.classList.add('trOn');
  const cv=root.querySelector('canvas'),x=cv.getContext('2d'),hint=root.querySelector('.trHint'),panel=root.querySelector('.trPanel'),msgs=root.querySelector('.trMsgs'),form=root.querySelector('.trBar'),inp=form.querySelector('input');
  const coinsEl=root.querySelector('.trCoins');const coinsDraw=()=>{coinsEl.innerHTML=IC('ban')+K.fmt(st.coins|0)};coinsDraw();
- const mk=(r,eq,nm)=>({u:SP[r].u,v:SP[r].v,tu:null,tv:null,yaw:0,s:0,walk:0,mv:0,eq:eq||{},nm,role:r,emo:null,emoT:0,say:'',sayT:0,dn:null,dnT:0,probe:null});
+ const mk=(r,eq,nm)=>({u:SP[r].u,v:SP[r].v,tu:null,tv:null,yaw:0,s:0,walk:0,mv:0,eq:eq||{},nm,role:r,emo:null,emoT:0,say:'',sayT:0,dn:null,dnT:0});
  const meM=mk(role,st.eq||{},String(st.name||'אני').slice(0,14)),oM=mk(orole,T0.oe||{},onm);oM.seen=false;
  /* ---------- geometry ---------- */
  const P=(u,v,h)=>[ox+(u-v)*A,oy+(u+v)*A/2-(h||0)*A*.85];
@@ -177,14 +177,11 @@ function open(T0,K){
   x.setTransform(dpr,0,0,dpr,0,0);
   for(let i=0;i<4;i++){const id=L[i];if(!id)continue;const o=K.ITEMS.find(q=>q.id===id);if(!o)continue;const im=svgImg(K.itemSVG(o),ICON,id);const[px,py]=P(uA+.55,vv0+.1+i*sl+sl/2,h+.02);const s=A*.62;if(im)x.drawImage(im,px-s/2,py-s*.75,s,s)}
 };
- /* dance probe: a hidden element runs the dance CSS animation, the canvas copies its matrix (same idea as the matches) */
- const dnM=m=>{const D=m.probe;if(!D||!m.dn)return null;if(m.anim)try{m.anim.currentTime=Math.max(0,3.2-m.dnT)*1000}catch(e){}const cs=getComputedStyle(D),t=cs.transform,o=cs.transformOrigin.split(' ').map(parseFloat);if(!t||t==='none')return null;const a=t.match(/matrix\(([^)]+)\)/);return a?{m:a[1].split(',').map(Number),ox:o[0]/100,oy:o[1]/100}:null};
  const monkey=m=>{let px,py;[px,py]=P(m.u,m.v,m.s?.55:0);const kind=(m.eq||{}).kind,MH=A*2.5*(PKS[kind]||1),k=MH/162;
   if(!m.s){x.fillStyle='#0003';x.beginPath();x.ellipse(px,py,A*.42,A*.2,0,0,7);x.fill()}
   const wq=m.mv?Math.round(Math.sin(tm*12)*2)*12:0,im=window.rotImg&&(rotImg(m.eq,null,m.yaw,0,1,m.s?24:wq)||rotImg(m.eq,null,m.yaw,0,1));
-  x.save();const bob=m.mv?-Math.abs(Math.sin(tm*12))*A*.06:0;const d=dnM(m);
-  if(d){const Ox=px-MH/2+d.ox*MH,Oy=py-MH+d.oy*MH,[a,b,c2,e2,e,f]=d.m;x.translate(Ox,Oy);x.transform(a,b,c2,e2,e*MH/100,f*MH/100);x.translate(-Ox,-Oy)}
-  if(im)x.drawImage(im,px-52*k,py-152*k+bob,104*k,162*k);else{x.fillStyle='#7a4a1e';x.beginPath();x.arc(px,py-MH*.6,MH*.22,0,7);x.fill()}
+  x.save();const bob=m.mv?-Math.abs(Math.sin(tm*12))*A*.06:0;const d=m.dn&&window.__sd&&__sd.room(x,m.eq,m.dn,3.2-m.dnT,px,py+7*k,A*2.5/162);
+  if(d){}else if(im)x.drawImage(im,px-52*k,py-152*k+bob,104*k,162*k);else{x.fillStyle='#7a4a1e';x.beginPath();x.arc(px,py-MH*.6,MH*.22,0,7);x.fill()}
   x.restore();
   const ny=py-MH*.98;x.font=`800 ${Math.max(11,A*.32)}px GalG,GalSans,sans-serif`;x.textAlign='center';x.lineWidth=3;x.strokeStyle='#1a0d2e';x.fillStyle=m===meM?'#9fe0ff':'#ffd23f';x.strokeText(m.nm,px,ny);x.fillText(m.nm,px,ny);
   if(m.emo&&m.emoT>0){const e=K.EMOTES.find(q=>q.id===m.emo);const im2=e&&svgImg(K.emoSVG(e),ICON,'emo:'+e.id);const s=A*1.05,bx=px+A*.55,by=ny-A*1.1-Math.max(0,m.emoT-2.2)*A;
@@ -226,7 +223,7 @@ function open(T0,K){
    if(meM.v<-.6&&!ended)leave()}
   /* the other monkey glides to its last sent spot */
   if(oM.tu!=null){const ex=oM.tu-oM.u,ey=oM.tv-oM.v,l=Math.hypot(ex,ey);if(l>4){oM.u=oM.tu;oM.v=oM.tv}else if(l>.03){const s=Math.min(l,Math.max(3.3,l*4)*dt);oM.u+=ex/l*s;oM.v+=ey/l*s;oM.mv=oM.s?0:1}else oM.mv=0}
-  for(const m of[meM,oM]){m.emoT=Math.max(0,m.emoT-dt);m.sayT=Math.max(0,m.sayT-dt);if(m.dnT>0){m.dnT-=dt;if(m.dnT<=0){m.dn=null;if(m.probe){m.probe.remove();m.probe=null}}}}
+  for(const m of[meM,oM]){m.emoT=Math.max(0,m.emoT-dt);m.sayT=Math.max(0,m.sayT-dt);if(m.dnT>0){m.dnT-=dt;if(m.dnT<=0)m.dn=null}}
   /* camera follows me, kept inside the room */
   const[fx,fy]=[(meM.u-meM.v)*A,(meM.u+meM.v)*A/2],minX=-V*A-20,maxX=U*A+20,minY=-WH*A*.85-20,maxY=(U+V)/2*A+20;let cx=W/2-fx,cy=(H-120)/2+A-fy;
   if(meM.s&&!panel.hidden){const pt=panel.getBoundingClientRect().top,top=70,[tx,ty]=[(8-5.5)*A,(8+5.5)*A/2-A*1.4];cx=W/2-tx;cy=(top+Math.max(top+A*3,pt-8))/2-ty}
@@ -256,9 +253,7 @@ function open(T0,K){
  form.onsubmit=e=>{e.preventDefault();const t=K.chatFilter(String(inp.value||'').trim()).slice(0,80);if(!t)return;inp.value='';chatAdd(meM.nm,t,true);meM.say=t;meM.sayT=4;net.send({t:'c',m:t})};
  const emoBox=root.querySelector('.trEmo');{const L=(K.emoL()||[]).slice(0,6);emoBox.innerHTML=L.map(id=>{const e=K.EMOTES.find(q=>q.id===id);return e?`<button type="button" data-e="${E(id)}" title="${E(e.n||'')}">${K.emoSVG(e)}</button>`:''}).join('')}
  emoBox.onclick=e=>{const b=e.target.closest('[data-e]');if(!b)return;meM.emo=b.dataset.e;meM.emoT=2.6;meM.dn=null;K.SFX.pop&&K.SFX.pop();net.send({t:'e',id:meM.emo})};
- const dance=(m,id)=>{if(!/^dn_[a-z0-9_]+$/.test(id))id='dn_hop';if(m.probe)m.probe.remove();const pr=document.createElement('div');pr.className='dncG '+id;pr.style.cssText='position:fixed;left:-400px;top:0;width:100px;height:100px;visibility:hidden;pointer-events:none';document.body.appendChild(pr);m.probe=pr;m.dn=id;m.dnT=3.2;m.emoT=0;
-  /* drive the dance clock ourselves: the phone saver pauses CSS loops it can not see (the probe is hidden), which froze the dance on phones */
-  let an=null;try{an=pr.getAnimations?pr.getAnimations()[0]:null;if(an)an.pause()}catch(e){an=null}m.anim=an};
+ const dance=(m,id)=>{if(!/^dn_[a-z0-9_]+$/.test(id))id='dn_hop';m.dn=id;m.dnT=3.2;m.emoT=0};
  root.querySelector('.trDance').onclick=()=>{const id=(st.eq&&st.eq.dance)||'dn_hop';dance(meM,id);K.SFX.monkey&&K.SFX.monkey();net.send({t:'d',id})};
  /* ---------- the trade (server) ---------- */
  const hintDraw=()=>{if(ended||!meM.s){hint.hidden=true;return}hint.hidden=false;hint.textContent=!meM.s?'לחצו על הרצפה כדי ללכת, ועל הכיסא שלכם כדי לשבת ולהחליף':T.myx?`מחכים ל${oM.nm}`:T.myok&&T.theirok?'שניכם אישרתם! עכשיו מחליפים':T.myok?`מחכים ל${oM.nm}`:'לחצו על + כדי לשים פריט'};
@@ -290,7 +285,7 @@ function open(T0,K){
   d.innerHTML=`<div class="card">${why==='done'?`<h2>${IC('swap')}ההחלפה בוצעה!</h2>${got.length?`<p>קיבלת</p><div class="gg">${its(got)}</div>`:''}${gave.length?`<p>נתת</p><div class="gg">${its(gave)}</div>`:''}`
    :why==='fail:dup'?'<h2>ההחלפה לא בוצעה</h2><p>לאחד מכם כבר יש אחד מהפריטים שבהחלפה.</p>':why.startsWith('fail')?'<h2>ההחלפה לא בוצעה</h2><p>אחד הפריטים כבר לא נמצא אצל מי שהציע אותו.</p>':`<h2>ההחלפה בוטלה</h2><p>${E(oM.nm)} עזב את החדר.</p>`}<button type="button">חזרה</button></div>`;
   root.appendChild(d);d.querySelector('button').onclick=close};
- const close=()=>{if(!alive)return;alive=false;clearInterval(poll);net.close();removeEventListener('keydown',kd);removeEventListener('keyup',kd);removeEventListener('resize',fit);for(const m of[meM,oM])if(m.probe)m.probe.remove();root.remove();document.body.classList.remove('trOn');K.done()};
+ const close=()=>{if(!alive)return;alive=false;clearInterval(poll);net.close();removeEventListener('keydown',kd);removeEventListener('keyup',kd);removeEventListener('resize',fit);root.remove();document.body.classList.remove('trOn');K.done()};
  const leave=async()=>{if(ended){close();return}ended=true;net.send({t:'x'});await K.call('kofim_tr_cancel',{p_n:T.n}).catch(()=>{});net.send({t:'x'});close()};root.querySelector('.trLeave').onclick=leave;
  /* ---------- loop ---------- */
  addEventListener('resize',fit);fit();hintDraw();

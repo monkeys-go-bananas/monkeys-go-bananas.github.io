@@ -187,7 +187,7 @@ window.__GP['rhythm']=function(c){
      // forgiving windows measured on screen: perfect if the note is within 0.6 radius of the ring, good while it still mostly overlaps it
      {const pps=LY/TRAVEL;PERF=RR*.6/pps;GOOD=RR*1.7/pps}
      if(hold){vib[hold.l]=1;press[hold.l]=.05;while(hold&&tn>=hold.nt&&hold.nt<=hold.end){score+=hold.mul;hold.nt+=HT;const fx=OX+FW/4*(hold.l+.5),pr=Math.min(1,(tn-hold.n.t)/hold.n.d);FY.sparks(fx,LY-pr*hold.n.d/TRAVEL*LY,{n:4,c:['#fff',LANES[hold.l].col],sp:200,dir:-Math.PI/2,spread:1.2})}if(hold&&tn>=hold.end)endHold(true)}
-     for(const n of notes)if(!n.done&&!n.miss&&tn-n.t>GOOD){n.miss=true;rkOops=true;combo=0;fb={s:'פספוס',col:'#ff8a8a',life:.5,l:n.l}}
+     for(const n of notes)if(!n.done&&!n.miss&&tn-n.t>GOOD){n.miss=true;window.SHB&&SHB();rkOops=true;combo=0;fb={s:'פספוס',col:'#ff8a8a',life:.5,l:n.l}}
      const b=Math.floor(tn*2/BEAT);if(b!==lastBeat&&tn>0&&tn<SONG+1){lastBeat=b;
        // full rock band (user): 8th-note rock beat, crash every 4 bars, tom fill at the end of each 4-bar phrase, bass line and rhythm-guitar chugs
        const pos=b%8,bar=Math.floor(b/8),fill=bar%4===3&&pos>=4;

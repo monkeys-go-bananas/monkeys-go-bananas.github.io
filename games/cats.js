@@ -51,7 +51,7 @@ window.__GP['cats']=function(c){const __K=c.KX||window.__KX,VW=c.view||null;cons
      if(i===lastI&&now-lastT<350)st[r][k]=2;else st[r][k]=st[r][k]===0?1:0;
      drag=st[r][k]===2||was===2?null:{mode:was===0?'x':'clear',seen:new Set([i])};
      lastI=i;lastT=now;if(st[r][k]===1)setTimeout(()=>{if(st[r][k]===1)usedX=true},380);/* an X that stays (not the first half of a double tap) */el.innerHTML=st[r][k]===2?CAT:st[r][k]===1?X:'';if(st[r][k]===2){if(sol[r]===k)SFX.monkey()}else SFX.click();
-     if(st[r][k]===2){const q=el.getBoundingClientRect(),a=c.arena.getBoundingClientRect();if(sol[r]===k)FY.stars(q.left-a.left+q.width/2,q.top-a.top+q.height/2,{n:5,sp:90,s:4});else FY.shake(.6,grid.parentNode)}
+     if(st[r][k]===2){const q=el.getBoundingClientRect(),a=c.arena.getBoundingClientRect();if(sol[r]===k)FY.stars(q.left-a.left+q.width/2,q.top-a.top+q.height/2,{n:5,sp:90,s:4});else{window.SHB&&SHB();FY.shake(.6,grid.parentNode)}}
      if(st[r][k]===2&&sol[r]!==k){won=true;el.classList.add('bad');st[r][k]=0;const f=found();
       c.info(`נפסלת: אין קוף במשבצת הזאת · נמצאו ${f} מתוך ${N}`);c.after(1600,()=>c.done({dq:true,found:f,n:N}));return}
      check()});
@@ -109,10 +109,11 @@ window.__GP['cats']=function(c){const __K=c.KX||window.__KX,VW=c.view||null;cons
      b.restore()});
     const exSpin=()=>gb('exs',24,24,12,12,b=>{b.strokeStyle='#6a2ad0';b.lineWidth=2.600;b.lineCap='round';b.beginPath();for(let i=0;i<=40;i++){const u=i/40,a=u*13;b.lineTo(Math.cos(a)*u*8.400,Math.sin(a)*u*8.400)}b.stroke()});
     /* one found monkey: X,Y,z = place and size as the plain head. The movement lasts from .30 to .80 s after it was found */
-    const exDraw=(Q,i,X,Y,z,zy,rot,CLF)=>{const im=exHead();if(!im)return false;const e=exOf(i),T0=.3,u=(gT[i]-T0)/.5,on=u>0&&u<1,f=u>(e===6?.45:.16)?1:0,w=on?Math.sin(u*Math.PI):0;let dx=0,dy=0,sx=1,sy=1,r=rot;
+    const EXP={};const exDraw=(Q,i,X,Y,z,zy,rot,CLF)=>{const im=exHead();if(!im)return false;const e=exOf(i),T0=.3,u=(gT[i]-T0)/.5,on=u>0&&u<1,f=u>(e===6?.45:.16)?1:0,w=on?Math.sin(u*Math.PI):0;let dx=0,dy=0,sx=1,sy=1,r=rot;
      if(on){if(e===0)dx=Math.sin(u*44)*w*5;else if(e===1){sx=1+w*.1;r+=w*.22}else if(e===2)dy=Math.abs(Math.sin(u*16))*w*3;else if(e===3){dy=-Math.abs(Math.sin(u*9.42))*9;sy=1+Math.sin(u*18.8)*.08}else if(e===4){r+=Math.sin(u*19)*w*.22}else if(e===5){const k=1+Math.abs(Math.sin(u*9.42))*.16;sx=sy=k}else if(e===6){f?(dy=w*7,sx=1+w*.18,sy=1-w*.16):(sy=1+u*.18,dx=Math.sin(u*70)*1.500)}else{r+=Math.sin(u*12.6)*.24}
       if(!CLF&&Math.random()<.5){const q=Math.random()<.5?-1:1;if(e===2)Q.add({k:'disc',x:X+q*z*16,y:Y+z*8,vx:q*Q.rn(50,120),vy:-Q.rn(40,130),g:500,s:z*7,d:.5,c:0x8fdcff,a:.95});else if(e===0)Q.add({k:'puff',x:X+q*z*30,y:Y-z*4,vx:q*70,vy:-40,s:z*10,s1:z*24,d:.5,c:0xffffff,a:.7})}}
      if(e===6&&f&&EXS[i]!==1){EXS[i]=1;if(u<1)for(let k=0;k<(CLF?4:12);k++)Q.add({k:'disc',x:X,y:Y+z*22,vx:Q.rn(-150,150),vy:Q.rn(-40,150),g:380,s:Q.rn(3,8)*z,d:Q.rn(.3,.6),c:k%2?0xc8f59a:0xffffff,a:.9})}if(!f)EXS[i]=0;
+     if(f&&u<2&&!EXP[i]){EXP[i]=1;const kd={0:'angry',2:'weep',4:'tongue',6:'sneeze',7:'daze'}[e];if(kd)window.SHM&&SHM(kd,0,.1,()=>[X,Y,150*z],SG)}
      Q.put(exPic(e,f,im),X+dx*z,Y+dy*z,z*sx,zy*sy,r,1,.3);
      if(e===7&&f){const[ey,dx0,,s]=EXF[exEq.kind||'']||EXF[''],a=.12+r,sp=exSpin(),t7=Math.min(1,u)*14,d7=Math.max(9.5*s,dx0);for(const q of[-1,1]){const lx=q*d7,ly=ey-45;Q.put(sp,X+dx*z+(lx*Math.cos(a)-ly*Math.sin(a))*z,Y+dy*z+(lx*Math.sin(a)+ly*Math.cos(a))*z,z*s,z*s,q*t7,1,.3)}}
      return true},EXS=new Uint8Array(N*N);
