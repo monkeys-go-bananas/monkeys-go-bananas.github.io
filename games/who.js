@@ -13,6 +13,7 @@ const outline=(im,w,h,mode='me')=>{let m=OL.get(im);if(!m)OL.set(im,m={});if(m[m
 const put=(Q,x,im,X,Y,kx,ky,r=0,a=1,mode='me')=>{if(!im)return;const w=im.W||104,h=im.W?im.H:162,o=outline(im,w,h,mode),w2=w+PAD*2,h2=h+PAD*2;
  if(Q)Q.put(Q.pic(o,w2,h2,w2/2,h+PAD,Math.min(R,Math.max(.4,Math.max(Math.abs(kx),Math.abs(ky))*Q.D*1.1)),q=>q.drawImage(o,-w2/2,-h-PAD,w2,h2)),X,Y,kx,ky,r,a,0);
  else{x.save();x.globalAlpha*=a;x.translate(X,Y);if(r)x.rotate(r);x.scale(kx,ky);x.drawImage(o,-w2/2,-h-PAD,w2,h2);x.restore()}};
+addEventListener('picslost',()=>{for(const k in PIC)delete PIC[k]});
 const stamp=(Q,x,key,fn,X,Y,s)=>{const c=PIC[key]||(PIC[key]=(()=>{const c=cvs(144,144),b=c.getContext('2d');b.scale(3,3);b.translate(24,24);b.lineJoin=b.lineCap='round';fn(b);return c})());
  if(Q)Q.put(Q.pic(c,48,48,24,24,2,q=>q.drawImage(c,-24,-24,48,48)),X,Y,s,s,0,1,0);else x.drawImage(c,X-24*s,Y-24*s,48*s,48*s)};
 const shape=b=>{b.beginPath();b.moveTo(0,13);b.lineTo(-15,-3);b.lineTo(-6.5,-3);b.lineTo(-6.5,-13);b.lineTo(6.5,-13);b.lineTo(6.5,-3);b.lineTo(15,-3);b.closePath()};

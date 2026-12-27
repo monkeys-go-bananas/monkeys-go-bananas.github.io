@@ -21,9 +21,11 @@ window.__GP['socc']=function(c){
      /* user 2026-12-10: the square-corner maps (העמודים, הכיכר) removed, the ball got stuck in the corners */
      {n:'האליפסה',el:1},
      {n:'המצודה',gl:60,gr:900,top:[[60,GT],[60,150],[170,40],[400,40],[CX,100],[560,40],[790,40],[900,150],[900,GT]],posts:[]},
-     {n:'השיניים',gl:60,gr:900,top:[[60,GT],[60,40],[210,40],[265,90],[320,40],[640,40],[695,90],[750,40],[900,40],[900,GT]],posts:[]}];
-    /* sun (user 2026-12-10): 3 maps, first to 5, boost pads; normal plays the first 2 maps */
-    const MP=MAPS[Math.floor((c.room&&__K.M&&__K.M.room?frRng((__K.M.room.seed^(__K.M.k+23)*69069)>>>0)():Math.random())*(SUN?3:2))];/* user 2026-12-16 (ball flew off the map in a party): in a room every phone must pick the SAME map, not its own random */
+     /* Shelly 2026-12-27: השיניים out, two open maps in (Sun only). pads = boost places; posts = round bumpers [x,y,r] that kick the ball back */
+     {n:'היהלום',gl:60,gr:900,top:[[60,GT],[60,180],[330,30],[630,30],[900,180],[900,GT]],posts:[],pads:[[330,85],[630,85],[330,455],[630,455]]},
+     {n:'הפינבול',gl:60,gr:900,top:[[60.0,200.0],[61.0,182.1],[64.0,164.4],[69.0,147.2],[75.8,130.6],[84.5,114.9],[94.9,100.2],[106.9,86.9],[120.2,74.9],[134.9,64.5],[150.6,55.8],[167.2,49.0],[184.4,44.0],[202.1,41.0],[220.0,40.0],[740.0,40.0],[757.9,41.0],[775.6,44.0],[792.8,49.0],[809.4,55.8],[825.1,64.5],[839.8,74.9],[853.1,86.9],[865.1,100.2],[875.5,114.9],[884.2,130.6],[891.0,147.2],[896.0,164.4],[899.0,182.1],[900.0,200.0]],posts:[[205,118,21],[755,118,21],[205,422,21],[755,422,21]],pads:[[360,85],[600,85],[360,455],[600,455]]}];
+    /* sun (user 2026-12-10): all 4 maps, first to 5, boost pads; normal plays the first 2 maps */
+    const MP=MAPS[Math.floor((c.room&&__K.M&&__K.M.room?frRng((__K.M.room.seed^(__K.M.k+23)*69069)>>>0)():Math.random())*(SUN?4:2))];/* user 2026-12-16 (ball flew off the map in a party): in a room every phone must pick the SAME map, not its own random */
     if(MP.el){const a=430,b=245,xc=a-40,t0=Math.acos(xc/a),h=b*Math.sin(t0),pts=[];MP.gl=CX-xc;MP.gr=CX+xc;pts.push([MP.gl,GT],[MP.gl,CY-h]);for(let k=0;k<=36;k++){const tt=Math.PI-t0-(Math.PI-2*t0)*k/36;pts.push([CX+a*Math.cos(tt),CY-b*Math.sin(tt)])}pts.push([MP.gr,CY-h],[MP.gr,GT]);MP.top=pts;MP.posts=[]}
     const gl=MP.gl,gr=MP.gr,top=MP.top,bot=top.map(([px,py])=>[px,H-py]),posts=MP.posts;
     const segs=[],lines=[];const poly=pts=>{lines.push(pts);for(let i=0;i<pts.length-1;i++)segs.push([pts[i][0],pts[i][1],pts[i+1][0],pts[i+1][1]])};
@@ -33,9 +35,9 @@ window.__GP['socc']=function(c){
     const field=new Path2D();field.moveTo(top[0][0],top[0][1]);for(const p of top)field.lineTo(p[0],p[1]);for(const p of bot.slice().reverse())field.lineTo(p[0],p[1]);field.closePath();
     const collide=(o,r,e)=>{let hit=0;for(const [x1,y1,x2,y2] of segs){const dx=x2-x1,dy=y2-y1,l2=dx*dx+dy*dy;let u=((o.x-x1)*dx+(o.y-y1)*dy)/l2;u=u<0?0:u>1?1:u;const px=x1+dx*u,py=y1+dy*u;let nx=o.x-px,ny=o.y-py;const d=Math.hypot(nx,ny);
       if(d<r&&d>1e-6){nx/=d;ny/=d;o.x=px+nx*r;o.y=py+ny*r;const vn=o.vx*nx+o.vy*ny;if(vn<0){o.vx-=(1+e)*vn*nx;o.vy-=(1+e)*vn*ny;hit=Math.max(hit,-vn)}}}
-     for(const [px,py,pr] of posts){let nx=o.x-px,ny=o.y-py;const d=Math.hypot(nx,ny);if(d<r+pr&&d>1e-6){nx/=d;ny/=d;o.x=px+nx*(r+pr);o.y=py+ny*(r+pr);const vn=o.vx*nx+o.vy*ny;if(vn<0){o.vx-=(1+e)*vn*nx;o.vy-=(1+e)*vn*ny;hit=Math.max(hit,-vn)}}}
+     for(const [px,py,pr] of posts){let nx=o.x-px,ny=o.y-py;const d=Math.hypot(nx,ny);if(d<r+pr&&d>1e-6){nx/=d;ny/=d;o.x=px+nx*(r+pr);o.y=py+ny*(r+pr);const vn=o.vx*nx+o.vy*ny;if(vn<0){const e2=o===ball?1.15:e;o.vx-=(1+e2)*vn*nx;o.vy-=(1+e2)*vn*ny;hit=Math.max(hit,-vn)}}}
      o.x=Math.max(gl-GD+r,Math.min(gr+GD-r,o.x));o.y=Math.max(r,Math.min(H-r,o.y));return hit};
-    const PADS=SUN?(MP.el?[[215,125],[745,125],[215,415],[745,415]]:[[150,95],[810,95],[150,445],[810,445]]).map(([px,py])=>({x:px,y:py,cd:0})):[],PADT=8,BOOSTV=1.6;
+    const PADS=SUN?(MP.pads?MP.pads:MP.el?[[215,125],[745,125],[215,415],[745,415]]:[[150,95],[810,95],[150,445],[810,445]]).map(([px,py])=>({x:px,y:py,cd:0})):[],PADT=8,BOOSTV=1.6;
     /* car pick (user 2026-12-10, sun): big jeep = slowest, hardest hits, shoves cars; race car = fastest, weakest; numbers mine */
     const KT={jeep:{n:'ג׳יפ',ic:'🚙',d:'איטי, מכה חזק ודוחף',sz:1.3,v:.65,m:5.5,hit:1.4},car:{n:'מכונית מרוץ',ic:'🏎️',d:'הרבה יותר מהירה',sz:1,v:1,m:3,hit:1}};
     let mate=1+Math.floor(Math.random()*3),team=[0,1,2,3].map(i=>i===0||i===mate?0:1);
@@ -166,7 +168,7 @@ window.__GP['socc']=function(c){
      for(const [g0,t2] of [[gl-GD,0],[gr,1]]){x.fillStyle=TC[t2]+'44';x.fillRect(g0,GT,GD,GB-GT);x.strokeStyle='#ffffff55';x.lineWidth=1;for(let k=4;k<GD;k+=6){x.beginPath();x.moveTo(g0+k,GT);x.lineTo(g0+k,GB);x.stroke()}for(let k=GT+6;k<GB;k+=6){x.beginPath();x.moveTo(g0,k);x.lineTo(g0+GD,k);x.stroke()}}
      x.lineJoin='round';x.lineCap='round';for(const L of lines){x.strokeStyle='#0d2414';x.lineWidth=11;x.beginPath();x.moveTo(L[0][0],L[0][1]);for(const p of L)x.lineTo(p[0],p[1]);x.stroke();x.strokeStyle='#e8eef8';x.lineWidth=6;x.stroke()}
      for(const [g0,t2] of [[gl,0],[gr,1]]){x.fillStyle=TC[t2];for(const yy of [GT,GB]){x.beginPath();x.arc(g0,yy,5,0,7);x.fill()}}
-     for(const [px,py,pr] of posts){x.fillStyle='#0004';x.beginPath();x.arc(px+3,py+4,pr,0,7);x.fill();const gg=x.createRadialGradient(px-pr*.4,py-pr*.4,2,px,py,pr);gg.addColorStop(0,'#f4f6fb');gg.addColorStop(1,'#8f97ab');x.fillStyle=gg;x.beginPath();x.arc(px,py,pr,0,7);x.fill()}
+     for(const [px,py,pr] of posts){const Z=x;Z.save();Z.fillStyle='#0006';Z.beginPath();Z.arc(px+4,py+6,pr+1,0,7);Z.fill();for(const[c2,q2]of[['#0b1020',2],['#e8eef8',0],['#e2362f',-3.5],['#ffd23f',-10],['#fff3b8',-14]]){Z.fillStyle=c2;Z.beginPath();Z.arc(px,py,pr+q2,0,7);Z.fill()}Z.strokeStyle='#ffffffb0';Z.lineWidth=2;Z.lineCap='round';Z.beginPath();Z.arc(px,py,pr-6.5,3.5,4.9);Z.stroke();Z.restore()}
      }x.drawImage(statC,-MG,-MG,statC.width/kk,statC.height/kk)}
      /* boost pads (user 2026-12-10): built INTO the floor: a silver frame sunk in the ground, light shines up out of it only while the boost can be taken */
      for(const q of PADS){const on=q.cd<=0,X=q.x,Y=q.y,pu=.75+.25*Math.sin(t*6+X);
@@ -230,6 +232,7 @@ window.__GP['socc']=function(c){
      for(const[g0,t2]of[[gl-GD,0],[gr,1]]){const g=b.createLinearGradient(g0,0,g0+GD,0),d=t2?'#0d5a2c':'#143f8a',l=t2?'#2fc56a':'#4a96ff';g.addColorStop(t2?1:0,d);g.addColorStop(t2?0:1,l);b.fillStyle=g;b.fillRect(g0,GT,GD,GB-GT);b.strokeStyle='#ffffff80';b.lineWidth=.9;for(let k=0;k<=GD;k+=5){b.beginPath();b.moveTo(g0+k,GT);b.lineTo(g0+k,GB);b.stroke()}for(let k=GT;k<=GB;k+=5){b.beginPath();b.moveTo(g0,k);b.lineTo(g0+GD,k);b.stroke()}b.fillStyle='#0004';b.fillRect(g0,GT,GD,7);b.fillStyle='#fff';b.fillRect(t2?gr-1.5:gl-1.5,GT,3,GB-GT)}
      b.lineCap='round';for(const L of lines){const go=()=>{b.beginPath();L.forEach((p,i)=>b[i?'lineTo':'moveTo'](p[0],p[1]))};go();b.strokeStyle='#0b1020';b.lineWidth=13;b.stroke();b.strokeStyle='#aab4c8';b.lineWidth=9;b.stroke();b.save();b.translate(-.8,-1.4);go();b.strokeStyle='#f4f7fc';b.lineWidth=5;b.stroke();b.restore()}
      for(const[g0,t2]of[[gl,0],[gr,1]])for(const yy of[GT,GB]){const g=b.createRadialGradient(g0-2.5,yy-2.5,.5,g0,yy,8);g.addColorStop(0,'#fff');g.addColorStop(.5,TC[t2]);g.addColorStop(1,TD[t2]);b.fillStyle='#0b1020';b.beginPath();b.arc(g0,yy,9,0,7);b.fill();b.fillStyle=g;b.beginPath();b.arc(g0,yy,7.5,0,7);b.fill()}
+     for(const [px,py,pr] of posts){const Z=b;Z.save();Z.fillStyle='#0006';Z.beginPath();Z.arc(px+4,py+6,pr+1,0,7);Z.fill();for(const[c2,q2]of[['#0b1020',2],['#e8eef8',0],['#e2362f',-3.5],['#ffd23f',-10],['#fff3b8',-14]]){Z.fillStyle=c2;Z.beginPath();Z.arc(px,py,pr+q2,0,7);Z.fill()}Z.strokeStyle='#ffffffb0';Z.lineWidth=2;Z.lineCap='round';Z.beginPath();Z.arc(px,py,pr-6.5,3.5,4.9);Z.stroke();Z.restore()}
      return cc};
     const bake=(key,w,h,px,py,res,fn,ttl)=>SG.pic(key,w,h,px,py,res,g=>{const sv=x;x=g;try{fn(g)}finally{x=sv}},ttl);
     const gRes=()=>S*SG.D*SZ*1.35;

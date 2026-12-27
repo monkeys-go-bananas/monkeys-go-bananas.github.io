@@ -60,7 +60,7 @@ const PICS={
  feather:[18,34,9,17,x=>{x.fillStyle='#fff';x.beginPath();x.moveTo(0,15);x.quadraticCurveTo(-10,2,0,-15);x.quadraticCurveTo(10,2,0,15);x.fill();ol(x,2,'#8a7aa8')}],
  fist:[40,40,20,20,x=>{x.strokeStyle='#ff3b2a';x.lineWidth=5;x.lineCap='round';for(const a of[.5,2.07,3.64,5.21]){x.beginPath();x.arc(Math.cos(a)*13,Math.sin(a)*13,7,a+2,a+4.3);x.stroke()}}]
 };
-const CC={};const flat=n=>{let c=CC[n];if(!c){const[w,h,px,py,f]=PICS[n];c=CC[n]=cvs(w*2,h*2);const x=c.getContext('2d');x.scale(2,2);x.translate(px,py);f(x)}return c};
+const CC={};addEventListener('picslost',()=>{for(const k in CC)delete CC[k];OP=null});const flat=n=>{let c=CC[n];if(!c){const[w,h,px,py,f]=PICS[n];c=CC[n]=cvs(w*2,h*2);const x=c.getContext('2d');x.scale(2,2);x.translate(px,py);f(x)}return c};
 /* one picture on the screen, with the graphics card (Q) or on the plain canvas (x) */
 const put=(Q,x,n,X,Y,sx,sy,r=0,a=1,lit=0)=>{const P=PICS[n];if(Q){const k=Math.max(.35,Math.min(2,Math.max(Math.abs(sx),Math.abs(sy))*Q.D*(n==='cloud'?.7:1)));Q.put(Q.pic('fun_'+n,P[0],P[1],P[2],P[3],k,P[4]),X,Y,sx,sy,r,a,lit)}else{x.save();x.globalAlpha*=Math.max(0,Math.min(1,a));x.translate(X,Y);if(r)x.rotate(r);x.scale(sx,sy);x.drawImage(flat(n),-P[2],-P[3],P[0],P[1]);x.restore()}};
 /* a changed monkey: the feet at X,Y, K = screen size of one unit, dir 1 right / -1 left */

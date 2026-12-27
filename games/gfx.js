@@ -56,6 +56,10 @@ let BASE=null;const base=()=>{if(BASE)return BASE;const c=cvs(1024,640),ax=c.get
  cell('ray',64,128,x=>{const q=x.createLinearGradient(0,0,0,128);q.addColorStop(0,'#fff');q.addColorStop(1,'#fff0');x.fillStyle=q;for(let i=0;i<8;i++){x.globalAlpha=.16;x.beginPath();x.moveTo(28-i,0);x.lineTo(36+i,0);x.lineTo(62-i*2,128);x.lineTo(2+i*2,128);x.fill()}});
  cell('cloud',256,110,x=>{for(const [cx,cy,r] of[[60,74,30],[98,52,40],[146,46,44],[192,68,34],[128,78,34]]){const q=x.createRadialGradient(cx-r*.2,cy-r*.3,r*.2,cx,cy,r);q.addColorStop(0,'#fff');q.addColorStop(.75,'#fffffff0');q.addColorStop(1,'#fff0');x.fillStyle=q;x.fillRect(cx-r,cy-r,r*2,r*2)}});
  return BASE={c,C,h:sy+sh+4}};
+/* the phone threw away the pictures in its memory: the small sprites are painted again at once, and everybody who keeps pictures (monkeys, heads, outlines) forgets them, so they are made again */
+window.picsLost=()=>{const o=BASE;if(o){BASE=null;o.c=base().c;BASE=o}window.__picGen=(window.__picGen||0)+1;try{dispatchEvent(new Event('picslost'))}catch(e){}};
+/* the middle of the white sprite must be white; empty = the pictures are gone although nobody told us */
+const baseOk=()=>{if(!BASE)return true;try{const q=BASE.C.px;return BASE.c.getContext('2d').getImageData(Math.round(q.u*AT),Math.round(q.v*AT),1,1).data[3]>0}catch(e){return true}};
 const RAMP=[[255,244,215],[255,186,84],[255,118,30],[190,52,18],[70,34,26]],ramp=k=>{const f=Math.min(3.999,k*4),i=f|0,u=f-i,a=RAMP[i],b=RAMP[i+1];return((a[0]+(b[0]-a[0])*u)<<16)|((a[1]+(b[1]-a[1])*u)<<8)|(a[2]+(b[2]-a[2])*u)};
 
 /* o: {A arena, cv game canvas, calm() = effects switched off, progs:{name:fragment source after HEAD}, amb:[r,g,b] light with no lamps (.5 = as painted)} */
@@ -63,7 +67,7 @@ function make(o){
  const {A,cv}=o,g=document.createElement('canvas');g.className='shgl';g.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none';
  let gl=null;try{gl=g.getContext('webgl2',{alpha:false,antialias:false,depth:false,stencil:false,preserveDrawingBuffer:!!window.__shKeep})}catch(e){}
  if(!gl)return null;
- const B0=base(),C=B0.C,calm=()=>!!(o.calm&&o.calm()),G={ok:true,why:'',q:GQ.start(gl),stat:{n:0,ms:0,quads:0,calls:0},amb:o.amb||[.5,.5,.5],C,rn,hx,t:0,D:1,calm};
+ if(!baseOk())picsLost();const B0=base(),C=B0.C,calm=()=>!!(o.calm&&o.calm()),G={ok:true,why:'',q:GQ.start(gl),stat:{n:0,ms:0,quads:0,calls:0},amb:o.amb||[.5,.5,.5],C,rn,hx,t:0,D:1,calm};
  const stop=why=>{G.ok=false;G.why=why;g.style.display='none'};
  const mk=(vs,fs)=>{const p=gl.createProgram();for(const [t,s] of[[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){const h=gl.createShader(t);gl.shaderSource(h,s);gl.compileShader(h);gl.attachShader(p,h)}gl.linkProgram(p);
   if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error('gfx link '+gl.getProgramInfoLog(p)+gl.getAttachedShaders(p).map(s=>gl.getShaderInfoLog(s)).join(' '));
@@ -82,7 +86,7 @@ function make(o){
  const spare=(w,h)=>{let b=null,bk,bq=0;for(const [k,c] of PC){if(c.f>=fno||c.sw<w||c.sh<h)continue;/* a place of about its own size first */const q=c.sw*c.sh>w*h*2.2?1:0;if(!b||q<bq||q===bq&&c.f<b.f){b=c;bk=k;bq=q}}if(!b)return null;PC.delete(bk);b.dead=1;return b};
  /* pic: a w x h picture painted by fn(ctx) with 0,0 at px,py, kept in the sheet. res = pixels for each unit; ttl = paint again after so many seconds */
  G.pic=(key,w,h,px,py,res,fn,ttl)=>{let c=PC.get(key);if(c&&!(ttl&&G.t-c.t>ttl)){c.f=fno;return c}const pw=Math.max(1,Math.ceil(w*res)),ph=Math.max(1,Math.ceil(h*res));let at=c&&c.at,sw=c?c.sw:pw,sh=c?c.sh:ph;if(!at){const wf=full;at=room(pw,ph);if(!at){const o=spare(pw,ph);if(o){at=o.at;sw=o.sw;sh=o.sh;full=wf}/* no place at all: nothing is drawn for one frame (the corner of the sheet is empty), never a white rectangle */else return{u:.5/AT,v:.5/AT,U:.5/AT,V:.5/AT,w,h,px,py,dead:1}}}
-  const cc=cvs(sw,sh),x=cc.getContext('2d');x.imageSmoothingQuality='high';x.scale(pw/w,ph/h);x.translate(px,py);fn(x);upl(cc,at);c={u:at[0]/AT,v:at[1]/AT,U:(at[0]+pw)/AT,V:(at[1]+ph)/AT,w,h,px,py,at,sw,sh,f:fno,t:G.t};PC.set(key,c);return c};
+  const cc=cvs(sw,sh),x=cc.getContext('2d');x.imageSmoothingQuality='high';x.scale(pw/w,ph/h);x.translate(px,py);fn(x);upl(cc,at);cc.width=cc.height=0;c={u:at[0]/AT,v:at[1]/AT,U:(at[0]+pw)/AT,V:(at[1]+ph)/AT,w,h,px,py,at,sw,sh,f:fno,t:G.t};PC.set(key,c);return c};
  const last=[];
  /* a turned monkey picture (rotImg gives 104 x 162 units, feet at the bottom); K = size of one unit on the screen */
  G.monkey=(im,i,K)=>{/* the frame of a photo: this monkey pulls a face */const sq=G.shot;if(sq&&sq.f!=null&&i===sq.pi&&window.SHF){let a=null;try{a=sq.at()}catch(e){}const c=a&&SHF(sq.eq,sq.f,a[4],a[3]<0);if(c)return G.pic(c,160,200,80,196,1.7,x=>x.drawImage(c,-80,-196,160,200))}if(!im)return last[i]&&!last[i].dead?last[i]:null;const r=Math.min(im.width/104,Math.max(.4,K*G.D*1.1));return last[i]=G.pic(im,104,162,52,162,r,x=>x.drawImage(im,-52,-162,104,162))};
@@ -92,7 +96,7 @@ function make(o){
   const ix=new Uint16Array(MAXQ*6);for(let i=0;i<MAXQ;i++)ix.set([i*4,i*4+1,i*4+2,i*4,i*4+2,i*4+3],i*6);ibo=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ibo);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,ix,gl.STATIC_DRAW);
   atT=tex(null,AT,AT);sheet();last.length=0;lmT=null;lmF=gl.createFramebuffer();cw=0;gen++;gl.disable(gl.DEPTH_TEST);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA)};
  /* big pictures (a painted arena): G.big(name,version,()=>canvas) uploads again only when the version changes */
- const BG={};G.big=(k,ver,fn)=>{ver=gen+'|'+ver;let b=BG[k];if(!b||b.v!==ver){if(b&&b.gen===gen)gl.deleteTexture(b.t);const c=fn();b=BG[k]={v:ver,gen,t:tex(c)}}return b.t};
+ const BG={};G.big=(k,ver,fn)=>{ver=gen+'|'+ver;let b=BG[k];if(!b||b.v!==ver){if(b&&b.gen===gen)gl.deleteTexture(b.t);const c=fn();b=BG[k]={v:ver,gen,t:tex(c)};if(c.once)c.width=c.height=0}return b.t};
  G.maxT=()=>Math.min(4096,gl.getParameter(gl.MAX_TEXTURE_SIZE)||4096);
  const size=()=>{const cap=GQ.cap(G.q),d=Math.min(cap,devicePixelRatio||1),w=Math.round(AW*d),h=Math.round(AH*d);if(w===cw&&h===ch)return;cw=g.width=w;ch=g.height=h;G.D=d;sheet();last.length=0;
   if(lmT)gl.deleteTexture(lmT);lw=Math.max(8,Math.round(AW/6));lh=Math.max(8,Math.round(AH/6));lmT=tex(null,lw,lh);gl.bindFramebuffer(gl.FRAMEBUFFER,lmF);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,lmT,0);gl.bindFramebuffer(gl.FRAMEBUFFER,null)};
@@ -209,12 +213,12 @@ function make(o){
  /* run(w,h,fn): one whole frame; an error in the drawing goes back to the 2D drawing instead of stopping the game */
  G.run=(w,h,fn)=>{try{const dt=G.begin(w,h);if(!dt)return false;fn(dt);G.end();return G.ok}catch(e){console.error(e);stop('error');return false}};
  let dead=false;G.free=()=>{if(dead)return;dead=true;G.ok=false;if(!G.why)G.why='free';const x=gl.getExtension('WEBGL_lose_context');if(x)x.loseContext()};
- g.addEventListener('webglcontextlost',e=>{e.preventDefault();if(!dead)stop('lost')});
- g.addEventListener('webglcontextrestored',()=>{if(dead)return;try{init();lt=0;G.ok=true;G.why='';g.style.display=''}catch(e){stop('error')}});
+ g.addEventListener('webglcontextlost',e=>{e.preventDefault();if(!dead){stop('lost');picsLost()}});
+ g.addEventListener('webglcontextrestored',()=>{if(dead)return;try{picsLost();init();lt=0;G.ok=true;G.why='';g.style.display=''}catch(e){stop('error')}});
  try{init()}catch(e){console.error(e);return null}
  /* the 2D layer above: invisible (still takes touches) after 3 frames in which it was wiped and nothing was drawn on it; back at once with the first drawing */
  if(!window.__no2d)try{const cx=cv.getContext('2d');if(cx&&!cv.style.opacity){let dr=1,cl=0,n=0,off=0;for(const k of['fill','stroke','fillRect','strokeRect','fillText','strokeText','drawImage','putImageData'])if(cx[k]){const f=cx[k];cx[k]=function(...a){dr=1;if(off){off=0;cv.style.opacity=''}return f.apply(cx,a)}}
-  const c0=cx.clearRect;cx.clearRect=function(x,y,w,h){if(off&&!G.ok){off=0;cv.style.opacity=''}const m=cx.getTransform();if(!m.b&&w*m.a>=cv.width*.99&&h*m.d>=cv.height*.99){if(!dr&&cl)n++;else n=0;dr=0;cl=1;if(n>2&&!off&&G.ok){off=1;cv.style.opacity='0'}}return c0.call(cx,x,y,w,h)};G.off2=()=>off}}catch(e){}
+  const c0=cx.clearRect;let tm=null;addEventListener('picslost',function f(){if(dead){removeEventListener('picslost',f);return}const m=cx.getTransform();if(tm&&m.isIdentity&&!tm.isIdentity)cx.setTransform(tm)});cx.clearRect=function(x,y,w,h){if(off&&!G.ok){off=0;cv.style.opacity=''}const m=cx.getTransform();if(!m.isIdentity)tm=m;if(!m.b&&w*m.a>=cv.width*.99&&h*m.d>=cv.height*.99){if(!dr&&cl)n++;else n=0;dr=0;cl=1;if(n>2&&!off&&G.ok){off=1;cv.style.opacity='0'}}return c0.call(cx,x,y,w,h)};G.off2=()=>off}}catch(e){}
  A.insertBefore(g,cv);G.canvas=g;G.gl=gl;window.__gfx=G;if(window.SHT&&!o.view)SHT(G);return G}
 /* a real photo of the game (Shelly 2026-12-27): the frame just drawn is drawn once more, only the part round one spot, larger, into a small picture off the screen, and read back a few frames later, so nothing waits for it.
    q = {at() = [x, y, width of the part] in screen units, asked at the moment of the photo, W,H (pixels of the photo), ok(raw pixels, bottom row first, W, H, [x,y,w,h] of the part)}; a spot that is not on the screen gives no photo */

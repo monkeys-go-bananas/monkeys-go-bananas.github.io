@@ -50,7 +50,7 @@ function make(o){
 
  /* ---------- pictures: small sprites, drawn once in code ---------- */
  const AT=1024,atC=cvs(AT,AT),ax=atC.getContext('2d'),C={};let sx0=2,sy0=2,sh0=0;
- const cell=(k,w,h,fn)=>{if(sx0+w+2>AT){sx0=2;sy0+=sh0+4;sh0=0}ax.save();ax.beginPath();ax.rect(sx0,sy0,w,h);ax.clip();ax.translate(sx0,sy0);fn&&fn(ax,w,h);ax.restore();C[k]={u:sx0/AT,v:sy0/AT,U:(sx0+w)/AT,V:(sy0+h)/AT,x:sx0,y:sy0,w,h};sx0+=w+4;sh0=Math.max(sh0,h)};
+ const CL=[],cellP=(k,fn)=>{const q=C[k];ax.save();ax.beginPath();ax.rect(q.x,q.y,q.w,q.h);ax.clip();ax.translate(q.x,q.y);fn(ax,q.w,q.h);ax.restore()},cell=(k,w,h,fn)=>{if(fn)CL.push([k,fn]);if(sx0+w+2>AT){sx0=2;sy0+=sh0+4;sh0=0}ax.save();ax.beginPath();ax.rect(sx0,sy0,w,h);ax.clip();ax.translate(sx0,sy0);fn&&fn(ax,w,h);ax.restore();C[k]={u:sx0/AT,v:sy0/AT,U:(sx0+w)/AT,V:(sy0+h)/AT,x:sx0,y:sy0,w,h};sx0+=w+4;sh0=Math.max(sh0,h)};
  const rad=(x,r,st,cx=r,cy=r)=>{const q=x.createRadialGradient(cx,cy,0,cx,cy,r);for(const [a,c] of st)q.addColorStop(a,c);x.fillStyle=q;x.fillRect(cx-r,cy-r,r*2,r*2)};
  cell('px',8,8,x=>{x.fillStyle='#fff';x.fillRect(0,0,8,8)});{const c=C.px;c.u=c.U=(c.x+4)/AT;c.v=c.V=(c.y+4)/AT}
  cell('glow',128,128,x=>rad(x,64,[[0,'#fff'],[.18,'#ffffffb0'],[.45,'#ffffff40'],[.75,'#ffffff0c'],[1,'#fff0']]));
@@ -91,6 +91,7 @@ function make(o){
   for(const a of[73,95])st(`M${a-5} 25l10 9M${a+5} 25l-10 9`,4,D);st('M73 45q5-5 11 0t11 0',3.500,D);x.fillStyle='#8a8a8a';x.strokeStyle=D;x.lineWidth=2.500;x.beginPath();x.moveTo(86,46);x.quadraticCurveTo(84,60,91,60);x.quadraticCurveTo(98,59,94,46);x.fill();x.stroke()});
  const gunPad=6;for(const k in WSV){const q=WSV[k];cell('w_'+k,q.w*3+gunPad*2,(q.h||24)*3+gunPad*2)}
  let gunsLeft=new Set(Object.keys(WSV)),atDirty=false;
+ addEventListener('picslost',function f(){if(dead)return removeEventListener('picslost',f);ax.setTransform(1,0,0,1,0,0);ax.clearRect(0,0,AT,AT);for(const[k,fn]of CL)cellP(k,fn);gunsLeft=new Set(Object.keys(WSV));gunsIn();atDirty=true});
  const gunsIn=()=>{for(const k of gunsLeft){const im=WIM[k];if(!im||!im.complete||!im.naturalWidth)continue;const c=C['w_'+k];ax.drawImage(im,c.x+gunPad,c.y+gunPad,c.w-gunPad*2,c.h-gunPad*2);gunsLeft.delete(k);atDirty=true}};gunsIn();
 
  /* ---------- the arena, painted once: ground (with soft shadows) and the standing things ---------- */
@@ -351,8 +352,8 @@ function make(o){
   if(fno%120===0)for(const [k,t] of TX)if(fno-t.f>300){gl.deleteTexture(t.t);TX.delete(k)}
   api.stat={n:api.stat.n+1,ms:api.stat.ms+performance.now()-now,quads:nq,calls}};
 
- g.addEventListener('webglcontextlost',e=>{e.preventDefault();if(!dead)stop('lost')});
- g.addEventListener('webglcontextrestored',()=>{if(dead)return;try{init();lt=0;api.ok=true;api.why='';g.style.display='';cv.style.opacity='0'}catch(e){stop('error')}});
+ g.addEventListener('webglcontextlost',e=>{e.preventDefault();if(!dead){stop('lost');window.picsLost&&picsLost()}});
+ g.addEventListener('webglcontextrestored',()=>{if(dead)return;try{window.picsLost&&picsLost();init();lt=0;api.ok=true;api.why='';g.style.display='';cv.style.opacity='0'}catch(e){stop('error')}});
  let dead=false;api.free=()=>{if(dead)return;dead=true;api.ok=false;const x=gl.getExtension('WEBGL_lose_context');if(x)x.loseContext()};
  try{init()}catch(e){console.error(e);return null}
  A.insertBefore(g,cv);cv.style.opacity='0';api.fx=fx;api.canvas=g;api.gl=gl;

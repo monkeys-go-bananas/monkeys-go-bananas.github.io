@@ -289,7 +289,7 @@ window.__GP['dash']=function(c){
         if(top){x.fillStyle=P[4];x.fillRect(a+3*S,yy+3*S,Math.max(0,e-a-6*S),2.5*S)}else if(hs(sd+j*5+r)<.4){x.beginPath();x.moveTo(a+(e-a)*.3,yy+rh*.45);x.lineTo(a+(e-a)*.6,yy+rh*.55);x.stroke()}}xx+=w;j++}}
      x.restore()};
     /* picture cache (user 2026-12-15: the wind map stuttered on a phone): a slab or grass top is drawn once at this zoom, then copied every frame */
-    const PCH=new Map();let pchS=0;
+    const PCH=new Map();let pchS=0;addEventListener('picslost',function f(){if(!c.alive())return removeEventListener('picslost',f);PCH.clear()});
     const cached=(key,w,h,pad,draw)=>{if(pchS!==S*dpr){PCH.clear();pchS=S*dpr}let c2=PCH.get(key);if(!c2){if(PCH.size>260)PCH.clear();c2=document.createElement('canvas');c2.width=Math.max(1,Math.ceil((w+pad*2)*dpr));c2.height=Math.max(1,Math.ceil((h+pad*2)*dpr));const g=c2.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);draw(g,pad);PCH.set(key,c2)}return c2};
     const slabs=(bx,by,bw,bh,P,sd)=>{if(bw>2600||bh>1200||gBk){slabsRaw(x,bx,by,bw,bh,P,sd);return}const pd=8*S,c2=cached('s'+bw.toFixed(1)+'_'+bh.toFixed(1)+'_'+sd+'_'+P.join(''),bw,bh,pd,(g,o)=>slabsRaw(g,o,o,bw,bh,P,sd));x.drawImage(c2,bx-pd,by-pd,c2.width/dpr,c2.height/dpr)};
     const grassT=(bx,by,bw)=>{if(bw>2600||gBk){grassTRaw(x,bx,by,bw);return}const pd=16*S,c2=cached('g'+bw.toFixed(1),bw,0,pd,(g,o)=>grassTRaw(g,o,o,bw));x.drawImage(c2,bx-pd,by-pd,c2.width/dpr,c2.height/dpr)};
@@ -465,14 +465,14 @@ c*=mix(vec3(1.),min(texture(uM,vL).rgb*2.,vec3(1.5)),uB.y);o=vec4(c,a);}`;
      else{band(-2,GS.t==='r'?10:12,GS.t==='r'?4:6,GS.c[0]);band(-3,6,GS.t==='r'?3:4,GS.c[1]);band(-3,0,1,GS.c[2]);
       if(ST==='canyon'&&s.y0===s.y1&&((s.x0/10)|0)%3===0){for(let k=Math.ceil(a/24)*24;k<b-8;k+=24){x.fillStyle='#5a3418';x.fillRect(k,s.y0-3,11,5);x.fillStyle='#8a5a30';x.fillRect(k,s.y0-3,11,1.6)}x.fillStyle='#5c6272';x.fillRect(a,s.y0-5,b-a,2.6);x.fillStyle='#d8deea';x.fillRect(a,s.y0-5,b-a,1)}
       if(ST==='beach')for(let X=Math.ceil(a/70)*70;X<b-10;X+=70){const h=hs(X);if(h>.55)continue;const u=X+h*40,y=ty(Math.min(u,x1))+20+h*30;x.fillStyle=h<.25?'#ff9a8a':'#fff';x.beginPath();x.arc(u,y,5,Math.PI,0);x.fill();x.strokeStyle='#c06a5a';x.lineWidth=.8;for(let q=-1;q<2;q++){x.beginPath();x.moveTo(u,y);x.lineTo(u+q*3.4,y-4);x.stroke()}}}};
-    const CWD=320,gStrip=i=>{const r=Math.min(2,S*SG.D),c=GFX.cvs(Math.round(CWD*r),Math.round(WH*r)),g=c.getContext('2d'),sv=[x,camX,W,V],x0=i*CWD;x=g;gBk=1;
-     try{g.setTransform(c.width/CWD,0,0,c.height/WH,0,0);g.save();g.translate(-x0,0);const L=win(x0-60,x0+CWD+60);for(const s of L.segs)if(!s.slide)gSeg(s,x0,x0+CWD);for(const s of L.segs)if(s.slide)gSeg(s,x0,x0+CWD);g.restore();
+    let gSC=null;const CWD=320,gStrip=i=>{const r=Math.min(2,S*SG.D),cw=Math.round(CWD*r),ch=Math.round(WH*r);if(!gSC||gSC.width!==cw||gSC.height!==ch||gSC.pg!==window.__picGen){if(gSC)gSC.width=gSC.height=0;gSC=GFX.cvs(cw,ch);gSC.pg=window.__picGen}const c=gSC,g=c.getContext('2d'),sv=[x,camX,W,V],x0=i*CWD;x=g;gBk=1;
+     g.save();try{g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cw,ch);g.setTransform(c.width/CWD,0,0,c.height/WH,0,0);g.save();g.translate(-x0,0);const L=win(x0-60,x0+CWD+60);for(const s of L.segs)if(!s.slide)gSeg(s,x0,x0+CWD);for(const s of L.segs)if(s.slide)gSeg(s,x0,x0+CWD);g.restore();
       /* signs, mud, planks, blocks and spikes: the game's own painters (from the user's pictures) */
       g.setTransform(c.width/CWD/S,0,0,c.height/WH/S,0,0);camX=x0;W=CWD*S;V=L;L.plats=L.plats.filter(q=>q.van==null&&!q.hatch);
       dSign();dMud();dPlat();dBlk();
       for(const b of L.blocks){/* a little volume on every block */const bx=(b.x0-x0)*S,bw=(b.x1-b.x0)*S,by=b.top*S,bh=(b.bot-b.top)*S;const q=g.createLinearGradient(bx,0,bx+bw,0);q.addColorStop(0,'#fff6d82c');q.addColorStop(.45,'#ffffff00');q.addColorStop(1,'#0a061850');g.fillStyle=q;g.globalCompositeOperation='source-atop';g.fillRect(bx,by,bw,bh);g.globalCompositeOperation='source-over'}
       for(const s of L.spk)for(let k=s.x0;k<s.x1-1;k+=15){const X=(k-x0)*S,y=s.y*S,q=g.createLinearGradient(X,0,X+15*S,0);q.addColorStop(0,'#ffb0a0');q.addColorStop(.42,'#ff3a34');q.addColorStop(1,'#8c0510');g.fillStyle=q;g.strokeStyle='#4a0008';g.lineWidth=2*S;g.lineJoin='round';g.beginPath();g.moveTo(X,y);g.lineTo(X+7.5*S,y-19*S);g.lineTo(X+15*S,y);g.closePath();g.fill();g.stroke();g.fillStyle='#ffffffd0';g.beginPath();g.moveTo(X+7.5*S,y-17*S);g.lineTo(X+5.6*S,y-11*S);g.lineTo(X+8*S,y-11*S);g.fill()}
-     }finally{x=sv[0];camX=sv[1];W=sv[2];V=sv[3];gBk=0}return c};
+     }finally{g.restore();x=sv[0];camX=sv[1];W=sv[2];V=sv[3];gBk=0}return c};
 
     /* ---------- props: richer trees, waving flags, turning mills ---------- */
     const PCL=['#ff6b9a','#ffd23f','#7ae582','#4cc9f0','#b892ff'];
@@ -498,7 +498,7 @@ c*=mix(vec3(1.),min(texture(uM,vL).rgb*2.,vec3(1.5)),uB.y);o=vec4(c,a);}`;
      Q.amb=LT?[.62,.66,.8]:k0[7];const dm=DK2&&!LT?.42:1;
      Q.back('sky',{uA:[(camX%20000)*.0012,k0[2],k0[3],k0[4]],uB:[k0[0][0]*dm,k0[0][1]*dm,k0[0][2]*dm,k0[5]],uC:[k0[1][0]*dm,k0[1][1]*dm,k0[1][2]*dm,k0[6]]},.5,2);
      /* far strips */
-     for(let i=0;i<2;i++){const rs=Math.min(1.4,S*Q.D*(i?1:.8)),t2=Q.big('far'+i,S.toFixed(3),()=>{const c=GFX.cvs(TW*rs,460*rs),g=c.getContext('2d');g.setTransform(c.width/TW,0,0,c.height/460,0,-140*c.height/460);FAR[i](g,GFX.seeded(MI*31+i*7+11));return c}),w=TW*S,o=((camX*(i?.38:.17))%TW)*S;const c=KD==='grav'?rgb(i?[ft[0]*.86,ft[1]*.86,ft[2]*.86]:ft):DK2?(LT?0xd0d8ff:i?0x5a64a0:0x7480b8):0xffffff;for(let u=-o;u<W;u+=w)Q.picture(t2,u,Y(140),w,460*S,0,1,c);
+     for(let i=0;i<2;i++){const rs=Math.min(1.4,S*Q.D*(i?1:.8)),t2=Q.big('far'+i,S.toFixed(3),()=>{const c=GFX.cvs(TW*rs,460*rs),g=c.getContext('2d');g.setTransform(c.width/TW,0,0,c.height/460,0,-140*c.height/460);FAR[i](g,GFX.seeded(MI*31+i*7+11));c.once=1;return c}),w=TW*S,o=((camX*(i?.38:.17))%TW)*S;const c=KD==='grav'?rgb(i?[ft[0]*.86,ft[1]*.86,ft[2]*.86]:ft):DK2?(LT?0xd0d8ff:i?0x5a64a0:0x7480b8):0xffffff;for(let u=-o;u<W;u+=w)Q.picture(t2,u,Y(140),w,460*S,0,1,c);
       if(!i){/* haze between the far and the near scenery */const hz=rgb([k0[1][0]*dm,k0[1][1]*dm,k0[1][2]*dm]);Q.quad(Q.C.px,0,Y(250),W,Y(250),W,Y(470),0,Y(470),hz,0);Q.spr('beam',W/2,Y(410),W,Y(260),0,hz,.4)}}
      if(ST==='castle')for(let i=0;i<3;i++)Q.spr('glow',W*(.15+i*.36),Y(560),W*.6,Y(420),0,0xff5a1a,.24+.06*Math.sin(T*2+i),1);
      /* pits */
