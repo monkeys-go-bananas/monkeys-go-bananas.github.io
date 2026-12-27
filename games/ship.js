@@ -165,7 +165,7 @@ o=vec4(max(c,0.),1.);}`;
       shots=VW.merge(mS,a.s,b.s,4,u,(q,i)=>({big:q[i+3]===1,sg:q[i+3]===2}));eshots=VW.merge(mE,a.e,b.e,4,u,(q,i)=>({hot:q[i+3]}));pows=VW.merge(mW,a.w,b.w,4,u,(q,i)=>({k:PK[q[i+3]]}));
       let l,s;[heat,over,dbl,rapid,l,s,regN,lasN,sprN]=a.h;laser=!!l;spr=!!s;shipDead=!!a.d;banner=a.b?{s:a.b,life:1}:null};
      if(VW){VW.map=(px,py)=>[(px-VW.init.OX)/VW.init.S*S+OX,(py-VW.init.OY)/VW.init.S*S+OY];VW.on.bo=(x,y,big,col)=>booms.push({x,y,t:0,big,col:col||'#c3c9d9'});VW.on.bm=x=>beams.push({x,t:.22})}else startLv();
-    const frame=now=>{if(!c.alive()){if(SG)SG.free();removeEventListener('keydown',kd);removeEventListener('keyup',kd);return}const dt=Math.min(.034,(now-last)/1000);last=now;
+    c.und&&c.und(()=>{const u=[],a=(x,y,r)=>u.push([x,y,r]);const b=(q,r)=>a(OX+q.x*S,OY+q.y*S,r*S);b(ship,26);for(const q of foes)b(q,q.boss?70:28);for(const q of eshots)b(q,12);for(const q of pows)b(q,20);return u});const frame=now=>{if(!c.alive()){if(SG)SG.free();removeEventListener('keydown',kd);removeEventListener('keyup',kd);return}const dt=Math.min(.034,(now-last)/1000);last=now;
      if(A.clientWidth!==AW||A.clientHeight!==AH)fit();
      ggTick(dt);if(VW)vA(dt);else if(!ended){t+=dt;if(t>=LIMIT)end('הזמן נגמר');if(!ended)c.left(LIMIT-t);
       const SP=700;if(SJ.m){ship.tx+=SJ.m.dx*560*dt;ship.ty+=SJ.m.dy*560*dt}if(keys.ArrowLeft)ship.tx-=SP*dt;if(keys.ArrowRight)ship.tx+=SP*dt;if(keys.ArrowUp)ship.ty-=SP*dt;if(keys.ArrowDown)ship.ty+=SP*dt;ship.tx=Math.max(26,Math.min(W-26,ship.tx));ship.ty=Math.max(YMIN,Math.min(YMAX,ship.ty));ship.x+=(ship.tx-ship.x)*Math.min(1,dt*24);ship.y+=(ship.ty-ship.y)*Math.min(1,dt*24);

@@ -175,7 +175,7 @@ vec2 q=vec2(x*.012,d*.016-t*.12);float f=fb(q*1.6+fb(q*2.3+t*.10)*1.3),cr=net(q*
      if(SUN){const lyU=(OY-lava*S)/S;if(lyU<VH+90){Q.world(S,0,0);const a=Math.max(0,lyU-90);Q.area('lava',0,a,VW,VH-a+2,{uA:[camX,lyU,0,0]},1)}}
      else if(t>3||scroll>0){Q.world(S,0,0);Q.quad(Q.C.px,0,VH-26,VW,VH-26,VW,VH+2,0,VH+2,0x000000,1,1,0,0,0x7a1c3a)}
      Q.world(S,-camX*S,OY);Q.texts()});
-    const frame=now=>{if(!c.alive()){off();if(SG)SG.free();return}const dt=c.fdt((now-last)/1000);last=now;if(A.clientWidth>0&&A.clientHeight>0&&(A.clientWidth!==A._fw||A.clientHeight!==A._fh))fit();/* height too: a stale canvas height stretched the picture, so touches and joysticks were off (user) */
+    c.und&&c.und(()=>{const u=[],a=(x,y,r)=>u.push([x,y,r]);a(SX(p.x),SY(p.h+24),28*S);rivals.forEach((r,j)=>{const q=c.room&&j<c.room.n&&SPC.see(j+1)||rivalAt(r,bclk);if(q&&q.x!=null&&q.h!=null)a(SX(q.x),SY(q.h+24),28*S)});return u});const frame=now=>{if(!c.alive()){off();if(SG)SG.free();return}const dt=c.fdt((now-last)/1000);last=now;if(A.clientWidth>0&&A.clientHeight>0&&(A.clientWidth!==A._fw||A.clientHeight!==A._fh))fit();/* height too: a stale canvas height stretched the picture, so touches and joysticks were off (user) */
      if(!ended){t+=dt+c.sk();const k=PIN=input(),ground=p.on!==null,MAXV=340,acc=ground?1500:900;
       if(k.l){p.vx-=acc*dt;p.face=-1}if(k.r){p.vx+=acc*dt;p.face=1}
       if(!k.l&&!k.r&&ground){const f=1400*dt;p.vx=Math.abs(p.vx)<=f?0:p.vx-Math.sign(p.vx)*f}

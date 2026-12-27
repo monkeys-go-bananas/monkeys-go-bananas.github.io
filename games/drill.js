@@ -536,7 +536,7 @@ const wPaint=(x,k,u)=>{const OL='#2a170a';x.save();x.scale(u,u);x.lineJoin='roun
   else if(ty==='ko'){const e=P[LV.loc(d.v)];if(!e||own(e))return;const by=d.by>=0?P[LV.loc(d.by)]:null;ringOut(e,true,by)}
   else if(ty==='pk'){if(!pick.some(p=>p.id===d.id))pick.push({id:d.id,lv:d.lv,x:d.x,k:d.k,t:0})}
   else if(ty==='pt'){for(const p of pick)if(p.id===d.id)p.t=-1}});
- const frame=now=>{if(!c.alive()){off();if(SG)SG.free();return}if(FPS&&now-lastD<1000/FPS-3){requestAnimationFrame(frame);return}lastD=now;const dr=Math.min(LV?.2:.05,(now-last)/1000),NS=Math.max(1,Math.ceil(dr/.026)),dt=dr/NS;last=now;if(A.clientWidth>0&&A.clientHeight>0&&(Math.round(A.clientWidth*dpr)!==cv.width||Math.round(A.clientHeight*dpr)!==cv.height))fit();
+ c.und&&c.und(()=>{const u=[],a=(x,y,r)=>u.push([x,y,r]);for(const e of P)if(!(e.dead>0))a(SX(e.x),SY(e.h+28),30*S);for(const q of pick)if(q.t>=0)a(SX(q.x),SY(q.lv*FH+22),18*S);for(const q of shots)a(SX(q.x),SY(q.h),6*S);return u});const frame=now=>{if(!c.alive()){off();if(SG)SG.free();return}if(FPS&&now-lastD<1000/FPS-3){requestAnimationFrame(frame);return}lastD=now;const dr=Math.min(LV?.2:.05,(now-last)/1000),NS=Math.max(1,Math.ceil(dr/.026)),dt=dr/NS;last=now;if(A.clientWidth>0&&A.clientHeight>0&&(Math.round(A.clientWidth*dpr)!==cv.width||Math.round(A.clientHeight*dpr)!==cv.height))fit();
   if(!ended){pt+=dr;if(phase==='cd'&&pt>=1.6){phase='play';pt=0;SFX.go&&SFX.go()}
    for(let sub=0;sub<(window.__drillFast||1)*NS&&phase==='play';sub++){T+=dt;left=LIM-c.clk(dt);
     if(MK==='grav'){gNext-=dt;if(gNext<=3&&gWarn<=0&&gNext>0){nextG=gi===1?2:gi===2?1:(SR()<.5?1:2);gWarn=gNext}if(gWarn>0)gWarn=Math.max(0,gNext);if(gNext<=0){gi=nextG;gNext=srnd(15,20);gWarn=0;gBan=2;SFX.whoosh&&SFX.whoosh()}gBan=Math.max(0,gBan-dt)}

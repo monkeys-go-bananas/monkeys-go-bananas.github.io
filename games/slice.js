@@ -240,7 +240,7 @@ window.__GP['slice']=function(c){
       draw,shoot:()=>{const z=Math.min(1.5,dpr);snap=GFX.cvs(W*z,H*z);const b=snap.getContext('2d');for(const v of c.arena.querySelectorAll('canvas'))if(v!==cv&&v.width&&v.style.display!=='none')b.drawImage(v,0,0,snap.width,snap.height);b.drawImage(cv,0,0,snap.width,snap.height)}}};
     /* called once a frame after the time is up; true = the film has the screen */
     const mkStep=now=>{if(!mkOn||!mkT0)return false;const t=(now-mkT0)/1000;try{if(!mkF)mkF=mkMake();if(t<0){mkF.prep();return false}if(!mkF.go){while(!mkF.prep());mkF.shoot();mkF.go=1}mkF.draw(t);return true}catch(e){mkT0=0;return false}};
-    const frame=now=>{if(!c.alive()){if(SG)SG.free();return}const dt=Math.min(.04,(now-last)/1000);last=now;
+    c.und&&c.und(()=>{const u=[],a=(x,y,r)=>u.push([x,y,r]);for(const o of objs)if(!o.dead)a(o.x,o.y,o.r);return u});const frame=now=>{if(!c.alive()){if(SG)SG.free();return}const dt=Math.min(.04,(now-last)/1000);last=now;
      if(((fitN=(fitN+1)%20)===0)&&cv.width!==Math.round(c.arena.clientWidth*dpr))fit();if(c.tut&&!ended)c.tut.ev('tick',{objs,H});
      if(frz>0){frz-=dt;c.info(`חתכו את הבננה האדומה! ${frz.toFixed(1)} שנ׳`);if(frz<=0){const o=frzO,v=Math.floor(o.hits/2)*(dbl>0?2:1);score+=v;o.dead=true;frzO=null;SFX.pop();pops.push({x:o.x,y:o.y,s:'+'+v,col:'#ffd23f',life:1.3});
        for(let i=0;i<16;i++)bits.push({x:o.x,y:o.y,vx:rnd(-300,300),vy:rnd(-300,100),g:600,r:rnd(2,6),col:i%2?'#ff5d5d':'#fff1d6',life:.8})}}

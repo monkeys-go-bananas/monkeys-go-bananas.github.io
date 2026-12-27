@@ -335,7 +335,7 @@ window.__GP['golf']=function(c){
       /* fountains of tears */if(w>.12){const tr=Math.min(1,(w-.12)*4)*Math.min(1,(TAE-v)*5);for(const[ex,s]of[[-7,-1],[11,1]]){const[a,b]=JM(eq,X,Y+jy,k,TAO,fx,rot,ex,-13);let px=a,py=b;for(let i=1;i<=7;i++){const q=i/7*tr,nx=a+s*fx*(q*25+Math.sin(v*30+i)*.6),ny=b-q*26+q*q*62;Q.line(px,py,nx,ny,4.200-i*.2,0x2a9ae0,.9);Q.line(px,py,nx,ny,2.500-i*.12,0xc8f2ff,1);px=nx;py=ny}if(!Q.calm()&&Math.random()<.35)Q.add({k:'disc',x:px,y:py,vx:Q.rn(-30,30),vy:Q.rn(-50,-10),g:260,s:Q.rn(2,3.500),d:.3,c:0x9fe4ff,a:.9})}}}
      if(v<ST&&!Q.calm()&&Math.random()<.5)for(const s of[-1,1])Q.add({k:'puff',x:X+s*11,y:Y-44,vx:s*46,vy:-24,s:5,s1:13,d:.35,c:0xffffff,a:.8});
      return true};
-    const frame=now=>{if(!c.alive()){if(SG)SG.free();return}const dt=Math.min(.034,(now-last2)/1000);last2=now;if(A.clientWidth>0&&A.clientHeight>0&&(Math.round(A.clientWidth*dpr)!==cv.width||Math.round(A.clientHeight*dpr)!==cv.height))fit();
+    c.und&&c.und(()=>{const u=[],a=(x,y,r)=>u.push([x,y,r]);const b=(q,r)=>a(OX+q.x*S,OY+q.y*S,r*S);b(ball,16);b(H,18);ghosts.forEach((g,i)=>{const q=gR(i)||ghostAt(g);if(q&&!q.done)b(q,12)});for(const q of C.mills)b(q,q.L);return u});const frame=now=>{if(!c.alive()){if(SG)SG.free();return}const dt=Math.min(.034,(now-last2)/1000);last2=now;if(A.clientWidth>0&&A.clientHeight>0&&(Math.round(A.clientWidth*dpr)!==cv.width||Math.round(A.clientHeight*dpr)!==cv.height))fit();
      if(!ended){t+=dt;for(let k=0;k<6;k++)if(!inHole)step(dt/6);taTick(dt);if(c.room)c.room.pos({x:ball.x,y:ball.y,h:inHole?1:0,n:strokes});
       if(!ended&&!moving()){if(strokes>=SHOTS&&!secR)finish(false);else{
        // walk to the ball around walls and bumpers (user: the monkey may not cross anything the ball can't)

@@ -324,7 +324,7 @@ float a=n(p*vec2(5.,2.6)+n(p*1.7)*2.),b=n(p*.33);o=vec4(c*mix(.93+.14*n(p*7.),.8
      if((gLf-=dt)<0&&!G.calm()){gLf=.5;G.add({k:'leaf',x:x0+Math.random()*(x1-x0),y:y0+Math.random()*(y1-y0),vx:G.rn(3,7),vy:G.rn(1,3),s:1.5,d:4,c:[0x9ad04a,0xffc84a,0xe88a3a][Math.random()*3|0],a:.85,lit:.7,fade:1,r:Math.random()*6,vr:G.rn(-3,3),z:3})}
      G.ui();if(SUN){G.grad(0,0,W,H*.55,0xff8a3a,0x000000,.12,1);G.spr('glow',W*.04,-H*.08,W*.75,W*.75,0,0xff9a40,.2,1);for(let i=0;i<3;i++)G.spr('ray',W*(.1+i*.12),H*.4,W*.13,H*1.5,-.5-i*.16+Math.sin(TT*.2+i)*.03,0xffc070,.11,1)}
      G.world(S,OX,OY);G.texts()});
-    const frame=now=>{if(!c.alive()){if(SG)SG.free();off();return}const dt=c.fdt((now-last)/1000);last=now;if(A.clientWidth>0&&A.clientHeight>0&&(Math.round(A.clientWidth*dpr)!==cv.width||Math.round(A.clientHeight*dpr)!==cv.height))fit();/* height too: a stale canvas height stretched the picture, so touches and joysticks were off (user) */
+    c.und&&c.und(()=>{const u=[],a=(x,y,r)=>u.push([x,y,r]);for(const q of cars){const z=wGet(q)||q;a(OX+z.x*S,OY+z.y*S,4*S)}for(const L of[boosts,traps,missiles])for(const q of L)if(!q.got&&!q.dead)a(OX+q.x*S,OY+q.y*S,3*S);return u});const frame=now=>{if(!c.alive()){if(SG)SG.free();off();return}const dt=c.fdt((now-last)/1000);last=now;if(A.clientWidth>0&&A.clientHeight>0&&(Math.round(A.clientWidth*dpr)!==cv.width||Math.round(A.clientHeight*dpr)!==cv.height))fit();/* height too: a stale canvas height stretched the picture, so touches and joysticks were off (user) */
      if(MNI){if(light>1)roof=Math.max(0,roof-dt/.75);if(light>=LT)hornUp(dt)}
      // start (user's idea): a traffic light goes red, yellow, then green and the race starts
      fartT=Math.max(0,fartT-dt);
