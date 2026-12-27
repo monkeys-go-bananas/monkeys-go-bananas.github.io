@@ -82,7 +82,7 @@ function make(o){
   if(src)gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);else gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
   for(const [a,b] of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,a,b);return t};
 
- let prog,prog0,SP={},PR={},vao,vbo,ibo,atT,lmT,lmF,lw=0,lh=0,cw=0,ch=0,AW=0,AH=0,gen=0;const MAXQ=3200,ST=24,buf=new ArrayBuffer(MAXQ*4*ST),F=new Float32Array(buf),U=new Uint8Array(buf);let nq=0,bat=[],cur=null;
+ const MISS={};let bornT=0,prog,prog0,SP={},PR={},vao,vbo,ibo,atT,lmT,lmF,lw=0,lh=0,cw=0,ch=0,AW=0,AH=0,gen=0;const MAXQ=3200,ST=24,buf=new ArrayBuffer(MAXQ*4*ST),F=new Float32Array(buf),U=new Uint8Array(buf);let nq=0,bat=[],cur=null;
  /* one 2048 picture sheet: the small sprites above, and every picture a game asks for (monkeys, ships, weapons, texts) */
  let fno=0,PC=new Map(),ax=2,ay=0,ash=0,full=false;
  const sheet=()=>{gl.bindTexture(gl.TEXTURE_2D,atT);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,AT,AT,0,gl.RGBA,gl.UNSIGNED_BYTE,null);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,B0.c);PC.clear();ax=2;ay=Math.max(B0.h,640)+4;ash=0;full=false};
@@ -92,19 +92,26 @@ function make(o){
  const spare=(w,h)=>{let b=null,bk,bq=0;for(const [k,c] of PC){if(c.f>=fno||c.sw<w||c.sh<h)continue;/* a place of about its own size first */const q=c.sw*c.sh>w*h*2.2?1:0;if(!b||q<bq||q===bq&&c.f<b.f){b=c;bk=k;bq=q}}if(!b)return null;PC.delete(bk);b.dead=1;return b};
  /* pic: a w x h picture painted by fn(ctx) with 0,0 at px,py, kept in the sheet. res = pixels for each unit; ttl = paint again after so many seconds */
  G.pic=(key,w,h,px,py,res,fn,ttl)=>{let c=PC.get(key);if(c&&!(ttl&&G.t-c.t>ttl)){c.f=fno;return c}const pw=Math.max(1,Math.ceil(w*res)),ph=Math.max(1,Math.ceil(h*res));let at=c&&c.at,sw=c?c.sw:pw,sh=c?c.sh:ph;if(!at){const wf=full;at=room(pw,ph);if(!at){const o=spare(pw,ph);if(o){at=o.at;sw=o.sw;sh=o.sh;full=wf}/* no place at all: nothing is drawn for one frame (the corner of the sheet is empty), never a white rectangle */else return{u:.5/AT,v:.5/AT,U:.5/AT,V:.5/AT,w,h,px,py,dead:1}}}
-  const cc=cvs(sw,sh),x=cc.getContext('2d');x.imageSmoothingQuality='high';x.scale(pw/w,ph/h);x.translate(px,py);fn(x);upl(cc,at);cc.width=cc.height=0;c={u:at[0]/AT,v:at[1]/AT,U:(at[0]+pw)/AT,V:(at[1]+ph)/AT,w,h,px,py,at,sw,sh,f:fno,t:G.t};PC.set(key,c);return c};
+  const cc=cvs(sw,sh),x=cc.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.scale(pw/w,ph/h);x.translate(px,py);fn(x);upl(cc,at);cc.width=cc.height=0;c={u:at[0]/AT,v:at[1]/AT,U:(at[0]+pw)/AT,V:(at[1]+ph)/AT,w,h,px,py,at,sw,sh,f:fno,t:G.t};PC.set(key,c);return c};
  const last=[];
  /* a turned monkey picture (rotImg gives 104 x 162 units, feet at the bottom); K = size of one unit on the screen */
  G.monkey=(im,i,K)=>{/* the frame of a photo: this monkey pulls a face */const sq=G.shot;if(sq&&sq.f!=null&&i===sq.pi&&window.SHF){let a=null;try{a=sq.at()}catch(e){}const c=a&&SHF(sq.eq,sq.f,0,a[3]<0);if(c)return G.pic(c,160,200,80,196,1.7,x=>x.drawImage(c,-80,-196,160,200))}if(!im)return last[i]&&!last[i].dead?last[i]:null;const r=Math.min(im.width/104,Math.max(.4,K*G.D*1.1));return last[i]=G.pic(im,104,162,52,162,r,x=>x.drawImage(im,-52,-162,104,162))};
+ /* a drawing program built in the middle of the game stops it (measured up to .16 s when the first magnet in the runner race made 3 of them, Shelly 2026-12-27). So: the ones a mini-game is known to need are built when it starts, and later a new one is never built: the layers are drawn one by one instead, which looks the same. What was missing for long is remembered on the phone for the next time */
+ const SIGS={cats:['P0,s1,s1,s1,s1,s1,P2'],dash:['p0,p1,s2,p3','p0,p1,s2,p3,s2,s2,s2'],drill:['s0,P1'],golf:['g,P0','g,P0,s1,s1,s1'],logs:['p0,P1,g,g'],match3:['P0,s1,s1,s1,s1,s1,s1,P2'],parkour:['g,P0,s1,s1,s1'],slice:['P0,s1,s1,s1,s1,S1','P0,s1,s1,s1,s1,s1'],swing:['p0,p1','p0,p1,S2,S2,S2,S2,S2,S2','p0,p1,S2,S2,S2,S2'],tag:['p0,p1,g,p2,g,s3,s3,s3,s3','p0,p1,g,p2,g'],tower:['p0,P1']},sigGet=()=>{try{return JSON.parse(localStorage.getItem('gfxsig')||'{}')||{}}catch(e){return{}}};
+ const warm=()=>{const id=window.GNOW||'',L=[...new Set([...(SIGS[id]||[]),...(sigGet()[id]||[])])].slice(0,8);for(const s of L)try{SP[s]=mk(VS,HEAD+stackSrc(s))}catch(e){}
+  const t=tex(null,4,4),f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);
+  for(const [fb,L2] of[[null,[prog,prog0,...Object.values(SP),...Object.values(PR)]],[f,[prog,...Object.values(PR)]]]){gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.viewport(0,0,1,1);for(let i=0;i<8;i++){gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,atT)}for(const p of L2){gl.useProgram(p.p);gl.uniform2f(p.u.uQ,1,1);for(const b of[0,1]){if(b)gl.enable(gl.BLEND);else gl.disable(gl.BLEND);gl.drawElements(gl.TRIANGLES,6,gl.UNSIGNED_SHORT,0)}}}
+  gl.activeTexture(gl.TEXTURE0);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.deleteFramebuffer(f);gl.deleteTexture(t);bornT=G.t||0};
+ const sigKeep=()=>{const id=window.GNOW,L=Object.keys(MISS).filter(s=>MISS[s]>90&&s.length<90);if(!id||!L.length)return;try{const o=sigGet();o[id]=[...new Set([...L,...(o[id]||[])])].slice(0,6);localStorage.setItem('gfxsig',JSON.stringify(o))}catch(e){}};
  const init=()=>{prog=mk(VS,FS);prog0=mk(VS,FS0);SP={};PR={};for(const k in o.progs||{})PR[k]=mk(VS,HEAD+o.progs[k]);
   vao=gl.createVertexArray();gl.bindVertexArray(vao);vbo=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vbo);gl.bufferData(gl.ARRAY_BUFFER,buf.byteLength,gl.DYNAMIC_DRAW);
   gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,ST,0);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,2,gl.FLOAT,false,ST,8);gl.enableVertexAttribArray(2);gl.vertexAttribPointer(2,4,gl.UNSIGNED_BYTE,true,ST,16);gl.enableVertexAttribArray(3);gl.vertexAttribPointer(3,4,gl.UNSIGNED_BYTE,true,ST,20);
   const ix=new Uint16Array(MAXQ*6);for(let i=0;i<MAXQ;i++)ix.set([i*4,i*4+1,i*4+2,i*4,i*4+2,i*4+3],i*6);ibo=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ibo);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,ix,gl.STATIC_DRAW);
-  atT=tex(null,AT,AT);sheet();last.length=0;lmT=null;lmF=gl.createFramebuffer();cw=0;gen++;gl.disable(gl.DEPTH_TEST);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA)};
+  atT=tex(null,AT,AT);sheet();last.length=0;lmT=null;lmF=gl.createFramebuffer();cw=0;gen++;gl.disable(gl.DEPTH_TEST);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);warm()};
  /* big pictures (a painted arena): G.big(name,version,()=>canvas) uploads again only when the version changes */
  const BG={};G.big=(k,ver,fn)=>{ver=gen+'|'+ver;let b=BG[k];if(!b||b.v!==ver){if(b&&b.gen===gen)gl.deleteTexture(b.t);const c=fn();b=BG[k]={v:ver,gen,t:tex(c)};if(c.once)c.width=c.height=0}return b.t};
  G.maxT=()=>Math.min(4096,gl.getParameter(gl.MAX_TEXTURE_SIZE)||4096);
- const size=()=>{const cap=GQ.cap(G.q),d=Math.min(cap,devicePixelRatio||1),w=Math.round(AW*d),h=Math.round(AH*d);if(w===cw&&h===ch)return;cw=g.width=w;ch=g.height=h;G.D=d;sheet();last.length=0;
+ let szW=0,szH=0;const size=()=>{const cap=GQ.cap(G.q),d=Math.min(cap,devicePixelRatio||1),w=Math.round(AW*d),h=Math.round(AH*d);if(w===cw&&h===ch)return;const less=cw&&AW===szW&&AH===szH&&d<G.D;szW=AW;szH=AH;cw=g.width=w;ch=g.height=h;G.D=d;if(less)return;sheet();last.length=0;
   if(lmT)gl.deleteTexture(lmT);lw=Math.max(8,Math.round(AW/6));lh=Math.max(8,Math.round(AH/6));lmT=tex(null,lw,lh);gl.bindFramebuffer(gl.FRAMEBUFFER,lmF);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,lmT,0);gl.bindFramebuffer(gl.FRAMEBUFFER,null)};
 
  /* ---------- placing: game units -> screen (scale, move, turn) ---------- */
@@ -136,7 +143,7 @@ function make(o){
   if(L.length>1&&A>B*1.6){const T=[],V=new Float32Array(L.length*28);const sig=L.map((l,i)=>{const P=l.P,g=l.c===C.px;let ax=P[2]-P[0],ay=P[3]-P[1],bx=P[6]-P[0],by=P[7]-P[1];let zu=1,zv=1;if(l.w){zu=l.w/ax;ax=l.w}if(l.h){zv=l.h/by;by=l.h}const D=ax*by-bx*ay||1e-6,c=l.c,o=i*28,rgb=(h,j)=>{V[o+j]=(((h>>16)&255)*l.a|0)/255;V[o+j+1]=(((h>>8)&255)*l.a|0)/255;V[o+j+2]=((h&255)*l.a|0)/255;V[o+j+3]=l.add?0:(l.a*255|0)/255};
     V.set([by/D,-bx/D,-(P[0]*by-P[1]*bx)/D,0,-ay/D,ax/D,-(P[1]*ax-P[0]*ay)/D,0,...l.k,c.u,c.v,(c.U-c.u)*zu,(c.V-c.v)*zv],o);rgb(l.col,16);rgb(l.col2==null?l.col:l.col2,20);V[o+24]=((l.lit||0)*255|0)/255;
     let j='';if(!g){j=T.indexOf(l.t);if(j<0){j=T.length;T.push(l.t)}}const k=g?'g':l.full?'p':'s';return(l.lit?k.toUpperCase():k)+j}).join(',');
-   let pr=SP[sig];if(!pr&&Object.keys(SP).length<14){try{pr=SP[sig]=mk(VS,HEAD+stackSrc(sig))}catch(e){console.error(e);stackBad=true}}
+   let pr=SP[sig];if(!pr&&G.t-bornT>1)MISS[sig]=(MISS[sig]||0)+1;else if(!pr&&Object.keys(SP).length<14){try{pr=SP[sig]=mk(VS,HEAD+stackSrc(sig))}catch(e){console.error(e);stackBad=true}}
    if(pr){cur={t:atT,s:nq,n:0,ex:{st:pr,T,V,r:[X0,Y0,X1-X0,Y1-Y0],u:{},blend:!bg}};bat.push(cur);quadR(FULL,X0,Y0,X1,Y0,X1,Y1,X0,Y1,0xffffff,1);cur=null;done=true}}
   if(!done)for(const l of L)for(const P of l.q){useT(l.t);quadR(l.c,...P,l.col,l.a,l.add,l.lit,0,l.col2)}
   first=false;[ma,mb,mx,my,G.xf]=sv};
@@ -200,10 +207,12 @@ function make(o){
 
  /* ---------- one frame: begin, the game places things, end ---------- */
  let lt=0,slow=0,okT=0,t0=0;
+ const later=[];G.soon=(eq,n,res,paint)=>{for(let f=0;f<n;f++)later.push([eq,f,res,paint,0]);const go=()=>{eT=0;if(dead||!G.ok||!later.length)return;if(TUTP.on())early1();eT=TUTP.st(go,25)};if(!eT&&window.TUTP)eT=TUTP.st(go,25)};let eT=0;
+ const early=()=>{if(!(fno%6))early1()},early1=()=>{const q=later[0];if(!q)return;const[eq,f,res,paint]=q;try{const im=GFX.sim(eq,60,0);if(im&&(!window.MINI||MINI.has(eq||{},null,60,1,0))){const pc=paint(im,f);if(pc){G.pic(pc,160,200,80,196,Math.max(.4,Math.min(1.7,res()*(GFX.PK[(eq||{}).kind]||1)*1.1)),b=>b.drawImage(pc,-80,-196,160,200));later.shift();return}}}catch(e){q[4]=99}if(++q[4]>60)later.shift()};
  G.begin=(w,h)=>{if(!G.ok)return 0;if(gl.isContextLost()){stop('lost');return 0}t0=performance.now();const raw=lt?t0-lt:16,dt=Math.min(.05,Math.max(.001,raw/1000));lt=t0;
   /* phones: too slow for 4 s = fewer pixels. Never back to the old drawing inside a game (user 2026-12-22); computers: see GQ in index.html */
   if(raw>0&&raw<400){GQ.tick(raw);if(window.PHONE&&!window.__shKeep){slow=slow*.98+raw*.02;okT+=raw;if(okT>4000&&slow>47&&G.q<2){okT=0;slow=0;G.q++}}}
-  AW=w;AH=h;size();if(full)sheet();G.t+=dt;upd(dt);nq=0;fno++;bat=[];pre=[];cur=null;LN=[];RN=[];first=true;stackOn=!stackBad&&!window.__noStack;direct=false;G.ui();return dt};
+  AW=w;AH=h;size();if(full)sheet();G.t+=dt;upd(dt);nq=0;fno++;bat=[];pre=[];cur=null;LN=[];RN=[];first=true;stackOn=!stackBad&&!window.__noStack;direct=false;G.ui();early();return dt};
  G.end=()=>{/* the light map is small: every light adds up in it, so many lights cost the same as one */
   flush();direct=true;const l0=nq,Lb={n:0};cur=Lb;G.world(W0.S,W0.OX,W0.OY,W0.r);for(const l of LI){const k=1-l.t/l.d;spr('glow',l.x,l.y,l.r*2,l.r*2,0,l.c,Math.min(1,l.a*k*k),1)}G.ui();for(const l of LN)spr('glow',l[0],l[1],l[2]*2,l[2]*2,0,l[3],Math.min(1,l[4]),1);
   gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,vbo);gl.bufferData(gl.ARRAY_BUFFER,buf.byteLength,gl.DYNAMIC_DRAW);gl.bufferSubData(gl.ARRAY_BUFFER,0,F,0,nq*24);
@@ -218,7 +227,7 @@ function make(o){
   G.stat={n:G.stat.n+1,ms:G.stat.ms+performance.now()-t0,quads:nq,calls,pt:PT.length}};
  /* run(w,h,fn): one whole frame; an error in the drawing goes back to the 2D drawing instead of stopping the game */
  G.run=(w,h,fn)=>{try{const dt=G.begin(w,h);if(!dt)return false;fn(dt);G.end();return G.ok}catch(e){console.error(e);stop('error');return false}};
- let dead=false;G.free=()=>{if(dead)return;dead=true;G.ok=false;if(!G.why)G.why='free';const x=gl.getExtension('WEBGL_lose_context');if(x)x.loseContext();/* the memory goes back at once, not when the phone gets round to it */PC.clear();for(const k in BG)delete BG[k];last.length=0;g.width=g.height=1;picsEnd()};
+ let dead=false;G.free=()=>{if(dead)return;dead=true;G.ok=false;if(!G.why)G.why='free';sigKeep();const x=gl.getExtension('WEBGL_lose_context');if(x)x.loseContext();/* the memory goes back at once, not when the phone gets round to it */PC.clear();for(const k in BG)delete BG[k];last.length=0;g.width=g.height=1;picsEnd()};
  g.addEventListener('webglcontextlost',e=>{e.preventDefault();if(!dead){stop('lost');picsLost()}});
  g.addEventListener('webglcontextrestored',()=>{if(dead)return;try{picsLost();init();lt=0;G.ok=true;G.why='';g.style.display=''}catch(e){stop('error')}});
  try{init()}catch(e){console.error(e);return null}
@@ -284,7 +293,7 @@ G.hex=c=>typeof c==='string'&&/^#[0-9a-f]{6}/i.test(c)?parseInt(c.slice(1,7),16)
     const JP=(b,I='#1d1230')=>({el:(x,y,rx,ry,f,w=0,s=I,r=0)=>{b.beginPath();b.ellipse(x,y,rx,ry,r,0,6.2832);if(f){b.fillStyle=f;b.fill()}if(w){b.strokeStyle=s;b.lineWidth=w;b.stroke()}},ph:(d,f,w=0,s=I)=>{const p=new Path2D(d);if(f){b.fillStyle=f;b.fill(p)}if(w){b.strokeStyle=s;b.lineWidth=w;b.stroke(p)}}});
     const JIM=eq=>window.GFX&&(GFX.sim||GFX.im)(eq,60,0),JK=(eq,K)=>K*(GFX.PK[(eq||{}).kind]||1);
     /* 160 x 200 units, feet at 80,196. o: k = bigger head, r = tilted head, body = another picture below the neck, tint = colour over the head */
-    const JCC=new WeakMap(),JF=(im,eq,key,fn,o={})=>{let C=JCC.get(im);if(!C)JCC.set(im,C={});if(C[key])return C[key];const z=o.z||1.7,cc=GFX.cvs(160*z,200*z),b=cc.getContext('2d'),q=im.width/104,[mx,my,s,nk]=YF[(eq||{}).kind||'']||YF[''],B=o.body||im,q2=B.width/104,k=o.k||1.22;b.imageSmoothingQuality='high';b.scale(z,z);
+    const JCC=new WeakMap(),JF=(im,eq,key,fn,o={})=>{let C=JCC.get(im);if(!C)JCC.set(im,C={});if(C[key])return C[key];const z=o.z||1.7,cc=GFX.cvs(160*z,200*z),b=cc.getContext('2d',{willReadFrequently:true}),q=im.width/104,[mx,my,s,nk]=YF[(eq||{}).kind||'']||YF[''],B=o.body||im,q2=B.width/104,k=o.k||1.22;b.imageSmoothingQuality='high';b.scale(z,z);
      b.translate(28,34);b.save();b.translate(52,nk);b.rotate(o.r||0);b.scale(k,k);b.translate(-52,-nk);b.drawImage(im,0,0,104*q,(nk+1)*q,0,0,104,nk+1);if(o.tint){b.globalCompositeOperation='source-atop';b.fillStyle=o.tint;b.fillRect(-30,-40,170,nk+42)}b.restore();
      b.globalCompositeOperation='destination-over';b.drawImage(B,0,(nk-8)*q2,104*q2,(162*.966-nk+8)*q2,0,nk-8,104,162*.966-nk+8);b.globalCompositeOperation='source-over';
      b.translate(52,nk);b.rotate(o.r||0);b.scale(k,k);b.translate(mx-52,my-nk);b.scale(s,s);b.lineCap=b.lineJoin='round';fn(b,JP(b),o.fur||'#6b4326');return C[key]=cc};

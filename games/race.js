@@ -1,5 +1,5 @@
 /* mini-game "race": play() moved out of index.html (split 2026-12). Shared core names come from window.__KX. */
-(()=>{const __K=window.__KX;const {frRng,shuffle,FX,STG,PLAYERS,rnd,OUT,SFX,SKF,mheadDir,pinfo,music2,m2vol}=__K;
+(()=>{const __K=window.__KX;const {frRng,shuffle,FX,STG,PLAYERS,rnd,OUT,SFX,SKF,mheadDir,pinfo,music2,m2vol,sac}=__K;
 window.__GP['race']=function(c){
     const A=c.arena,LAPS=c.sun?5:3,NPT=240,RW=12;
     const TRACKS=[
@@ -53,16 +53,16 @@ window.__GP['race']=function(c){
     const LV=c.room&&c.room.msg?c.room:null,gsR=i=>LV?LV.seat(i):i,ownR=cr=>!LV||cr.pi===0||(!LV.real(cr.pi)&&LV.host),netR=cr=>!!LV&&cr.pi!==0&&!ownR(cr);let rN=0;
     const LT=2.4;let ovLap=-1,ovWorst=0,myHits=0,fartT=0,light=0,t=0,last=performance.now(),ended=false,skids=[],dust=[],finished=[],fGr=0,boosts=[],nextBoost=rnd(3.5,5.5),traps=[],missiles=[];const SUN=!!c.sun,ITEMS=['boost','shield','trap','missile'];
     // ---- sound (made in the browser): player engine follows speed, a quieter engine for the other cars, tyre screech on drift, thud on barriers ----
-    const SND={};const sndInit=()=>{if(SND.ac)return;try{const ac=new (window.AudioContext||window.webkitAudioContext)();SND.ac=ac;const out=ac.createGain();out.gain.value=.5;out.connect(OUT(ac));
+    const SND={};const sndInit=()=>{if(SND.ac)return;try{const ac=sac();if(!ac)return;SND.ac=ac;SND.run=[];const out=ac.createGain();out.gain.value=.5;out.connect(OUT(ac));
       const eng=(type,vol)=>{const o=ac.createOscillator(),o2=ac.createOscillator(),f=ac.createBiquadFilter(),g=ac.createGain();o.type=type;o2.type='square';f.type='lowpass';f.frequency.value=700;g.gain.value=0;
-       o.connect(f);o2.connect(f);f.connect(g).connect(out);o.start();o2.start();return{o,o2,f,g,vol}};
+       o.connect(f);o2.connect(f);f.connect(g).connect(out);o.start();o2.start();SND.run.push(o,o2);return{o,o2,f,g,vol}};
       SND.me=eng('sawtooth',.22);SND.bots=eng('sawtooth',.07);
       const nb=ac.createBuffer(1,ac.sampleRate,ac.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;SND.noise=nb;
       const ns=ac.createBufferSource();ns.buffer=nb;ns.loop=true;const bp=ac.createBiquadFilter();bp.type='bandpass';bp.frequency.value=2600;bp.Q.value=6;const sg=ac.createGain();sg.gain.value=0;
-      ns.connect(bp).connect(sg).connect(out);ns.start();SND.scr=sg;SND.out=out;if(ac.state==='suspended')ac.resume()}catch(e){}};
+      ns.connect(bp).connect(sg).connect(out);ns.start();SND.run.push(ns);SND.scr=sg;SND.out=out}catch(e){}};
     const setEng=(e,sp,thr)=>{const ac=SND.ac,tt=ac.currentTime,f=38+sp*4.2;e.o.frequency.setTargetAtTime(f,tt,.05);e.o2.frequency.setTargetAtTime(f*.5,tt,.05);e.f.frequency.setTargetAtTime(400+sp*30+thr*400,tt,.05);e.g.gain.setTargetAtTime(e.vol*(fartT>0?.15:1)*(.35+.65*Math.min(1,sp/40))*(.6+.4*Math.abs(thr)),tt,.08)};
     const thud=v=>{const ac=SND.ac;if(!ac)return;try{const s=ac.createBufferSource();s.buffer=SND.noise;const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=300;const g=ac.createGain();g.gain.setValueAtTime(Math.min(.6,v/30),ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.25);s.connect(f).connect(g).connect(SND.out);s.start();s.stop(ac.currentTime+.3)}catch(e){}};
-    const sndStop=()=>{if(!SND.ac)return;try{SND.out.gain.setTargetAtTime(0,SND.ac.currentTime,.15);{const ac=SND.ac;setTimeout(()=>{try{ac.close()}catch(e){}},800)}}catch(e){}SND.ac=null};
+    const sndStop=()=>{if(!SND.ac)return;try{SND.out.gain.setTargetAtTime(0,SND.ac.currentTime,.15);{const R=SND.run,o=SND.out;setTimeout(()=>{for(const n of R)try{n.stop();n.disconnect()}catch(e){}o.disconnect()},800)}}catch(e){}SND.ac=null};
     sndInit();
     // phone: floating touch joystick (drive toward the drag direction); desktop: arrow keys (up gas, down brake/reverse, sides steer)
     let joy=null;const JR=46;
@@ -70,10 +70,10 @@ window.__GP['race']=function(c){
     const TWO=!!window.PHONE,TF=new Map();let tSt=0,tRev=0;const sides=()=>{let l=0,r=0;for(const v of TF.values())v<0?l=1:r=1;return[l,r]};
     const at=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
     const itemBtn=()=>TWO?[A.clientWidth-50,A.clientHeight*.4,32]:[A.clientWidth-52,A.clientHeight-52,34];
-    cv.onpointerdown=e=>{e.preventDefault();if(SUN){const[px,py]=at(e),[bx,by,br]=itemBtn();if(Math.hypot(px-bx,py-by)<br+6){useItem(cars[0]);return}}sndInit();if(SND.ac&&SND.ac.state==='suspended')SND.ac.resume();/* a new touch always takes over (stuck stick fix) */try{cv.setPointerCapture(e.pointerId)}catch(_){}const[px,py]=at(e);if(TWO){TF.set(e.pointerId,px<A.clientWidth/2?-1:1);return}joy={id:e.pointerId,ox:px,oy:py,dx:0,dy:0}};
+    cv.onpointerdown=e=>{e.preventDefault();if(SUN){const[px,py]=at(e),[bx,by,br]=itemBtn();if(Math.hypot(px-bx,py-by)<br+6){useItem(cars[0]);return}}sndInit();sac();/* a new touch always takes over (stuck stick fix) */try{cv.setPointerCapture(e.pointerId)}catch(_){}const[px,py]=at(e);if(TWO){TF.set(e.pointerId,px<A.clientWidth/2?-1:1);return}joy={id:e.pointerId,ox:px,oy:py,dx:0,dy:0}};
     cv.onpointermove=e=>{if(TWO){if(TF.has(e.pointerId)){const d=at(e)[0]-A.clientWidth/2;if(Math.abs(d)>14)TF.set(e.pointerId,d<0?-1:1)}return}if(!joy||e.pointerId!==joy.id)return;const[px,py]=at(e);let dx=px-joy.ox,dy=py-joy.oy;const l=Math.hypot(dx,dy);if(l>JR){dx*=JR/l;dy*=JR/l}joy.dx=dx;joy.dy=dy};
     cv.onpointerup=cv.onpointercancel=e=>{TF.delete(e.pointerId);if(joy&&e.pointerId===joy.id)joy=null};
-    const keys={};const kd=e=>{if(!c.alive()){off();return}sndInit();if(SND.ac&&SND.ac.state==='suspended')SND.ac.resume();if(e.code==='Space'){e.preventDefault();if(e.type==='keydown'&&!e.repeat&&SUN)useItem(cars[0]);return}if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyA','KeyD','KeyW','KeyS'].includes(e.code)){e.preventDefault();keys[e.code]=e.type==='keydown'}};
+    const keys={};const kd=e=>{if(!c.alive()){off();return}sndInit();sac();if(e.code==='Space'){e.preventDefault();if(e.type==='keydown'&&!e.repeat&&SUN)useItem(cars[0]);return}if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyA','KeyD','KeyW','KeyS'].includes(e.code)){e.preventDefault();keys[e.code]=e.type==='keydown'}};
     const input=(cr,dt)=>{if(TWO){const[l,r]=sides();
       if(l&&r){tRev=.14;tSt=0;return[0,-.7]}
       if(tRev>0){/* the second finger leaves a moment later: that is not a turn */tRev-=dt;return[0,l||r?0:1]}

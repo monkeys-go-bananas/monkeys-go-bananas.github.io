@@ -1,5 +1,5 @@
 /* mini-game "rhythm": play() moved out of index.html (split 2026-12). Shared core names come from window.__KX. */
-(()=>{const __K=window.__KX;const {frRng,rnd,FX,STG,OUT,SFX,state,pinfo}=__K;
+(()=>{const __K=window.__KX;const {frRng,rnd,FX,STG,OUT,SFX,state,pinfo,sac}=__K;
 window.__GP['rhythm']=function(c){
     const A=c.arena,LANES=[{k:'z',col:'#9b5cff',n:261.6},{k:'x',col:'#3b7bff',n:329.6},{k:'c',col:'#22b35e',n:392},{k:'v',col:'#ff9f1c',n:523.3}];
     // user 2026-12-09: the notes play a real melody. 5 public-domain tunes, one drawn per play; each tune has its own chart.
@@ -77,14 +77,14 @@ window.__GP['rhythm']=function(c){
       x.fillStyle='#e8e0cc33';for(let y=off-sp;y<H;y+=sp){x.beginPath();x.arc(OX+FW/2,y+sp/2,7,0,7);x.fill()}
       x.fillStyle='#d8cfb8';x.fillRect(OX-4,0,4,H);x.fillRect(OX+FW,0,4,H)}};
 
-    let ac=null;const audio=()=>{try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}};
+    /* the game's shared sound engine, which touches wake: an engine of its own, made here by a timer, stayed shut on the iPhone (Shelly 2026-12-27 21:14 UTC) */let ac=null;const audio=()=>{ac=sac()};
     const BS={on:!!LVL,buf:null,src:null,n:null,st:0,lat:0,off:0,dull:false,end:false,
      load(){if(!LVL)return;const fail=()=>{BS.on=false};/* no song = the game's own guitar and drums play the notes */if(!ac)return fail();try{window.songB[LVL.id].arrayBuffer().then(a=>new Promise((ok,no)=>{const p=ac.decodeAudioData(a,ok,no);if(p&&p.catch)p.catch(no)})).then(b=>{BS.buf=b}).catch(fail)}catch(e){fail()}},
      stop(){const q=BS.src;BS.src=null;if(q){try{q.stop()}catch(e){}try{q.disconnect()}catch(e){}}},
      /* the song follows the game's clock, not the other way round: start it at the right place, and again if it slips (a call, a locked phone, a stall) */
      tick(tn){if(BS.end&&tn>SONG+1.8)BS.stop();if(!BS.on||!BS.buf||BS.end||!ac)return;if(ac.state!=='running'||document.hidden){BS.stop();return}
       if(BS.src){BS.off=Math.abs(ac.currentTime-BS.st-tn)>.08?BS.off+1:0;if(BS.off>12)BS.stop()}
-      if(!BS.src){if(!BS.n){const lp=ac.createBiquadFilter(),g=ac.createGain(),bp=ac.createBiquadFilter(),b=ac.createGain();lp.type='lowpass';lp.frequency.value=20000;lp.Q.value=.5;bp.type='bandpass';bp.frequency.value=1000;bp.Q.value=.45;b.gain.value=0;g.gain.value=BSV;/* straight out, not through OUT: its limiter presses a whole song down on every drum hit, which breaks up a held tone (Shelly 2026-12-27 14:17 UTC) */const o=ac.createGain(),u=STG();o.gain.value=({band_capt:1.72,band_race:1.75}[LVL.id]||1.45)*(u.sm?0:u.sv/100)/* as loud as each song goes without overload */;o.connect(ac.destination);BS.o=o;lp.connect(g).connect(o);bp.connect(b).connect(o);BS.n={lp,g,bp,b}}
+      if(!BS.src){if(!BS.n){const lp=ac.createBiquadFilter(),g=ac.createGain(),bp=ac.createBiquadFilter(),b=ac.createGain();lp.type='lowpass';lp.frequency.value=20000;lp.Q.value=.5;bp.type='bandpass';bp.frequency.value=1000;bp.Q.value=.45;b.gain.value=0;g.gain.value=BSV;/* straight out, not through OUT: its limiter presses a whole song down on every drum hit, which breaks up a held tone (Shelly 2026-12-27 14:17 UTC) */const o=ac.createGain(),u=STG();o.gain.value=({band_capt:1.72,band_race:1.75}[LVL.id]||1.45)*(u.sm||!u.sv?(state.mute?0:u.mv/100):u.sv/100)/* sounds off, music on = as loud as the music; as loud as each song goes without overload */;o.connect(ac.destination);BS.o=o;lp.connect(g).connect(o);bp.connect(b).connect(o);BS.n={lp,g,bp,b}}
        BS.lat=Math.min(.25,ac.outputLatency||ac.baseLatency||0);const q=ac.createBufferSource(),T=ac.currentTime+.02,p=tn+.02+BS.lat+LVL.at+BSD;if(p>=BS.buf.duration)return;q.buffer=BS.buf;q.connect(BS.n.lp);q.connect(BS.n.bp);q.start(T,Math.max(0,p));BS.st=ac.currentTime-tn;BS.src=q;BS.off=0}
       if(tn>SONG){BS.end=true;const T=ac.currentTime;for(const g of[BS.n.g.gain,BS.n.b.gain]){g.cancelScheduledValues(T);g.setTargetAtTime(0,T,.25)}}},
      miss(){if(!BS.on||!BS.n||BS.dull||BS.end)return;BS.dull=true;const T=ac.currentTime;BS.n.lp.frequency.cancelScheduledValues(T);BS.n.lp.frequency.setTargetAtTime(350,T,.015);BS.n.g.gain.setTargetAtTime(BSV*.5,T,.015);BS.n.b.gain.cancelScheduledValues(T);BS.n.b.gain.setTargetAtTime(0,T,.015)},
@@ -97,7 +97,7 @@ window.__GP['rhythm']=function(c){
       // user 2026-12-10 (too loud and harsh): tone picked from previews; GT = clean | crunch | mellow
       dist=ac.createGain();dist.gain.value=1;const out=ac.createGain(),sh=(a,o)=>{const w=ac.createWaveShaper(),c=new Float32Array(2048);for(let k=0;k<2048;k++){const x=k/1023.5-1;c[k]=Math.tanh(a*(x+o))-Math.tanh(a*o)}w.curve=c;w.oversample='4x';return w},g=v=>{const n=ac.createGain();n.gain.value=v;return n};
       const CH=GT==='crunch'?[F('highpass',100,.7),F('lowpass',1600,.7),g(1.8),sh(1.4,.05),F('peaking',160,.9,2),F('peaking',700,1,-2),F('peaking',1800,1,-5),F('lowpass',2100,.6),F('lowpass',3200,.7)]:GT==='mellow'?[F('highpass',70,.7),F('peaking',300,.8,2),F('lowpass',1700,.5),g(1.2),sh(.9,0)]:[F('highpass',85,.7),F('peaking',220,.9,3),F('peaking',2600,1,-4),F('lowpass',3000,.6)];
-      out.gain.value=GT==='crunch'?.44:GT==='mellow'?.77:.96;let nd=dist;for(const c of CH)nd=nd.connect(c);nd.connect(out).connect(OUT(ac));
+      out.gain.value=GT==='crunch'?.44:GT==='mellow'?.77:.96;let nd=dist;for(const c of CH)nd=nd.connect(c);nd.connect(out).connect(OUT(ac));dist.end=out;
       try{const n=Math.floor(sr*1.1),ir=ac.createBuffer(2,n,sr);for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);for(let k=0;k<n;k++)d[k]=(Math.random()*2-1)*Math.pow(1-k/n,3.2)}const cv=ac.createConvolver();cv.buffer=ir;const wet=ac.createGain();wet.gain.value=GT==='crunch'?.2:GT==='mellow'?.25:.22;out.connect(cv).connect(wet).connect(OUT(ac))}catch(e){}
       noise=ac.createBuffer(1,sr*.3,sr);const d=noise.getChannelData(0);for(let k=0;k<d.length;k++)d[k]=Math.random()*2-1}return true};
     // one plucked string at frequency f, dur seconds (cached): noise burst through a fractional delay loop with averaging + slow loss
@@ -347,7 +347,7 @@ window.__GP['rhythm']=function(c){
      /* streak fire around the whole picture */
      if(lvl>1){const c0=blue?0x3fb8ff:0xff7a1f,c1=blue?0xd8f6ff:0xffe08a,e=.5+.2*Math.sin(TT*9);for(const X of[0,W])Q.spr('glow',X,H/2,H*.34,H*1.5,0,c0,.55*e+.2,1);Q.spr('glow',W/2,H+10,W*1.2,H*.36,0,c0,.5*e+.2,1);if(!CLF){gF-=dt;if(gF<0){gF=.03;for(let j=0;j<(blue?4:3);j++){const s=Math.random(),X=s<.3?Q.rn(-4,16):s<.6?W-Q.rn(-4,16):Q.rn(0,W),Y=s<.6?Q.rn(H*.1,H):H+6;Q.add({k:'fire',ramp:blue?0:1,x:X,y:Y,vx:(X<W/2?1:-1)*Q.rn(4,24),vy:-Q.rn(70,170),s:Q.rn(26,46)*(blue?1.2:1),s1:6,d:Q.rn(.45,.85),c:blue?(Math.random()<.4?0x8fe0ff:0x2f8bff):0xffffff,a:.9,r:Math.random()*6,vr:Q.rn(-2,2),add:blue?1:0})}}}}
      Q.parts();Q.texts()});
-    const frame=()=>{if(!c.alive()){removeEventListener('keydown',key);if(SG)SG.free();BS.stop();if(hold){hold.stop();hold=null}return}if(A.clientWidth>0&&A.clientHeight>0&&(Math.round(A.clientWidth*dpr)!==cv.width||Math.round(A.clientHeight*dpr)!==cv.height))fit();/* height too: a stale canvas height stretched the picture, so touches and joysticks were off (user) */
+    const frame=()=>{if(!c.alive()){removeEventListener('keydown',key);if(SG)SG.free();BS.stop();for(const n of[BS.o,dist&&dist.end])if(n)try{n.disconnect()}catch(e){}/* the engine is shared: leave nothing in it */;if(hold){hold.stop();hold=null}return}if(A.clientWidth>0&&A.clientHeight>0&&(Math.round(A.clientWidth*dpr)!==cv.width||Math.round(A.clientHeight*dpr)!==cv.height))fit();/* height too: a stale canvas height stretched the picture, so touches and joysticks were off (user) */
      const tn=now();if(!ended)window.__bandT=performance.now()/* a level is playing: index.html keeps quiet */;BS.tick(tn);flTick(tn);const dt=1/60,LY=H-92,lw=FW/4,RR=Math.min(lw*.33,30);if(c.tut&&!ended)c.tut.ev('tick',{notes,tn,W:FW,OX,H,laneOf});
      // forgiving windows measured on screen: perfect if the note is within 0.6 radius of the ring, good while it still mostly overlaps it
      {const pps=LY/TRAVEL;PERF=RR*.6/pps;GOOD=RR*1.7/pps}

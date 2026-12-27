@@ -4,7 +4,7 @@
    Respawn keeps the weapon, falls from above to the bottom floor (steer, no shooting), 0.5 s shield after landing.
    Pickups: speed banana, shield 5 s. Sun: 3 maps (gravity flip, portals, ice), 8 weapons, bigger map.
    Controls (user): left joystick moves like tag, right joystick = weapon. Numbers, looks of details and bots are mine. */
-(()=>{const __K=window.__KX;const {state,SFX,FX,sec,PLAYERS,shade,shuffle,pinfo}=__K;const rotImg=window.MINI?MINI.rot:window.rotImg;/* small monkeys are simple (games/mini.js) */
+(()=>{const __K=window.__KX;const {state,SFX,FX,sec,PLAYERS,shade,shuffle,pinfo,sac,STG}=__K;const rotImg=window.MINI?MINI.rot:window.rotImg;/* small monkeys are simple (games/mini.js) */
 window.__GP['drill']=function(c){
  const A=c.arena,SUN=!!c.sun,rnd=(a,b)=>a+Math.random()*(b-a),PI=Math.PI;
  /* LIVE (user 2026-12-16: in a party everyone must play the SAME game). Each phone runs its own monkey, the host runs the bots and the pickups.
@@ -125,9 +125,9 @@ window.__GP['drill']=function(c){
  /* the same random spread on every phone */const seeded=(sd,fn)=>{const m0=Math.random;let q=sd>>>0;Math.random=()=>{q=q+0x6D2B79F5|0;let t=Math.imul(q^q>>>15,1|q);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};try{return fn()}finally{Math.random=m0}};
  const fire=(e,a,ch)=>{const sd=Math.floor(Math.random()*1e9),x0=e.x,h0=e.h,rf0=e.rf>0?1:0,lv0=e.lv,ok=LV&&own(e)?seeded(sd,()=>fire0(e,a,ch)):fire0(e,a,ch);if(ok&&LV&&own(e))LV.msg('f',{sd,s:gs(e.pi),a:+a.toFixed(3),ch:ch?+(+ch).toFixed(2):0,x:Math.round(x0),h:Math.round(h0),lv:lv0,rf:rf0});return ok};
  const fireNet=(d,ago)=>{const e=P[LV.loc(d.s)];if(!e||own(e))return;const px=e.x,ph0=e.h,pv=e.vx,b0=e.boom,nb=BX.length,old=shots.splice(0);e.nd=Math.min(.2,ago);e.x=d.x;e.h=d.h;e.lv=d.lv|0;const sv=[e.cd,e.rl,e.ammo,e.dead,e.fall,e.rf];e.cd=0;e.rl=0;e.ammo=9;e.dead=0;e.fall=false;e.rf=d.rf?Math.max(e.rf||0,.2):0;const ph=phase;phase='play';try{seeded(d.sd|0,()=>fire0(e,d.a,d.ch));/* user 2026-12-22: it was fired a moment ago, bring it to the present */for(let q=Math.min(20,Math.round(ago*60));q>0;q--){flyShots(1/60);if(e.boom&&e.boom!==b0&&bStep(e,e.boom,1/60))e.boom=null;for(let i=BX.length-1;i>=nb;i--)if(bStep(BX[i].o,BX[i],1/60))BX.splice(i,1)}}finally{shots.unshift(...old);e.nd=null;e.x=px;e.h=ph0;e.vx=pv;phase=ph;e.dead=sv[3];e.fall=sv[4];e.ammo=sv[2]}};
- const gunS=k=>{try{const ac=window.__AC||(window.__AC=new (window.AudioContext||window.webkitAudioContext)());if(state.muted||state.sfxOff)return;const t0=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();
+ const gunS=k=>{try{const ac=sac(),V=STG().sm?0:STG().sv/100;if(!ac||!V)return;const t0=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();
    const f={pst:520,shot:180,snp:900,lnch:140,clus:640,sling:300,boom:400,mall:700}[k]||400,d={pst:.09,shot:.22,snp:.18,lnch:.3,clus:.05,sling:.12}[k]||.1;
-   o.type=k==='shot'||k==='lnch'?'sawtooth':'square';o.frequency.setValueAtTime(f,t0);o.frequency.exponentialRampToValueAtTime(f*.35,t0+d);g.gain.setValueAtTime(.07,t0);g.gain.exponentialRampToValueAtTime(.001,t0+d);o.connect(g).connect(ac.destination);o.start(t0);o.stop(t0+d+.02)}catch(_){}};
+   o.type=k==='shot'||k==='lnch'?'sawtooth':'square';o.frequency.setValueAtTime(f,t0);o.frequency.exponentialRampToValueAtTime(f*.35,t0+d);g.gain.setValueAtTime(.07*V,t0);g.gain.exponentialRampToValueAtTime(.001,t0+d);o.connect(g).connect(ac.destination);o.start(t0);o.stop(t0+d+.02)}catch(_){}};
  const immune=t=>t.dead>0||t.fall||t.sh>0||t.spawnSh>0;
  const knock=(t,by,dx,dy,kb,word)=>{if(LV&&!own(t)){for(let i=0;i<4;i++)fx.push({x:t.x,h:t.h+28,vx:rnd(-120,120),vh:rnd(-40,150),life:.3,c:'#ffd23f'});return}if(immune(t)){if(t.sh>0||t.spawnSh>0)fx.push({ring:1,x:t.x,h:t.h+28,life:.3});return}
   const L=Math.hypot(dx,dy)||1;dx/=L;dy/=L;const m=KBM/Math.sqrt(gm());t.vx+=dx*kb*m;t.vh=Math.max(t.vh,0)+Math.max(dy*kb,kb*.32)*m;t.on=null;t.kb=Math.min(1.1,.35+kb/1400);t.last={by,t:T};if(kb>420)window.SHM&&SHM('drill',t.pi,0.08,()=>!t.dead&&[SX(t.x),SY(t.h+38),105*S,t.face,24],SG);
