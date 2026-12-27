@@ -74,16 +74,18 @@ function make(o){
 
  let prog,prog0,SP={},PR={},vao,vbo,ibo,atT,lmT,lmF,lw=0,lh=0,cw=0,ch=0,AW=0,AH=0,gen=0;const MAXQ=3200,ST=24,buf=new ArrayBuffer(MAXQ*4*ST),F=new Float32Array(buf),U=new Uint8Array(buf);let nq=0,bat=[],cur=null;
  /* one 2048 picture sheet: the small sprites above, and every picture a game asks for (monkeys, ships, weapons, texts) */
- let PC=new Map(),ax=2,ay=0,ash=0,full=false;
+ let fno=0,PC=new Map(),ax=2,ay=0,ash=0,full=false;
  const sheet=()=>{gl.bindTexture(gl.TEXTURE_2D,atT);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,AT,AT,0,gl.RGBA,gl.UNSIGNED_BYTE,null);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,B0.c);PC.clear();ax=2;ay=Math.max(B0.h,640)+4;ash=0;full=false};
  const room=(w,h)=>{if(ax+w+2>AT){ax=2;ay+=ash+3;ash=0}if(ay+h+2>AT){full=true;return null}const r=[ax,ay];ax+=w+3;ash=Math.max(ash,h);return r};
  const upl=(c,at)=>{gl.bindTexture(gl.TEXTURE_2D,atT);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);gl.texSubImage2D(gl.TEXTURE_2D,0,at[0],at[1],gl.RGBA,gl.UNSIGNED_BYTE,c)};
+ /* the sheet is full: the picture not used for the longest time (never one of this frame) gives its place, if the new one fits */
+ const spare=(w,h)=>{let b=null,bk,bq=0;for(const [k,c] of PC){if(c.f>=fno||c.sw<w||c.sh<h)continue;/* a place of about its own size first */const q=c.sw*c.sh>w*h*2.2?1:0;if(!b||q<bq||q===bq&&c.f<b.f){b=c;bk=k;bq=q}}if(!b)return null;PC.delete(bk);b.dead=1;return b};
  /* pic: a w x h picture painted by fn(ctx) with 0,0 at px,py, kept in the sheet. res = pixels for each unit; ttl = paint again after so many seconds */
- G.pic=(key,w,h,px,py,res,fn,ttl)=>{let c=PC.get(key);if(c&&!(ttl&&G.t-c.t>ttl))return c;const pw=Math.max(1,Math.ceil(w*res)),ph=Math.max(1,Math.ceil(h*res));let at=c&&c.at;if(!at){at=room(pw,ph);if(!at)return C.none||(C.none={...C.px,w,h,px,py})}
-  const cc=cvs(pw,ph),x=cc.getContext('2d');x.imageSmoothingQuality='high';x.scale(pw/w,ph/h);x.translate(px,py);fn(x);upl(cc,at);c={u:at[0]/AT,v:at[1]/AT,U:(at[0]+pw)/AT,V:(at[1]+ph)/AT,w,h,px,py,at,t:G.t};PC.set(key,c);return c};
+ G.pic=(key,w,h,px,py,res,fn,ttl)=>{let c=PC.get(key);if(c&&!(ttl&&G.t-c.t>ttl)){c.f=fno;return c}const pw=Math.max(1,Math.ceil(w*res)),ph=Math.max(1,Math.ceil(h*res));let at=c&&c.at,sw=c?c.sw:pw,sh=c?c.sh:ph;if(!at){const wf=full;at=room(pw,ph);if(!at){const o=spare(pw,ph);if(o){at=o.at;sw=o.sw;sh=o.sh;full=wf}/* no place at all: nothing is drawn for one frame (the corner of the sheet is empty), never a white rectangle */else return{u:.5/AT,v:.5/AT,U:.5/AT,V:.5/AT,w,h,px,py,dead:1}}}
+  const cc=cvs(sw,sh),x=cc.getContext('2d');x.imageSmoothingQuality='high';x.scale(pw/w,ph/h);x.translate(px,py);fn(x);upl(cc,at);c={u:at[0]/AT,v:at[1]/AT,U:(at[0]+pw)/AT,V:(at[1]+ph)/AT,w,h,px,py,at,sw,sh,f:fno,t:G.t};PC.set(key,c);return c};
  const last=[];
  /* a turned monkey picture (rotImg gives 104 x 162 units, feet at the bottom); K = size of one unit on the screen */
- G.monkey=(im,i,K)=>{if(!im)return last[i]||null;const r=Math.min(im.width/104,Math.max(.4,K*G.D*1.1));return last[i]=G.pic(im,104,162,52,162,r,x=>x.drawImage(im,-52,-162,104,162))};
+ G.monkey=(im,i,K)=>{if(!im)return last[i]&&!last[i].dead?last[i]:null;const r=Math.min(im.width/104,Math.max(.4,K*G.D*1.1));return last[i]=G.pic(im,104,162,52,162,r,x=>x.drawImage(im,-52,-162,104,162))};
  const init=()=>{prog=mk(VS,FS);prog0=mk(VS,FS0);SP={};PR={};for(const k in o.progs||{})PR[k]=mk(VS,HEAD+o.progs[k]);
   vao=gl.createVertexArray();gl.bindVertexArray(vao);vbo=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vbo);gl.bufferData(gl.ARRAY_BUFFER,buf.byteLength,gl.DYNAMIC_DRAW);
   gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,ST,0);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,2,gl.FLOAT,false,ST,8);gl.enableVertexAttribArray(2);gl.vertexAttribPointer(2,4,gl.UNSIGNED_BYTE,true,ST,16);gl.enableVertexAttribArray(3);gl.vertexAttribPointer(3,4,gl.UNSIGNED_BYTE,true,ST,20);
@@ -137,7 +139,7 @@ function make(o){
  G.quad=quad;G.spr=spr;G.line=line;
  G.area=(name,x,y,w,h,u={},blend)=>{flush();useT(u.t||atT,{p:name,r:[x,y,w,h],u,blend});quadR(FULL,x,y,x+w,y,x+w,y+h,x,y+h,0xffffff,1);useT(atT)};
  /* back: a costly shader for the whole screen, drawn small (sc) and only every few frames, then stretched: saves battery */
- const LB={};let fno=0,pre=[];G.small=(name,u,sc=.5,every=3)=>{const w=Math.max(8,Math.round(cw*sc)),h=Math.max(8,Math.round(ch*sc));let b=LB[name];const nw=!b||b.gen!==gen||b.w!==w||b.h!==h;if(nw){if(b&&b.gen===gen){gl.deleteTexture(b.t);gl.deleteFramebuffer(b.f)}b=LB[name]={gen,w,h,t:tex(null,w,h),f:gl.createFramebuffer()};gl.bindFramebuffer(gl.FRAMEBUFFER,b.f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,b.t,0);gl.bindFramebuffer(gl.FRAMEBUFFER,null)}
+ const LB={};let pre=[];G.small=(name,u,sc=.5,every=3)=>{const w=Math.max(8,Math.round(cw*sc)),h=Math.max(8,Math.round(ch*sc));let b=LB[name];const nw=!b||b.gen!==gen||b.w!==w||b.h!==h;if(nw){if(b&&b.gen===gen){gl.deleteTexture(b.t);gl.deleteFramebuffer(b.f)}b=LB[name]={gen,w,h,t:tex(null,w,h),f:gl.createFramebuffer()};gl.bindFramebuffer(gl.FRAMEBUFFER,b.f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,b.t,0);gl.bindFramebuffer(gl.FRAMEBUFFER,null)}
   if(nw||fno%every===0){const e={t:atT,s:nq,n:0,b,ex:{p:name,r:[0,0,AW,AH],u}};cur=e;quadR(FULL,0,0,AW,0,AW,AH,0,AH,0xffffff,1);pre.push(e);cur=null}return b.t};const FLIP={u:0,v:1,U:1,V:0};
  G.back=(name,u,sc,every)=>quad(FLIP,0,0,AW,0,AW,AH,0,AH,0xffffff,1,0,0,0,null,G.small(name,u,sc,every));
  /* once: a big picture (painted by fn) goes one time through the shader name and is kept; the result is upside down (read it at 1.-y). r = its place in game units */
@@ -145,7 +147,7 @@ function make(o){
   b=ON[name]={v:ver,gen,w:c.width,h:c.height,t:tex(null,c.width,c.height),f:gl.createFramebuffer()};gl.bindFramebuffer(gl.FRAMEBUFFER,b.f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,b.t,0);gl.bindFramebuffer(gl.FRAMEBUFFER,null);
   const e={t,s:nq,n:0,b,del:'@'+name,ex:{p:name,r,u:{}}},w=[ma,mb,mx,my];cur=e;G.ui();quadR(FULL,0,0,AW,0,AW,AH,0,AH,0xffffff,1);[ma,mb,mx,my]=w;pre.push(e);cur=null;return b.t};
  G.picture=(t,x,y,w,h,lit=0,a=1,col=0xffffff)=>quad(FULL,x,y,x+w,y,x+w,y+h,x,y+h,col,a,0,lit,0,null,t);
- G.label=(s,x,y,sz,col,sw=3,sc=1,a=1,rtl)=>{const key='T'+s+'|'+sz+'|'+col+'|'+sw;let t=PC.get(key);if(!t){const f=`700 ${sz}px GalG,GalSans,sans-serif`,m=cvs(4,4).getContext('2d');m.font=f;const w=Math.ceil(m.measureText(String(s)).width+sw*2+4),h=Math.ceil(sz*1.5+sw);t=G.pic(key,w,h,w/2,h/2,Math.max(1.5,W0.S*G.D*1.05),q=>{q.font=f;q.textAlign='center';q.textBaseline='middle';q.direction=rtl===0?'ltr':'inherit';q.lineJoin='round';if(sw){q.lineWidth=sw;q.strokeStyle='#0b0826';q.strokeText(s,0,0)}q.fillStyle=col;q.fillText(s,0,0)})}G.put(t,x,y,sc,sc,0,a);return t.w};
+ G.label=(s,x,y,sz,col,sw=3,sc=1,a=1,rtl)=>{const key='T'+s+'|'+sz+'|'+col+'|'+sw;let t=PC.get(key);if(t)t.f=fno;else{const f=`700 ${sz}px GalG,GalSans,sans-serif`,m=cvs(4,4).getContext('2d');m.font=f;const w=Math.ceil(m.measureText(String(s)).width+sw*2+4),h=Math.ceil(sz*1.5+sw);t=G.pic(key,w,h,w/2,h/2,Math.max(1.5,W0.S*G.D*1.05),q=>{q.font=f;q.textAlign='center';q.textBaseline='middle';q.direction=rtl===0?'ltr':'inherit';q.lineJoin='round';if(sw){q.lineWidth=sw;q.strokeStyle='#0b0826';q.strokeText(s,0,0)}q.fillStyle=col;q.fillText(s,0,0)})}G.put(t,x,y,sc,sc,0,a);return t.w};
 
  /* ---------- lights, particles ---------- */
  let PT=[],LI=[],LN=[],FT=[];
