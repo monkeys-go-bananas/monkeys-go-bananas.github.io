@@ -292,7 +292,7 @@ c=mix(c,vec3(1.,.97,.86),smoothstep(.052,.046,d)*.95);o=vec4(min(c,1.),1.);}`;
       // sleeping keeps the idle tower steady; wake everything while anything moves so unsupported bricks fall
       if(W.bricks.some(b=>!b.broken&&!b.isSleeping&&b.speed>.4)||(stone&&stone.speed>.4))for(const b of W.bricks)if(!b.broken)Sleeping.set(b,false)}
      if(mode==='fly'&&!ended&&!VW){flyT+=dt;if(scOn&&flyT>2.4)scEnd();status();settle()}
-     if(mode==='aim'&&armed&&!ended&&!VW){tLeft-=dt;if(tLeft<=0)timeUp()}{const sh=mode==='aim'&&armed&&!ended;tEl.style.display=sh?'':'none';if(sh){const n=Math.ceil(tLeft);if(tEl._n!==n){tEl._n=n;tEl.textContent='⏱ '+n;tEl.classList.toggle('lo',n<=4)}}}prCheck();if(PR)PR.t+=dt;
+     if(mode==='aim'&&armed&&!ended&&!VW){tLeft-=dt;if(tLeft<=0)timeUp()}{const sh=mode==='aim'&&armed&&!ended;tEl.style.display=sh?'':'none';if(sh){const n=Math.ceil(tLeft);if(tEl._n!==n){tEl._n=n;setT(tEl,'⏱ '+n);tEl.classList.toggle('lo',n<=4)}}}prCheck();if(PR)PR.t+=dt;
      for(const bo of booms)bo.t+=dt;for(const sh of shards){sh.t+=dt;sh.vy+=G*60*dt;sh.x+=sh.vx*60*dt;sh.y+=sh.vy*60*dt;sh.a+=dt*8}shake=Math.max(0,shake-dt);
      draw();if(shake>0){const m=shake*14;cv.style.transform=`translate(${(Math.random()-.5)*m}px,${(Math.random()-.5)*m}px)`}else if(cv.style.transform)cv.style.transform='';requestAnimationFrame(frame)};
     for(let i=0;i<30;i++)Engine.update(W.engine,1000/60);armed=true;pickUI();newWind();

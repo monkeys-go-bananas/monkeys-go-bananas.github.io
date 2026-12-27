@@ -289,7 +289,7 @@ window.__GP['dash']=function(c){
         if(top){x.fillStyle=P[4];x.fillRect(a+3*S,yy+3*S,Math.max(0,e-a-6*S),2.5*S)}else if(hs(sd+j*5+r)<.4){x.beginPath();x.moveTo(a+(e-a)*.3,yy+rh*.45);x.lineTo(a+(e-a)*.6,yy+rh*.55);x.stroke()}}xx+=w;j++}}
      x.restore()};
     /* picture cache (user 2026-12-15: the wind map stuttered on a phone): a slab or grass top is drawn once at this zoom, then copied every frame */
-    const PCH=new Map();let pchS=0;addEventListener('picslost',function f(){if(!c.alive())return removeEventListener('picslost',f);PCH.clear()});
+    const PCH=new Map();let pchS=0;picsOn(c.alive,()=>{PCH.clear()},()=>{for(const q of PCH.values())q.width=0;PCH.clear()});
     const cached=(key,w,h,pad,draw)=>{if(pchS!==S*dpr){PCH.clear();pchS=S*dpr}let c2=PCH.get(key);if(!c2){if(PCH.size>260)PCH.clear();c2=document.createElement('canvas');c2.width=Math.max(1,Math.ceil((w+pad*2)*dpr));c2.height=Math.max(1,Math.ceil((h+pad*2)*dpr));const g=c2.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);draw(g,pad);PCH.set(key,c2)}return c2};
     const slabs=(bx,by,bw,bh,P,sd)=>{if(bw>2600||bh>1200||gBk){slabsRaw(x,bx,by,bw,bh,P,sd);return}const pd=8*S,c2=cached('s'+bw.toFixed(1)+'_'+bh.toFixed(1)+'_'+sd+'_'+P.join(''),bw,bh,pd,(g,o)=>slabsRaw(g,o,o,bw,bh,P,sd));x.drawImage(c2,bx-pd,by-pd,c2.width/dpr,c2.height/dpr)};
     const grassT=(bx,by,bw)=>{if(bw>2600||gBk){grassTRaw(x,bx,by,bw);return}const pd=16*S,c2=cached('g'+bw.toFixed(1),bw,0,pd,(g,o)=>grassTRaw(g,o,o,bw));x.drawImage(c2,bx-pd,by-pd,c2.width/dpr,c2.height/dpr)};

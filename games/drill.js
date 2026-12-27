@@ -329,7 +329,7 @@ const wPaint=(x,k,u)=>{const OL='#2a170a';x.save();x.scale(u,u);x.lineJoin='roun
   const mg=x.createLinearGradient(0,SY(-60),0,SY(-300));mg.addColorStop(0,'rgba(255,255,255,0)');mg.addColorStop(1,ICE?'rgba(230,245,255,.75)':'rgba(220,245,255,.6)');x.fillStyle=mg;x.fillRect(0,SY(-60),W,H)};
  /* phone battery (user 2026-12-16): the map that never moves (platforms, ladders, side cliffs, mist) and the far cliffs
     are painted once into two pictures and only copied each frame. Rebuilt when the screen size or the gravity look changes. */
- let CM=0,FB=0,CK='',FCv=null,WCv=null,FCW=0,FCH=0,WCW=0,WCH=0;addEventListener('picslost',function f(){if(!c.alive())return removeEventListener('picslost',f);CK=''});const WX0=-KOX-320,WH1=FH*NF+300,WH0=-360;
+ let CM=0,FB=0,CK='',FCv=null,WCv=null,FCW=0,FCH=0,WCW=0,WCH=0;picsOn(c.alive,()=>{CK=''},()=>{for(const q of[FCv,WCv])if(q)q.width=0;FCv=WCv=null;CK=''});const WX0=-KOX-320,WH1=FH*NF+300,WH0=-360;
  const mkCv=(w,h)=>{const c2=document.createElement('canvas');c2.width=Math.max(1,Math.ceil(w));c2.height=Math.max(1,Math.ceil(h));return c2};
  const cacheUp=()=>{if(window.__drillNoCache){CM=0;return}const key=MK+gi+'|'+W+'x'+H+'@'+S;if(key===CK){CM=3;return}CK=key;const sv=[camX,camH,W,H];
   WCW=(WW+KOX+320-WX0)*S;WCH=(WH1-WH0)*S;const mt=SG&&SG.ok?SG.maxT():1e5,wcd=Math.min(dpr,Math.sqrt(12e6/(WCW*WCH)),mt/WCW,mt/WCH);WCv=mkCv(WCW*wcd,WCH*wcd);x=WCv.getContext('2d');x.setTransform(wcd,0,0,wcd,0,0);

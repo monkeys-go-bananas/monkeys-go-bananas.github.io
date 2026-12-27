@@ -91,7 +91,7 @@ function make(o){
   for(const a of[73,95])st(`M${a-5} 25l10 9M${a+5} 25l-10 9`,4,D);st('M73 45q5-5 11 0t11 0',3.500,D);x.fillStyle='#8a8a8a';x.strokeStyle=D;x.lineWidth=2.500;x.beginPath();x.moveTo(86,46);x.quadraticCurveTo(84,60,91,60);x.quadraticCurveTo(98,59,94,46);x.fill();x.stroke()});
  const gunPad=6;for(const k in WSV){const q=WSV[k];cell('w_'+k,q.w*3+gunPad*2,(q.h||24)*3+gunPad*2)}
  let gunsLeft=new Set(Object.keys(WSV)),atDirty=false;
- addEventListener('picslost',function f(){if(dead)return removeEventListener('picslost',f);ax.setTransform(1,0,0,1,0,0);ax.clearRect(0,0,AT,AT);for(const[k,fn]of CL)cellP(k,fn);gunsLeft=new Set(Object.keys(WSV));gunsIn();atDirty=true});
+ picsOn(()=>!dead,()=>{picsHeal(cv,()=>!dead,()=>api.ok);ax.setTransform(1,0,0,1,0,0);ax.clearRect(0,0,AT,AT);for(const[k,fn]of CL)cellP(k,fn);gunsLeft=new Set(Object.keys(WSV));gunsIn();atDirty=true},()=>{ax.canvas.width=ax.canvas.height=0;mkCv.width=mkCv.height=0;mkMap.clear()});
  const gunsIn=()=>{for(const k of gunsLeft){const im=WIM[k];if(!im||!im.complete||!im.naturalWidth)continue;const c=C['w_'+k];ax.drawImage(im,c.x+gunPad,c.y+gunPad,c.w-gunPad*2,c.h-gunPad*2);gunsLeft.delete(k);atDirty=true}};gunsIn();
 
  /* ---------- the arena, painted once: ground (with soft shadows) and the standing things ---------- */
@@ -348,13 +348,13 @@ function make(o){
     if(b.kind===2){const w=new Float32Array(12);WV.forEach((q,i)=>{const k=q.t/q.d;w.set([q.x*s.S+s.OX+shx,q.y*s.S+s.OY+shy,q.r*2.6*(1-(1-k)*(1-k))*s.S,(1-k)*9],i*4)});gl.uniform4fv(pr.u.uW,w);gl.uniform2f(pr.u.uQ,s.AW,s.AH);gl.uniform2f(pr.u.uH,SUN?.42:0,tt)}
     if(b.kind===3)gl.uniform1f(pr.u.uTm,tt)}
    if(b.kind===2){gl.disable(gl.BLEND);gl.uniform2f(pr.u.uH2_,b.ex.h[0],b.ex.h[1])}else gl.enable(gl.BLEND);if(b.kind===3)gl.uniform4f(pr.u.uR,b.ex.r[0],b.ex.r[1],b.ex.r[2],b.ex.r[3]);
-   gl.bindTexture(gl.TEXTURE_2D,b.t);gl.drawElements(gl.TRIANGLES,b.n*6,gl.UNSIGNED_SHORT,b.s*12);calls++}};all();if(api.shot){const q=api.shot;api.shot=null;pr=null;scr=false;GSNAP(gl,q,s.AW,s.AH,to=>{shotTo=to;all();shotTo=null})}
+   gl.bindTexture(gl.TEXTURE_2D,b.t);gl.drawElements(gl.TRIANGLES,b.n*6,gl.UNSIGNED_SHORT,b.s*12);calls++}};all();if(api.shot){const q=api.shot;api.shot=null;GSNAP(gl,q,s.AW,s.AH)}
   if(fno%120===0)for(const [k,t] of TX)if(fno-t.f>300){gl.deleteTexture(t.t);TX.delete(k)}
   api.stat={n:api.stat.n+1,ms:api.stat.ms+performance.now()-now,quads:nq,calls}};
 
  g.addEventListener('webglcontextlost',e=>{e.preventDefault();if(!dead){stop('lost');window.picsLost&&picsLost()}});
  g.addEventListener('webglcontextrestored',()=>{if(dead)return;try{window.picsLost&&picsLost();init();lt=0;api.ok=true;api.why='';g.style.display='';cv.style.opacity='0'}catch(e){stop('error')}});
- let dead=false;api.free=()=>{if(dead)return;dead=true;api.ok=false;const x=gl.getExtension('WEBGL_lose_context');if(x)x.loseContext()};
+ let dead=false;api.free=()=>{if(dead)return;dead=true;api.ok=false;const x=gl.getExtension('WEBGL_lose_context');if(x)x.loseContext();g.width=g.height=1;window.picsEnd&&picsEnd()};
  try{init()}catch(e){console.error(e);return null}
  A.insertBefore(g,cv);cv.style.opacity='0';api.fx=fx;api.canvas=g;api.gl=gl;
  api.draw=s=>{try{draw(s)}catch(e){console.error(e);stop('error')}};if(window.SHT)SHT(api);return api}
