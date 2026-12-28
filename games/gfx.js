@@ -72,7 +72,7 @@ const RAMP=[[255,244,215],[255,186,84],[255,118,30],[190,52,18],[70,34,26]],ramp
 function make(o){
  const {A,cv}=o,g=document.createElement('canvas');g.className='shgl';g.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none';
  let gl=null;try{gl=g.getContext('webgl2',{alpha:false,antialias:false,depth:false,stencil:false,preserveDrawingBuffer:!!window.__shKeep})}catch(e){}
- if(!gl)return null;
+ if(!gl)return null;const kill=window.GLK?GLK(gl,g):()=>{};
  if(!baseOk())picsLost();const B0=base(),C=B0.C,calm=()=>!!(o.calm&&o.calm()),G={ok:true,why:'',q:GQ.start(gl),stat:{n:0,ms:0,quads:0,calls:0},amb:o.amb||[.5,.5,.5],C,rn,hx,t:0,D:1,calm};
  const stop=why=>{G.ok=false;G.why=why;g.style.display='none'};
  const mk=(vs,fs)=>{const p=gl.createProgram();for(const [t,s] of[[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){const h=gl.createShader(t);gl.shaderSource(h,s);gl.compileShader(h);gl.attachShader(p,h)}gl.linkProgram(p);
@@ -109,7 +109,7 @@ function make(o){
   const ix=new Uint16Array(MAXQ*6);for(let i=0;i<MAXQ;i++)ix.set([i*4,i*4+1,i*4+2,i*4,i*4+2,i*4+3],i*6);ibo=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ibo);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,ix,gl.STATIC_DRAW);
   atT=tex(null,AT,AT);sheet();last.length=0;lmT=null;lmF=gl.createFramebuffer();cw=0;gen++;gl.disable(gl.DEPTH_TEST);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);warm()};
  /* big pictures (a painted arena): G.big(name,version,()=>canvas) uploads again only when the version changes */
- const BG={};G.big=(k,ver,fn)=>{ver=gen+'|'+ver;let b=BG[k];if(!b||b.v!==ver){if(b&&b.gen===gen)gl.deleteTexture(b.t);const c=fn();b=BG[k]={v:ver,gen,t:tex(c)};if(c.once)c.width=c.height=0}return b.t};
+ const BG={};G.big=(k,ver,fn)=>{ver=gen+'|'+ver;let b=BG[k];if(!b||b.v!==ver){if(b&&b.gen===gen)gl.deleteTexture(b.t);const c=fn();b=BG[k]={v:ver,gen,t:tex(c)};if(!c.keep)c.width=c.height=0}return b.t};
  G.maxT=()=>Math.min(4096,gl.getParameter(gl.MAX_TEXTURE_SIZE)||4096);
  let szW=0,szH=0;const size=()=>{const cap=GQ.cap(G.q),d=Math.min(cap,devicePixelRatio||1),w=Math.round(AW*d),h=Math.round(AH*d);if(w===cw&&h===ch)return;const less=cw&&AW===szW&&AH===szH&&d<G.D;szW=AW;szH=AH;cw=g.width=w;ch=g.height=h;G.D=d;if(less)return;sheet();last.length=0;
   if(lmT)gl.deleteTexture(lmT);lw=Math.max(8,Math.round(AW/6));lh=Math.max(8,Math.round(AH/6));lmT=tex(null,lw,lh);gl.bindFramebuffer(gl.FRAMEBUFFER,lmF);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,lmT,0);gl.bindFramebuffer(gl.FRAMEBUFFER,null)};
@@ -160,8 +160,8 @@ function make(o){
   if(nw||fno%every===0){const e={t:atT,s:nq,n:0,b,ex:{p:name,r:[0,0,AW,AH],u}};cur=e;quadR(FULL,0,0,AW,0,AW,AH,0,AH,0xffffff,1);pre.push(e);cur=null}return b.t};const FLIP={u:0,v:1,U:1,V:0};
  G.back=(name,u,sc,every)=>quad(FLIP,0,0,AW,0,AW,AH,0,AH,0xffffff,1,0,0,0,null,G.small(name,u,sc,every));
  /* once: a big picture (painted by fn) goes one time through the shader name and is kept; the result is upside down (read it at 1.-y). r = its place in game units */
- const ON={};G.once=(name,ver,fn,r)=>{ver=gen+'|'+ver;let b=ON[name];if(b&&b.v===ver)return b.t;if(b&&b.gen===gen){gl.deleteTexture(b.t);gl.deleteFramebuffer(b.f)}flush();const c=fn(),t=G.big('@'+name,ver,()=>c);
-  b=ON[name]={v:ver,gen,w:c.width,h:c.height,t:tex(null,c.width,c.height),f:gl.createFramebuffer()};gl.bindFramebuffer(gl.FRAMEBUFFER,b.f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,b.t,0);gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+ const ON={};G.once=(name,ver,fn,r)=>{ver=gen+'|'+ver;let b=ON[name];if(b&&b.v===ver)return b.t;if(b&&b.gen===gen){gl.deleteTexture(b.t);gl.deleteFramebuffer(b.f)}flush();const c=fn(),cW=c.width,cH=c.height,t=G.big('@'+name,ver,()=>c);
+  b=ON[name]={v:ver,gen,w:cW,h:cH,t:tex(null,cW,cH),f:gl.createFramebuffer()};gl.bindFramebuffer(gl.FRAMEBUFFER,b.f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,b.t,0);gl.bindFramebuffer(gl.FRAMEBUFFER,null);
   const e={t,s:nq,n:0,b,del:'@'+name,ex:{p:name,r,u:{}}},w=[ma,mb,mx,my];cur=e;G.ui();quadR(FULL,0,0,AW,0,AW,AH,0,AH,0xffffff,1);[ma,mb,mx,my]=w;pre.push(e);cur=null;return b.t};
  G.picture=(t,x,y,w,h,lit=0,a=1,col=0xffffff)=>quad(FULL,x,y,x+w,y,x+w,y+h,x,y+h,col,a,0,lit,0,null,t);
  G.label=(s,x,y,sz,col,sw=3,sc=1,a=1,rtl)=>{const key='T'+s+'|'+sz+'|'+col+'|'+sw;let t=PC.get(key);if(t)t.f=fno;else{const f=`700 ${sz}px GalG,GalSans,sans-serif`,m=cvs(4,4).getContext('2d');m.font=f;const w=Math.ceil(m.measureText(String(s)).width+sw*2+4),h=Math.ceil(sz*1.5+sw);t=G.pic(key,w,h,w/2,h/2,Math.max(1.5,W0.S*G.D*1.05),q=>{q.font=f;q.textAlign='center';q.textBaseline='middle';q.direction=rtl===0?'ltr':'inherit';q.lineJoin='round';if(sw){q.lineWidth=sw;q.strokeStyle='#0b0826';q.strokeText(s,0,0)}q.fillStyle=col;q.fillText(s,0,0)})}G.put(t,x,y,sc,sc,0,a);return t.w};
@@ -227,7 +227,7 @@ function make(o){
   G.stat={n:G.stat.n+1,ms:G.stat.ms+performance.now()-t0,quads:nq,calls,pt:PT.length}};
  /* run(w,h,fn): one whole frame; an error in the drawing goes back to the 2D drawing instead of stopping the game */
  G.run=(w,h,fn)=>{try{const dt=G.begin(w,h);if(!dt)return false;fn(dt);G.end();return G.ok}catch(e){console.error(e);stop('error');return false}};
- let dead=false;G.free=()=>{if(dead)return;dead=true;G.ok=false;if(!G.why)G.why='free';sigKeep();const x=gl.getExtension('WEBGL_lose_context');if(x)x.loseContext();/* the memory goes back at once, not when the phone gets round to it */PC.clear();for(const k in BG)delete BG[k];last.length=0;g.width=g.height=1;picsEnd()};
+ let dead=false;G.free=()=>{if(dead)return;dead=true;G.ok=false;if(!G.why)G.why='free';sigKeep();kill();const x=gl.getExtension('WEBGL_lose_context');if(x)x.loseContext();/* the memory goes back at once, not when the phone gets round to it */PC.clear();for(const k in BG)delete BG[k];last.length=0;g.width=g.height=1;setTimeout(()=>{try{if(!cv.isConnected)cv.width=cv.height=0}catch(e){}},1500);picsEnd()};
  g.addEventListener('webglcontextlost',e=>{e.preventDefault();if(!dead){stop('lost');picsLost()}});
  g.addEventListener('webglcontextrestored',()=>{if(dead)return;try{picsLost();init();lt=0;G.ok=true;G.why='';g.style.display=''}catch(e){stop('error')}});
  try{init()}catch(e){console.error(e);return null}

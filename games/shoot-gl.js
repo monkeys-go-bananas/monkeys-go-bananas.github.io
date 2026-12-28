@@ -38,7 +38,7 @@ function make(o){
  const {A,cv,W,H,B,GM,P,WP,WSV,WIM,GL:GLEN,IT,GR,GRR,SUN,PR,me}=o;
  const g=document.createElement('canvas');g.className='shgl';g.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none';
  let gl=null;try{gl=g.getContext('webgl2',{alpha:false,antialias:false,depth:false,stencil:false,preserveDrawingBuffer:!!window.__shKeep})}catch(e){}
- if(!gl)return null;
+ if(!gl)return null;const kill=window.GLK?GLK(gl,g):()=>{};
  const api={ok:true,why:'',q:GQ.start(gl),stat:{n:0,ms:0,quads:0,calls:0}};
  const stop=why=>{api.ok=false;api.why=why;g.style.display='none';cv.style.opacity=''};
  const mk=(vs,fs)=>{const p=gl.createProgram();for(const [t,s] of[[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){const h=gl.createShader(t);gl.shaderSource(h,s);gl.compileShader(h);gl.attachShader(p,h)}gl.linkProgram(p);
@@ -145,7 +145,7 @@ function make(o){
   /* every program is used once on nothing, so none is made ready in the middle of the game */gl.bindTexture(gl.TEXTURE_2D,atT);gl.viewport(0,0,1,1);for(const p of[prog,gprog,wprog]){gl.useProgram(p.p);if(p.u.uQ)gl.uniform2f(p.u.uQ,1,1);for(const b of[0,1]){if(b)gl.enable(gl.BLEND);else gl.disable(gl.BLEND);gl.drawElements(gl.TRIANGLES,6,gl.UNSIGNED_SHORT,0)}}};
  let szW=0,szH=0,szS=0;const size=(AW,AH,S)=>{const cap=GQ.cap(api.q),d=Math.min(cap,devicePixelRatio||1),w=Math.round(AW*d),h=Math.round(AH*d);if(w===cw&&h===ch)return;const less=cw&&AW===szW&&AH===szH&&S===szS&&d<D;szW=AW;szH=AH;szS=S;cw=g.width=w;ch=g.height=h;D=d;if(less)return;
   if(lmT)gl.deleteTexture(lmT);lw=Math.max(8,Math.round(AW/6));lh=Math.max(8,Math.round(AH/6));lmT=tex(null,lw,lh);gl.bindFramebuffer(gl.FRAMEBUFFER,lmF);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,lmT,0);gl.bindFramebuffer(gl.FRAMEBUFFER,null);
-  const k=Math.min(2,Math.max(1,S*d),(gl.getParameter(gl.MAX_TEXTURE_SIZE)||4096)/W);if(!K||Math.abs(k-K)>.12){K=k;const p=paint(K);if(gT){gl.deleteTexture(gT);gl.deleteTexture(oT)}gT=tex(p.gc);oT=tex(p.oc);
+  const k=Math.min(2,Math.max(1,S*d),(gl.getParameter(gl.MAX_TEXTURE_SIZE)||4096)/W);if(!K||Math.abs(k-K)>.12){K=k;const p=paint(K);if(gT){gl.deleteTexture(gT);gl.deleteTexture(oT)}gT=tex(p.gc);oT=tex(p.oc);p.gc.width=p.gc.height=p.oc.width=p.oc.height=0;
    if(mkT)gl.deleteTexture(mkT);const c=Math.min(200,Math.ceil(32.3*K*1.2)),r=Math.ceil(c*162/104);mkCv=cvs(c,r);mkCols=Math.floor(MKS/(c+2));mkRows=Math.floor(MKS/(r+2));mkT=tex(null,MKS,MKS);mkMap=new Map();mkN=0}
   for(const t of TX.values())gl.deleteTexture(t.t);TX.clear()};
 
@@ -355,7 +355,7 @@ function make(o){
 
  g.addEventListener('webglcontextlost',e=>{e.preventDefault();if(!dead){stop('lost');window.picsLost&&picsLost()}});
  g.addEventListener('webglcontextrestored',()=>{if(dead)return;try{window.picsLost&&picsLost();init();lt=0;api.ok=true;api.why='';g.style.display='';cv.style.opacity='0'}catch(e){stop('error')}});
- let dead=false;api.free=()=>{if(dead)return;dead=true;api.ok=false;const x=gl.getExtension('WEBGL_lose_context');if(x)x.loseContext();g.width=g.height=1;window.picsEnd&&picsEnd()};
+ let dead=false;api.free=()=>{if(dead)return;dead=true;api.ok=false;kill();const x=gl.getExtension('WEBGL_lose_context');if(x)x.loseContext();g.width=g.height=1;setTimeout(()=>{try{if(!cv.isConnected)cv.width=cv.height=0}catch(e){}},1500);window.picsEnd&&picsEnd()};
  try{init()}catch(e){console.error(e);return null}
  A.insertBefore(g,cv);cv.style.opacity='0';api.fx=fx;api.canvas=g;api.gl=gl;
  api.draw=s=>{try{draw(s)}catch(e){console.error(e);stop('error')}};if(window.SHT)SHT(api);return api}
