@@ -6,7 +6,8 @@ window.__GP['reef']=function(c){const __K=c.KX||window.__KX,VW=c.view||null;cons
     A.innerHTML='<canvas style="position:absolute;inset:0;width:100%;height:100%;touch-action:none"></canvas>';
     let SG=null;const FY={};for(const k of['burst','ring','sparks','boom','text','stars','confetti','smoke'])FY[k]=(...a)=>SG&&SG.ok?SG.fx[k](...a):FX[k]&&FX[k](...a);FY.flash=(...a)=>FX.flash(...a);FY.shake=(a=.5,el)=>{if(!(SG&&SG.ok))return FX.shake(a,el);if(window.STG&&STG().vib&&navigator.vibrate&&a>=.3)try{navigator.vibrate(Math.round(15+a*45))}catch(e){}SG.shake(a)};c.tap(FY);const cv=A.firstChild,x=cv.getContext('2d'),dpr=Math.min(window.LITE?1.5:2,devicePixelRatio||1);let W=0,H=0,F=0,HY=0;
     const fit=()=>{W=A.clientWidth;H=A.clientHeight;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);x.setTransform(dpr,0,0,dpr,0,0);F=Math.min(W*.62,H*.75);HY=H*.27};fit();
-    const CAMZ=-4.2,CAMY=5.4;
+    const BK=1.2,CAMZ=-4.2-BK,CAMY=5.4;/* BK: the camera is this much further behind the monkey (Shelly 2026-12-28), game-src/reefback */
+    const gone=z=>z<-.75?Math.max(0,1+(z+.75)/(.55+BK*.5)):1;/* coral that was passed fades, so it does not cover the monkey */
     const P=(X,Y,Z)=>{const zr=Z-CAMZ,s=F/zr;return[W/2+X*s,HY+(CAMY-Y)*s*.8,s]};
     // sun pickups: one shield and one magnet per run
     // user: both at fully random times over the run (unpredictable), at least 8s apart
@@ -32,7 +33,7 @@ window.__GP['reef']=function(c){const __K=c.KX||window.__KX,VW=c.view||null;cons
     const crash=o=>{if(safe>0)return;window.SHM&&SHM('bump',0,0.03,()=>{const[X,Y,s]=P(px,py,0);return[X,Y-s*.8,s*2.3,1,0]},SG);{const[fx,fy]=P(px,py+.6,0);if(shield){FY.ring(fx,fy,{r:80,c:'#5bc0ff',lw:8});FY.burst(fx,fy,{n:14,c:['#5bc0ff','#fff'],k:'star',sp:220});FY.shake(.4)}else{FY.shake(.8);FY.flash('#ff6b5a',.45);FY.burst(fx,fy,{n:16,c:['#ff7aa8','#ffb3c8','#fff'],sp:200,g:80})}}if(shield){shield=0;safe=1.2;o.dead=true;SFX.pop();SFX.boom();c.info('המגן הציל אותך!');return}ended=true;hurt=1;c.stop();c.info(`נתקעת באלמוג! פסילה · ${pearls}/${PEARLS} בננות`);c.after(1500,()=>{removeEventListener('keydown',key);c.done({p:pearls,dq:true,n:PEARLS})})};
     // ---- drawing ----
     const quad=(a,b,cc,d,f)=>{x.fillStyle=f;x.beginPath();x.moveTo(...a);x.lineTo(...b);x.lineTo(...cc);x.lineTo(...d);x.fill()};
-    const drawObj=o=>{const X=o.l*LW,[sx,sy,s]=P(X,0,o.z);if(sy<HY-4)return;const fog=Math.max(0,Math.min(1,(o.z-8)/50));x.globalAlpha=1-fog*.75;
+    const drawObj=o=>{const X=o.l*LW,[sx,sy,s]=P(X,0,o.z);if(sy<HY-4)return;const fog=Math.max(0,Math.min(1,(o.z-8)/50));x.globalAlpha=(1-fog*.75)*gone(o.z);
      if(o.k==='pearl'){const[ux,uy,us]=P(X,o.y,o.z),b=.5*us,pu=1+.15*Math.sin(t*8+o.z);x.globalAlpha=Math.max(x.globalAlpha,.85);
       // glowing banana (user: must be easy to spot): pulsing golden halo and rays
       const gl=x.createRadialGradient(ux,uy-b,0,ux,uy-b,b*3.2*pu);gl.addColorStop(0,'#fff6b0ee');gl.addColorStop(.35,'#ffd23f99');gl.addColorStop(1,'#ffd23f00');x.fillStyle=gl;x.beginPath();x.arc(ux,uy-b,b*3.2*pu,0,7);x.fill();
@@ -53,7 +54,7 @@ window.__GP['reef']=function(c){const __K=c.KX||window.__KX,VW=c.view||null;cons
      x.globalAlpha=1};
     /* after the end the diver sinks to the sand; the winner swims a little forward, to a free spot where its feet are in the picture (game-src/dancefloor) */
     let pz=0,dX=null;const land=dt=>{if(VW)return;if(!window.DNC){if(!hurt&&py>0){vy-=16*dt;py=Math.max(0,py+vy*dt)}return}
-     if(dX==null){const free=X=>!objs.some(o=>!o.dead&&o.z>-1.2&&o.z<3&&Math.abs(o.l*LW-X)<1.7);dX=[px,0,-LW,LW].find(free);if(dX==null)dX=px}const k=Math.min(1,dt*9);pz+=(1.35-pz)*k;px+=(dX-px)*k;py+=(0-py)*k;lane=px/LW};
+     if(dX==null){const free=X=>!objs.some(o=>!o.dead&&o.z>-1.2-BK&&o.z<3&&Math.abs(o.l*LW-X)<1.7);dX=[px,0,-LW,LW].find(free);if(dX==null)dX=px}const k=Math.min(1,dt*9);pz+=(Math.max(0,1.35-BK)-pz)*k;px+=(dX-px)*k;py+=(0-py)*k;lane=px/LW};
     const drawDiver=()=>{x.save();{const[a,b,s2]=P(px,py,pz);DNCP(x,a,b-s2*.55*.02,s2*.55*2.6)}drawDiver0();x.restore()},drawDiver0=()=>{const[sx,sy,s]=P(px,py,pz),[gx,gy]=P(px,0,pz),u=s*.55,dk=duck>0?.55:1,k=Math.sin(swim*9);
      x.fillStyle='#0005';x.beginPath();x.ellipse(gx,gy,u*.8,u*.2,0,0,7);x.fill();
      const by=sy-u*.2;
@@ -81,7 +82,7 @@ window.__GP['reef']=function(c){const __K=c.KX||window.__KX,VW=c.view||null;cons
      reef:GFX.NZ+`void main(){vec2 p=vT*uR.zw;float hy=uA.z,t=uTm;vec3 far=uB.rgb,c;float rx=(vT.x-.5)*uR.z/uR.w;
 float ray=0.;for(int i=0;i<3;i++){float k=float(i);float a=(rx-(-.55+k*.5)+sin(t*.21+k*2.)*.12)/(.18+vT.y*.9);ray+=smoothstep(.75,.95,n(vec2(a*3.4+k*9.,t*.16+k)))*(1.-vT.y*1.15);}
 if(p.y<hy+1.){float u=p.y/hy;vec3 top=mix(vec3(.36,.86,.96),vec3(1.,.70,.42),uC.a);c=mix(top,far,pow(u,.62));float cs=net(vec2(rx*7./(.3+u),t*.3+u*3.),t);c+=vec3(.5,.7,.7)*cs*pow(1.-u,3.)*.55;}
-else{float s=(p.y-hy)/4.32,zr=uA.y/s,wx=(p.x-uR.z*.5)/s,wz=zr-4.2+uA.x,fog=clamp((zr-5.)/46.,0.,1.);fog=1.-pow(1.-fog,1.6);
+else{float s=(p.y-hy)/4.32,zr=uA.y/s,wx=(p.x-uR.z*.5)/s,wz=zr-${(4.2+BK).toFixed(2)}+uA.x,fog=clamp((zr-${(5+BK).toFixed(2)})/46.,0.,1.);fog=1.-pow(1.-fog,1.6);
 float side=smoothstep(5.5,6.2,abs(wx)+n(vec2(wz*.7,3.))*.7);vec2 q=vec2(wx,wz);float rip=sin(wz*4.2+sin(wx*1.3+wz*.5)*1.5+n(q*1.1)*3.)*.5+.5;
 vec3 sand=mix(vec3(.86,.70,.44),vec3(1.,.90,.66),n(q*.9)*.6+rip*.32);sand*=.94+.1*n(q*9.);vec3 bed=mix(vec3(.16,.42,.44),vec3(.40,.56,.44),n(q*.8));bed*=.8+.3*n(q*4.);
 for(int i=0;i<4;i++){float lx=-3.3+float(i)*2.2;float d=abs(wx-lx);sand=mix(sand,vec3(.62,.47,.26),smoothstep(.085,.03,d)*step(.5,fract(wz*.25))*.85);}
@@ -103,10 +104,10 @@ c+=mix(vec3(.55,.8,.85),vec3(1.,.7,.45),uC.a)*ray*.17;c=mix(c,c*uC.rgb,.5*vT.y);
      for(const f of gFsh){f.x+=f.d*dt*.03/f.z;if(f.x<-.1)f.x=1.1;if(f.x>1.1)f.x=-.1;const s=.5/f.z*(H/390),X=f.x*W,Y=HY*(.22+f.y*.72)+Math.sin(TT*1.1+f.p)*6;Q.put(gb('fs'+f.k,60,46,30,23,1.4,b=>gFish(b,f.k)),X,Y,s*f.d*(1-.06*Math.sin(TT*13+f.p)),s,Math.sin(TT*1.1+f.p)*.1,.35+.6*(1-f.z),.4,0,SUN?0xffd0c0:0x9ad8f0)}
      const L=[];
      /* scenery beside the course */
-     {const st=3.1,i0=Math.floor((dist-3)/st);for(let i=i0+22;i>=i0;i--)for(const sd of[-1,1]){const r=h1(i*2+(sd>0?1:0)),r2=h1(i*3.3+sd),z=i*st-dist+r*1.5;if(z<-2.6||z>58)continue;L.push({z,sc:1,X:sd*(6.7+r2*5.5+Math.max(0,3-Math.abs(z))*.0),r,r2,i,sd})}}
+     {const st=3.1,i0=Math.floor((dist-3-BK)/st);for(let i=i0+22;i>=i0;i--)for(const sd of[-1,1]){const r=h1(i*2+(sd>0?1:0)),r2=h1(i*3.3+sd),z=i*st-dist+r*1.5;if(z<-2.6-BK||z>58)continue;L.push({z,sc:1,X:sd*(6.7+r2*5.5+Math.max(0,3-Math.abs(z))*.0),r,r2,i,sd})}}
      if(!gW){gW=1;const a=(k,col)=>L.push({z:60,o:{k,col,l:0,z:60,y:.7}});for(const q of CLS){a('tall',q);a('low',q)}a('bar');if(!c.tut)a('pearl');if(c.sun){a('shield');a('magnet')}L.push({z:60,sc:1,X:0,r:.5,r2:0,i:0,sd:1})}
      for(const o of objs)L.push({z:o.z,o});L.push({z:pz,me:1});L.sort((a,b)=>b.z-a.z||(a.me?-1:0));
-     for(const e of L){const fog=Math.max(0,Math.min(1,(e.z-8)/50)),al=e.z>50?Math.max(0,(60-e.z)/10):1-fog*.62;const fc=GFX.hx?0:0,tint=(()=>{const k=fog*.75,m=(a,b)=>Math.round(a+(b-a)*k);return SUN?(m(255,176)<<16)|(m(255,140)<<8)|m(255,190):(m(255,96)<<16)|(m(255,190)<<8)|m(255,226)})();
+     for(const e of L){const fog=Math.max(0,Math.min(1,(e.z-8)/50)),al=(e.z>50?Math.max(0,(60-e.z)/10):1-fog*.62)*(e.o?gone(e.z):1);const fc=GFX.hx?0:0,tint=(()=>{const k=fog*.75,m=(a,b)=>Math.round(a+(b-a)*k);return SUN?(m(255,176)<<16)|(m(255,140)<<8)|m(255,190):(m(255,96)<<16)|(m(255,190)<<8)|m(255,226)})();
       if(e.sc){const[sx,sy,s]=P(e.X,0,e.z);if(sx<-s*3||sx>W+s*3)continue;const v=e.r*5|0;Q.spr('soft',sx,sy,s*2.6,s*.55,0,0x06283a,.45*al);
        if(v<2){/* swaying sea grass */const n=6,g=[0x1f9a5a,0x46c27a,0x167a50][e.i%3<0?0:e.i%3];for(let k=0;k<n;k++){const h2=s*(1.6+h1(e.i*7+k)*1.9),x0=sx+(k-n/2)*s*.2,sw=Math.sin(TT*1.4+e.i+k*.6)*.3;let a=x0,b=sy;for(let j=1;j<=4;j++){const u=j/4,nx=x0+Math.sin(u*2.2+TT*1.3+k+e.i)*s*.22*u+sw*s*.4*u,ny=sy-h2*u;Q.line(a,b,nx,ny,s*.17*(1.15-u*.8),k%2?g:0x5fd08a,al);a=nx;b=ny}}}
        else if(v===2){const w=s*(1.5+e.r2);Q.put(gb('rk',100,70,50,66,1.6,b=>{GK.rock(b,0,0,92,60,['#2f4552','#54707e','#8fb0ba']);b.fillStyle='#45a86a99';for(const[x,y]of[[-20,-46],[6,-54],[24,-40]]){b.beginPath();b.ellipse(x,y,12,5,0,0,7);b.fill()}b.strokeStyle='#1d2f3a77';b.lineWidth=2;b.beginPath();b.moveTo(-10,-50);b.lineTo(-4,-30);b.lineTo(-14,-10);b.stroke()}),sx,sy+s*.08,w/46,w/46,0,al,.9,0,tint)}
@@ -193,7 +194,7 @@ c+=mix(vec3(.55,.8,.85),vec3(1.,.7,.45),uC.a)*ray*.17;c=mix(c,c*uC.rgb,.5*vT.y);
        else if(o.k==='shield'){if(Math.abs(py+.4-o.y)<1.2){o.dead=true;shield=1;{const[fx,fy]=P(px,py+.6,0);FY.ring(fx,fy,{r:60,c:'#5bc0ff'})}SFX.pluck(523,.4);c.info('יש לך מגן!')}}
        else if(o.k==='magnet'){if(Math.abs(py+.4-o.y)<1.2){o.dead=true;mag=10;{const[fx,fy]=P(px,py+.6,0);FY.ring(fx,fy,{r:60,c:'#ff5d5d'});FY.sparks(fx,fy,{n:10,c:['#ff5d5d','#fff']})}SFX.pluck(659,.4);SFX.pluck(988,.3,.06)}}
        else if(o.k==='tall'||(o.k==='low'&&py<.85)||(o.k==='bar'&&duck<=0&&py+1.8>1.15)){crash(o);if(ended)break}}
-      objs=objs.filter(o=>!o.dead&&o.z>-3);if(c.tut&&!ended)c.tut.ev('tick',{objs,lane,py});
+      objs=objs.filter(o=>!o.dead&&o.z>-3-BK);if(c.tut&&!ended)c.tut.ev('tick',{objs,lane,py});
       if(!ended&&safe<=0)c.info(`${shield?'🛡 ':''}${mag>0?'🧲 '+Math.ceil(mag)+' · ':''}${pearls}/${PEARLS} בננות · נשארו ${Math.max(0,Math.ceil(DUR-t))} שנ׳`);
       if(t>=DUR&&!ended){ended=true;c.stop();c.info(`סוף המסלול! ${pearls}/${PEARLS} בננות`);c.after(1300,()=>{removeEventListener('keydown',key);c.done({p:pearls,dq:false,n:PEARLS})})}}
      else hurt=Math.max(0,hurt-dt);

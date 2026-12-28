@@ -286,7 +286,8 @@ float a=n(p*vec2(5.,2.6)+n(p*1.7)*2.),b=n(p*.33);o=vec4(c*mix(.93+.14*n(p*7.),.8
     const gIt=k=>bake('it'+k,6,6,3,3,gRes(),x=>itemIcon(k,1.25));
     const gHex=v=>typeof v==='string'&&/^#[0-9a-f]{6}/i.test(v)?parseInt(v.slice(1,7),16):0xffffff;let gLf=0,gWm=0;
     const PG=(key,w,h,px,py,res,fn,X,Y,sx,sy,rot,al,lit,fl)=>SG.put(bake(key,w,h,px,py,gRes()*Z*1.1*res,fn),X,Y,sx,sy,rot,al,lit,fl||0);
-    const gDraw=dt=>SG.run(W,H,()=>{const G=SG,TT=G.t;G.world(S,OX,OY);
+     /* photo finish (SHN in index.html): seconds to the line in the last lap, and where the first two are */const pfS=i=>{const q=cars[i];if(!q)return 9;if(q.done!=null)return q.done-t;if(q.lap!==LAPS-1||q.idx<NPT*.9||!q.sec.every(Boolean)&&!(i&&c.room))return 9;const a=dir(0);return((C[0][0]-q.x)*Math.cos(a)+(C[0][1]-q.y)*Math.sin(a))/Math.max(9,Math.hypot(q.vx,q.vy))},pfA=(w,r)=>{const a=dir(0),D=Math.cos(a)<0?-1:1,l=v=>W2(C[0][0]-Math.sin(a)*v,C[0][1]+Math.cos(a)*v),P=i=>{const q=cars[i];return[...W2(q.x+Math.cos(q.a)*SEAT*Z,q.y+Math.sin(q.a)*SEAT*Z),D]};return{L:[...l(-RW/2),...l(RW/2)],A:P(w),B:P(r),u:Q*S,car:1,d:[Math.cos(a),Math.sin(a)]}};
+    const gDraw=dt=>SG.run(W,H,()=>{if(light>=LT&&window.SHN)SHN(SG,.3,pfS,pfA);const G=SG,TT=G.t;G.world(S,OX,OY);
      const x0=-OX/S-8,y0=-OY/S-8,x1=(W-OX)/S+8,y1=(H-OY)/S+8,vis=(X,Y,m=0)=>X>x0-m&&X<x1+m&&Y>y0-m&&Y<y1+m;
      G.area('gnd',-GM,-GM,WX+2*GM,WY+2*GM,{t:G.once('gnd0',W+'x'+H,gGround,[-GM,-GM,WX+2*GM,WY+2*GM]),w:G.small('gndw',{uA:[S,OX,OY,0]},.25,2),uA:SUN?[1.03,.9,.74,0]:[1,1,1,0],uB:SUN?[1,.4,.1,.045]:[1,1,.7,.02]});
      const sx=SUN?1.5:.8,sy=SUN?1.1:1.2;

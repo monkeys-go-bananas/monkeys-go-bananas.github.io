@@ -144,7 +144,7 @@ window.__GP['logs']=function(c){
 }
       for(const d of L.debris){d.vy+=G*dt;d.x+=d.vx*dt;d.y+=d.vy*dt;d.r+=d.vr*dt;if(d.y>GROUND-d.h/2){d.y=GROUND-d.h/2;d.vy=0;d.vx*=.85;d.vr*=.7}d.life-=dt}
       L.debris=L.debris.filter(d=>d.life>0)}
-     if(ended)climb=Math.min(1,climb+dt/1.6);
+     if(ended)climb=Math.min(1,climb+dt/1.6);if(window.DNC){const L=lanes[0],q=topLog(L);DNC.fl={S,x:q?Math.max(10,Math.min(CW-10,sX(q))):26,h:hOf(L),at:(X,h)=>{let m=0;for(const l of lanes)for(const b of l.stack)if(X>=b.bounds.min.x&&X<=b.bounds.max.x){const f=GROUND-b.bounds.min.y;if(f<=h+3&&f>m)m=f}return m}}}
      if(!ended)c.info(SUN?`גובה: ${score(lanes[0]).toFixed(1)}/8.5 · ${Math.max(0,Math.ceil(LIMIT-t))} שניות`:`הגובה שלך: ${score(lanes[0]).toFixed(1)}/5.5${lanes[0].hold>0?` · מחזיקים! ${Math.ceil(3-lanes[0].hold)}`:''}`);
      x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,AW,AH);x.setTransform(dpr*S,0,0,dpr*S,dpr*OX,dpr*OY);
      const OLD=!(SG&&SG.ok&&gDraw());if(OLD){

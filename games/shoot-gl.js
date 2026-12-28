@@ -277,9 +277,9 @@ function make(o){
  let lt=0,tt=0,slow=0,okT=0;
  const draw=s=>{if(gl.isContextLost()){stop('lost');return}const now=performance.now(),dt=Math.min(.05,Math.max(0,(now-(lt||now))/1000)),raw=lt?now-lt:0;lt=now;tt+=dt;fno++;
   /* too slow for 3 s in a row: draw fewer pixels, and in the end go back to the old drawing */
-  if(raw>0&&raw<400){GQ.tick(raw);if(window.PHONE&&!window.__shKeep){slow=slow*.98+raw*.02;okT+=raw;if(okT>4000&&slow>47&&api.q<2){okT=0;slow=0;api.q++}}}
+  if(raw>0&&raw<400){GQ.tick(raw);if(window.PHONE&&!window.__shKeep){slow=slow*.98+Math.min(raw,90)*.02;/* a few single stops are not a slow phone, see game-src/calmdrop */okT+=raw;if(okT>4000&&slow>47&&api.q<2){okT=0;slow=0;api.q++}}}
   sc=s;shs=s.shots;size(s.AW,s.AH,s.S);if(gunsLeft.size)gunsIn();if(atDirty){gl.bindTexture(gl.TEXTURE_2D,atT);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,atC);atDirty=false}
-  upd(s,dt);nq=0;bat=[];cur=null;const seen=p=>!(p.i&&o.hid(p,me)),VW=s.AW/s.S,VH=s.AH/s.S,vx0=-s.OX/s.S,vy0=-s.OY/s.S,on=(x,y,r)=>x>vx0-r&&x<vx0+VW+r&&y>vy0-r&&y<vy0+VH+r;
+  upd(s,dt);nq=0;bat=[];cur=null;const see0=p=>!(p.i&&o.hid(p,me)),seen=p=>see0(p)&&!(!p.i&&window.DNC&&DNC.out),VW=s.AW/s.S,VH=s.AH/s.S,vx0=-s.OX/s.S,vy0=-s.OY/s.S,on=(x,y,r)=>x>vx0-r&&x<vx0+VW+r&&y>vy0-r&&y<vy0+VH+r;
   /* 1. light map (small): every light adds up here, so many lights cost the same as one */
   world(s);useT(atT,1);const lt1=(x,y,r,c,a)=>{if(on(x,y,r))spr('glow',x,y,r*2,r*2,0,c,Math.min(1,a),1)};
   for(const l of LI){const k=1-l.t/l.d;lt1(l.x,l.y,l.r,l.c,l.a*k*k)}
@@ -300,7 +300,7 @@ function make(o){
   useT(mkT);for(const p of P)if(!p.dead&&seen(p))shadow(p);
   useT(atT);sqDraw(dt);
   /* 4. crates, rocks and monkeys, back to front */
-  const ord=objs.filter(q=>on(q.b[0]+q.b[2]/2,q.b[1]+q.b[3]/2,Math.max(q.b[2],q.b[3])/2+20)).slice();for(const p of P)if(!p.dead&&seen(p))ord.push({y:p.y+14,p});for(const it of s.items)ord.push({y:it.y+12,it});if(s.tw)ord.push({y:s.tw.y,w:s.tw});for(const h of HN)ord.push({y:h.y,hn:h});ord.sort((a,b)=>a.y-b.y);
+  const ord=objs.filter(q=>on(q.b[0]+q.b[2]/2,q.b[1]+q.b[3]/2,Math.max(q.b[2],q.b[3])/2+20)).slice();for(const p of P)if(!p.dead&&see0(p))ord.push({y:p.y+14,p});for(const it of s.items)ord.push({y:it.y+12,it});if(s.tw)ord.push({y:s.tw.y,w:s.tw});for(const h of HN)ord.push({y:h.y,hn:h});ord.sort((a,b)=>a.y-b.y);
   for(const q of ord){if(q.b){useT(oT);const b=q.b;quad(q.c,b[0]-1.5,b[1]-Z-1.5,b[0]+b[2]+1.5,b[1]-Z-1.5,b[0]+b[2]+1.5,b[1]+b[3]+1.5,b[0]-1.5,b[1]+b[3]+1.5,0xffffff,1,0,1)}
    else if(q.w){const w=q.w,d=w.r*2.3*w.k,y=w.y-w.r*w.k-w.z;useT(atT);spr('twA',w.x,y,d,d*w.sq,w.rot,0xffffff,w.a,0,1);spr('twB',w.x,y-.6,d*.98,d*w.sq*.98,w.rot*1.12+1,0xffffff,w.a,0,1)}
    else if(q.hn){const h=q.hn,b=Math.abs(Math.sin(h.t*20)),z=h.t<.3?Math.sin(h.t/.3*Math.PI)*16:b*4;useT(atT);spr('w_hen',h.x,h.y-13-z,34*(Math.cos(h.a)<0?-1:1),34,Math.sin(h.t*20)*.16,0xffffff,Math.min(1,(1.6-h.t)/.3),0,.8)}

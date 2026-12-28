@@ -520,7 +520,7 @@ const wPaint=(x,k,u)=>{const OL='#2a170a';x.save();x.scale(u,u);x.lineJoin='roun
  const liveCards=()=>{if(!c.live)return;for(const e of P){const k=WK(e);c.live(`<span class="shl">נשק ${e.lv+1}/${NW}</span><span class="shk">💥 ${e.k}</span>`,e.pi)}};
  /* after the end: everyone in the air comes down; beside the floors = a hop to the nearest one (game-src/dancefloor) */
  const gAt=(X,h)=>{for(let i=Math.min(NF-1,Math.floor((h+2)/FH));i>=0;i--)if(segAt(i,X))return i*FH;return null},gNear=(X,h)=>{let b=null,m=1e9;for(const r of F)for(const q of r){const e=Math.max(q.x0+30,Math.min(q.x1-30,X)),D=Math.abs(e-X)+Math.abs(q.lv*FH-h)*.6;if(D<m){m=D;b=[e,q.lv*FH]}}return b},
-  land=dt=>{for(const e of P){if(e.dead>0){if(e.pi)continue;respawn(e)}e.sq=Math.max(0,e.sq-dt);if(e.on){dnEdge(e,dt,gAt);continue}if(dnLand(e,dt,gAt,gNear,G0*gm())){e.h=Math.round(e.h/FH)*FH;e.vh=0;e.kb=0;e.fall=false;e.on=segAt(Math.round(e.h/FH),e.x);e.sq=.15}else e.vh=-60}};
+  land=dt=>{if(window.DNC)DNC.fl={S,x:P[0].x,h:P[0].h,at:gAt};for(const e of P){if(e.dead>0){if(e.pi)continue;respawn(e)}e.sq=Math.max(0,e.sq-dt);if(e.on){dnEdge(e,dt,gAt);continue}if(dnLand(e,dt,gAt,gNear,G0*gm())){e.h=Math.round(e.h/FH)*FH;e.vh=0;e.kb=0;e.fall=false;e.on=segAt(Math.round(e.h/FH),e.x);e.sq=.15}else e.vh=-60}};
  const finish=()=>{if(ended)return;ended=true;phase='done';c.stop();
   const res=e=>({lv:e.lv+(e===winner?1:0),k:e.k,w:e===winner?1:0});
   try{if(__K.M&&(!LV||LV.host)){const M=__K.M;M.pre=M.pre||[];for(let i=1;i<4;i++)if(!LV||!LV.real(i))M.pre[i]=res(P[i])}}catch(_){}

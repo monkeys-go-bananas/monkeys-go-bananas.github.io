@@ -89,7 +89,7 @@ window.__GP['tag']=function(c){
      if(SP.k===2&&spT>=0&&spT!=null){const u=spU();if(u>0){const e=P[spT];FUN.old(Q,x,W,H,S,u,Math.max(-50*S,Math.min(W+50*S,SX(e.x))),Math.max(-50*S,Math.min(H+50*S,SY(e.h+40))))}}};
     if(window.FUN&&SP.k===2)FUN.warm();
     /* after the end: everyone in the air comes down to the floor below (game-src/dancefloor) */
-    const gAt=(X,h)=>{for(let i=Math.min(NF-1,Math.floor((h+2)/FH));i>0;i--)if(segAt(i,X))return i*FH;return 0},land=dt=>{for(const e of P){if(e.on){dnEdge(e,dt,gAt);continue}if(dnLand(e,dt,gAt,null,G)){e.vh=0;e.on=segAt(Math.round(e.h/FH),e.x)||F[0][0];e.sq=.15;e.stun=0}else e.vh=-60}for(const e of P)e.sq=Math.max(0,e.sq-dt)};
+    const gAt=(X,h)=>{for(let i=Math.min(NF-1,Math.floor((h+2)/FH));i>0;i--)if(segAt(i,X))return i*FH;return 0},land=dt=>{if(window.DNC)DNC.fl={S,x:P[0].x,h:P[0].h,at:gAt};for(const e of P){if(e.on){dnEdge(e,dt,gAt);continue}if(dnLand(e,dt,gAt,null,G)){e.vh=0;e.on=segAt(Math.round(e.h/FH),e.x)||F[0][0];e.sq=.15;e.stun=0}else e.vh=-60}for(const e of P)e.sq=Math.max(0,e.sq-dt)};
     const finish=()=>{if(ended)return;ended=true;phase='done';c.stop();
      try{if(__K.M&&(!LV||LV.host)){const M=__K.M;M.pre=M.pre||[];for(let i=1;i<4;i++)if(!LV||!LV.real(i))M.pre[i]={t:tm[i]||0}}}catch(e){}
      const me=tm[0]||0;c.won=me>0&&me>=Math.max(...tm.map(v=>v||0));c.info(me>=RT?`שרדת ${RT} שניות מלאות!`:'זמן הבריחה שלך: '+sec(me));

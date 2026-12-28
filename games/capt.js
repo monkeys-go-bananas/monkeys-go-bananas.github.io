@@ -536,7 +536,7 @@ vec3 c=mix(uB.rgb,uA.rgb,pow(k,.45));c+=(n*.3+.2*net(p.yx*2.1,uTm))*mix(uC.rgb,v
  {const q=document.getElementById('prow');if(q)q.classList.add('tmC')}const liveCards=()=>{if(!c.live)return;for(const e of P)c.live(e.cap?`${CAPCSS}<span class="shl capon" style="background:#ffd23f;color:#3a2600;border-radius:9px"><b>${CAPW}</b><i>${fmt(e.capT)}</i></span>`:`<span class="shl"><b>⚓</b><i>${fmt(e.capT)}</i></span>`,e.pi)};
  /* after the end: everyone in the air comes down to the deck below (game-src/dancefloor) */
  const gOn=(X,h)=>{let b=-1,m=-1e9;for(let i=0;i<NP;i++){const q=surfH(i,X);if(q!=null&&q<=h+4&&q>m){m=q;b=i}}return b},gAt=(X,h)=>{const i=gOn(X,h);return i<0?surfH(0,X):surfH(i,X)},
-  land=dt=>{for(const e of P){e.sq=Math.max(0,e.sq-dt);e.fly=null;if(e.cap)continue;if(e.on>=0){dnEdge(e,dt,gAt);continue}if(dnLand(e,dt,gAt,null,G)){e.vh=0;e.vx=0;e.kb=0;e.stun=0;e.on=Math.max(0,gOn(e.x,e.h));e.sq=.12}else e.vh=-60}};
+  land=dt=>{if(window.DNC)DNC.fl={S:S1,x:P[0].x,h:P[0].h,at:gAt,wy:-60};for(const e of P){e.sq=Math.max(0,e.sq-dt);e.fly=null;if(e.cap)continue;if(e.on>=0){dnEdge(e,dt,gAt);continue}if(dnLand(e,dt,gAt,null,G)){e.vh=0;e.vx=0;e.kb=0;e.stun=0;e.on=Math.max(0,gOn(e.x,e.h));e.sq=.12}else e.vh=-60}};
  const finish=()=>{if(ended)return;ended=true;phase='done';c.stop();
   const res=e=>({t:Math.round(e.capT*10)/10,f:e.best});
   try{if(__K.M&&HOST){const M=__K.M;M.pre=M.pre||[];for(let i=1;i<4;i++)if(!LV||!LV.real(i))M.pre[i]=res(P[i])}}catch(_){}
