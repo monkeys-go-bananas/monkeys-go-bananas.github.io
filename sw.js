@@ -1,5 +1,5 @@
 // Network first: always try to get the newest game; use the saved copy only when offline.
-const V='20261229123847';const C='gal-'+V;
+const V='20261229215119';const C='gal-'+V;
 // Songs stay on the phone between app versions. The page asks for songs/x.mp3?v=<start of the file's sha-256>, so a changed song has a new address and is always fetched anew.
 const SC='gal-songs';
 // The page says 'songs-stop' when a mini-game starts: song downloads on their way stop at once.
