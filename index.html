@@ -3107,7 +3107,7 @@ window.DRAFTS=[
    if(!C||n++%8===0){const q=arena.getBoundingClientRect();C=[...pr.querySelectorAll('.pcard')].map((e,i)=>{const r=e.getBoundingClientRect();return{e,l:r.left-q.left,r:r.right-q.left,t:r.top-q.top,b:r.bottom-q.top,on:r.width>0&&r.right>q.left&&r.left<q.right&&r.bottom>q.top+4&&r.top<q.bottom,h:C&&C[i]&&C[i].e===e?C[i].h:0}});const o=C.some(k=>k.on);if(pr.classList.contains('cfO')!==o)pr.classList.toggle('cfO',o)}
    if(!C.some(k=>k.on))return;let L;try{L=f()}catch(e){return}for(const k of C){let u=0;if(k.on)for(const[x,y,r]of L){const dx=x<k.l?k.l-x:x>k.r?x-k.r:0,dy=y<k.t?k.t-y:y>k.b?y-k.b:0;if(dx*dx+dy*dy<r*r){u=1;break}}k.h=u?3:Math.max(0,k.h-1);const w=k.h>0;if(k.w===undefined)k.w=k.e.classList.contains('cfU');if(w!==k.w){k.w=w;k.e.classList.toggle('cfU',w)}}},250);timers.push(iv)},live:(h,pi=0)=>{if(!rowOn)return;const e=document.querySelector(`#prow .ph[data-pi="${pi}"] .pscore`);if(e)setH(e,h)},sun:SUNG(g.id),bots:M.pre,cols:PLAYERS.map(p=>p.color),arena,info:s=>{if(shr)shr.I=s;if(info._s!==s){info._s=s;setT(info,s)}const L=LIVE[g.id];if(rowOn&&L){const v=L.me(s);if(v!=null&&isFinite(v)){liveMy=v;const e=document.querySelector('#prow .ph[data-pi="0"] .pscore');if(e)setT(e,v)}}},after:(ms,fn)=>timers.push(setTimeout(()=>!over&&fn(),ms)),penalty:s=>extra+=s,alive:()=>!gone&&M!==null,stop:()=>{if(fin===null)fin=(performance.now()-t0)/1000+extra;return fin},
    // user 2026-12-09: half a second more on the finished game before the results, to enjoy the moment
-   done:v=>{if(over)return;over=true;clear();const r=v!==undefined?v:fin!==null?fin:(performance.now()-t0)/1000+extra;let win=true;try{if(g.rank&&M){M.pre=M.pre||[];for(let i=1;i<PLAYERS.length;i++)if(M.pre[i]==null)M.pre[i]=g.botResult();const rows=g.rank(PLAYERS.map((p,i)=>i===0?r:M.pre[i]));const me=rows.find(q=>q.pi===0);win=!!me&&me.place===0}}catch(e){}if(ctx.won!=null)win=!!ctx.won;const dd=win&&window.danceEnd?danceEnd(g.id,arena):(window.__sd&&__sd.gameDrop&&__sd.gameDrop(),0);timers.push(setTimeout(()=>{gone=true;if(M)finishGame(r)},500+dd))}};
+   done:v=>{if(over)return;over=true;window.cutStep&&cutStep('done');clear();const r=v!==undefined?v:fin!==null?fin:(performance.now()-t0)/1000+extra;let win=true;try{if(g.rank&&M){M.pre=M.pre||[];for(let i=1;i<PLAYERS.length;i++)if(M.pre[i]==null)M.pre[i]=g.botResult();const rows=g.rank(PLAYERS.map((p,i)=>i===0?r:M.pre[i]));const me=rows.find(q=>q.pi===0);win=!!me&&me.place===0}}catch(e){}if(ctx.won!=null)win=!!ctx.won;const dd=win&&window.danceEnd?danceEnd(g.id,arena):(window.__sd&&__sd.gameDrop&&__sd.gameDrop(),0);timers.push(setTimeout(()=>{gone=true;if(M)finishGame(r)},500+dd))}};
   if(M.train||M.tutor)ctx.tut=makeTut(g,ctx.sun);const tutGo=()=>{if(ctx.tut)ctx.tut.ev('start')};
   {const RM=M.room,HD=(g.howMs||3000)+2000;if(RM){RM.us=null;const v=RM.Sn(M.k);RM.hd=HD+(g.ownStart?250:2750);RM.t0=v!=null?v+RM.hd:TUTC.pn()+(g.ownStart?0:2500)}}
   if(g.ownStart){arena.innerHTML='';t0=performance.now();clock.textContent='';document.body.classList.add('gplay');(window.GNOW=g.id,g.play(ctx));tutGo();return} // the game runs its own start (intro, traffic light)
@@ -3132,7 +3132,7 @@ window.DRAFTS=[
   const iv=setInterval(()=>{try{if(M!==myM||M.k!==k||!alive()){clearInterval(iv);RM.wN=null;if(M===myM&&on())send(false,1);return}if(!o.get)return;snap();if(++n%5===0&&on())send(false)}catch(e){}},100);return o}
  /* the watching phone */
  let WV=null;
- function spWatch(RM,k,myM){const g=M.games[k];if(!WVG.has(g.id)||!window.RT||!RT.code)return;
+ function spWatch(RM,k,myM){const g=M.games[k];if(!WVG.has(g.id)||!window.RT||!RT.code)return;window.cutStep&&cutStep('watch');
   const J=(RM.others||[]).map((o,i)=>({id:o.id,j:i+1,o})),fin=x=>!!RM.gone[x.id]||((RM.R[x.id]||{}).res||{})[k]!==undefined,left=()=>J.filter(x=>!fin(x)),SR={},card0=body.innerHTML;
   let cur=null,live=null,pg=0,hold=0,dead=false,pick0=0;
   RM.vwCb=(j,m)=>{let s=SR[j];const nT=performance.now();if(m.i){if(!s)s=SR[j]={S:[],off:null,Q:[],T:0,i:0,x:0};s.init=m.i;s.W=m.W||1;s.H=m.H||1;s.q=m.q;s.cur={};s.bad=0}else{if(!s||s.q+1!==m.q){if(s)s.bad=1;return}s.q=m.q}
@@ -3217,7 +3217,7 @@ window.DRAFTS=[
   if(me){G.onclick=e=>{const c=e.target.closest('.ggS');if(!c||!I||done)return;const i=+c.dataset.pi;const q=cd(i);if(!q.classList.contains('ggW')){give(i);return}q.classList.remove('ggNo');void q.offsetWidth;q.classList.add('ggNo')};at(GGt.till,()=>give(l))}
   else if(!real)at(GGt.bot,()=>{ggSet(k,it,b,1);fin()});
   else{const iv=setInterval(()=>{if(!live()||done){clearInterval(iv);return}const n=performance.now()-t0,o=(RM.others||[])[w-1];if(n>GGt.bot&&o&&RM.gone[o.id]||n>GGt.till+1200){clearInterval(iv);ggSet(k,it,l,1);fin()}},200);timers.push(iv)}}
- function finishGame(myTime){shmEnd();gFont('');duck(false);setWide(false);Math.random=RND0;
+ function finishGame(myTime){window.cutStep&&cutStep('end');shmEnd();window.cutStep&&cutStep('saved');gFont('');duck(false);setWide(false);Math.random=RND0;
   if(M.train){mQuiet(5000);const g=M.games[M.k],last=++M.k>=M.games.length;$('prog').textContent=last?'האימון הושלם':`משחקון ${M.k} מתוך ${M.games.length}`;
    if(last){state.trained=state.trained||{};state.trained[M.train]=1;save();render()}
    body.innerHTML=`<div class="card wtC" style="margin:0"><div class="ilogo">${thumb(last?g:M.games[M.k])}</div><h2>כל הכבוד!</h2><p>${last?'האימון הושלם. עכשיו משחקים על גביעים!':`הבא בתור: <b>${M.games[M.k].name}</b>`}</p></div>`;
@@ -3437,7 +3437,7 @@ window.DRAFTS=[
  const shmOld=kd=>{const L=state.shH||[],i=L.lastIndexOf(kd);return i<0?0:Math.max(0,46-(L.length-1-i)*2.2)},shmNew=(kd,n,tag)=>{const L=state.shW||(state.shW={}),k=tag+kd,v=((L[k]==null?Math.floor(Math.random()*n):L[k])+1)%n;L[k]=v;return v};
  const SHGAP=45000;
  window.SHM=(kind,pi,wait,at,G)=>{const m=M,D=SHMK[kind];if(!m||!D||!G||!G.ok||m.tutor||(m.practice&&!window.__shmT)||!shmOwn(pi))return;const k=m.k,n=performance.now();const C=shmC(m);
-  /* rare (Shelly 2026-12-27: "once in a long time"): one real moment in a mini-game, at least SHGAP after the photo before it, and once the match has three real ones only a better one */const sc=D[0]+Math.random()*30-(pi?5:0)-shmOld(kind);if(C.n||C.end||n-(m.shAt??-1e9)<SHGAP)return;{const T=shmHas(m,C).filter(shmReal).map(q=>q.sc).sort((a,b)=>b-a);if(T.length>2&&T[2]>=sc)return}C.n++;m.shAt=n;
+  /* rare (Shelly 2026-12-27: "once in a long time"): one real moment in a mini-game, at least SHGAP after the photo before it, and once the match has three real ones only a better one */const sc=D[0]+Math.random()*30-(pi?5:0)-shmOld(kind);if(C.n||C.end||n-(m.shAt??-1e9)<SHGAP)return;{const T=shmHas(m,C).filter(shmReal).map(q=>q.sc).sort((a,b)=>b-a);if(T.length>2&&T[2]>=sc)return}C.n++;m.shAt=n;window.cutStep&&cutStep('photo');
   /* near or far, a little to the side */const z=.82+Math.random()*.5,ox=(Math.random()-.5)*.14;
   const eq=pi?PLAYERS[pi].eq:myEq(),f=D[2]&&!pi&&C.fr?C.f:null;
   let me=[0,0];const go=n=>{if(M!==m||m.k!==k||!G.ok||G.shot)return;G.shot={at:()=>{const p=at();if(p)me=p;return p&&[p[0]+p[2]*ox,p[1],p[2]*z,p[3],p[4]]},pi,eq,f,W:480,H:400,ok:(take,b)=>{/* where the monkey is in the photo, in hundredths */const fr=(v,o,l)=>Math.round(Math.max(12,Math.min(88,(v-o)/l*100)));C.L.push({x:fr(me[0],b[0],b[2]),y:fr(me[1],b[1],b[3]),kd:kind,s:ggSt(pi),k,sc:Math.round(sc),take});C.L.sort((a,b)=>b.sc-a.sc);C.L.length=Math.min(3,C.L.length)}}};setTimeout(go,wait*1000,0)};
@@ -3447,7 +3447,7 @@ window.DRAFTS=[
   C.f=window.__shmF!=null?window.__shmF:shmNew('',9,'f');const pre=n=>{if(M!==m||m.k!==k||C.end||!window.SHF)return;C.fr=!!SHF(myEq(),C.f,0);if(!C.fr&&n<40)TUTC.st(pre,200,n+1)};pre(0);
   C.go=b=>{const n=performance.now();if(M!==m||m.k!==k||C.end||!G.ok||G.shot||C.sp>3||n<(b?t0+5000:t2)||n-(m.shAt??-1e9)<(left?25000:6000)||shmHas(m,C).length>=need)return;m.shAt=n;C.sp++;try{shmSpare(m,C,G,b)}catch(e){}};
   const tick=()=>{if(M!==m||m.k!==k||C.end||!G.ok||C.sp>3)return;C.go(0);setTimeout(tick,1500)};if(need)setTimeout(tick,1500)};
- window.SHB=()=>{const C=M&&M.shC;if(C&&C.go&&C.k===M.k)C.go(1)};
+ window.SHB=()=>{window.cutStep&&cutStep('bad');const C=M&&M.shC;if(C&&C.go&&C.k===M.k)C.go(1)};
  /* PHOTO FINISH (Shelly 2026-12-28: only when it is really close, among the pictures of the final screen). At most one in a match, whether it came out or not. The races call it every frame until the first one is lead seconds from the line: s(i) = seconds that local seat i still needs (9 = not near), at(w,r) = where the first two are at that moment: {L:[x,y,x,y] the line, A,B:[x,y of the feet,1 or -1 to the right or left], u:pixels in one unit of a monkey picture, car}. During play only one copy inside the graphics card (GSNAP); the tongue, the lips and the faces are painted on the results screen. Whether the first one really won is checked in shmPick. Limits mine */
  window.SHN=(G,lead,s,at)=>{const m=M;if(!m||!G||!G.ok||m.tutor||(m.practice&&!window.__shmT))return;const C=shmC(m);if(C.fn||C.end||m.fnP)return;/* how long the frames take lately, in ms */const n=performance.now(),d=n-(C.ft||n);C.ft=n;C.fa=C.fa==null||d<=0?33:C.fa+(Math.min(400,d)-C.fa)*.12;let w=0,r=0,a=1e9,b=1e9;for(let i=0;i<4;i++){const v=s(i);if(v<a){b=a;r=w;a=v;w=i}else if(v<b){b=v;r=i}}
   if(!(a<=lead))return;C.fn=1;/* a phone that is slow right now, or another photo just taken: no photo, the match goes on with its other pictures */if(a<-.1||b-a>.3||!shmOwn(w)||C.fa>50||G.shot||n-(m.shAt??-1e9)<3000)return;m.fnP=1;const eq=i=>(i?PLAYERS[i].eq:myEq())||{},k=m.k;let p=null;
@@ -3471,7 +3471,7 @@ window.DRAFTS=[
  const SHZ=['pose','self','peek','drop'];
  const shmSpare=(m,C,G,b)=>{if(!window.SHF||!SHF.big)return;const k=C.k,at=G.me;let kd='',p=null;/* the four ways in turn, not one that this mini-game already gave */for(let i=0;i<5;i++){kd=SHZ[shmNew('',4,'z')];if(C.K[kd]||kd==='pose'&&!C.fr)continue;if(kd!=='pose')break;try{p=at&&at()}catch(e){}if(p)break}
   const ps=kd==='pose',who=[0,1,2,3].filter(i=>i===0||shmOwn(i)),pi=ps?0:who[shmNew('',4,'y')%who.length],eq=(pi?PLAYERS[pi].eq:myEq())||{},f=window.__shmF!=null?window.__shmF:ps?C.f:/* two faces do not cover the eyes of the large picture */[0,1,3,4,5,6,7][shmNew('',7,'fb')],sc=(b?-120:-200)+Math.random()*15,kn=(b?'x':'')+kd;
-  C.K[kd]=1;const z=.9+Math.random()*.4,go=n=>{if(M!==m||m.k!==k||C.end||!G.ok||G.shot)return;G.shot={full:ps?0:1,at:()=>{const q=ps?at():[0,0,1];if(ps&&q)p=q;return q&&[q[0],q[1],q[2]*z,q[3],q[4]]},pi,eq,f:ps?f:null,W:480,H:400,ok:(take,b)=>{const fr=(v,o,l)=>Math.round(Math.max(12,Math.min(88,(v-o)/l*100)));C.L.push({x:ps?fr(p[0],b[0],b[2]):50,y:ps?fr(p[1],b[1],b[3]):50,kd:kn,s:ggSt(pi),k,sc:Math.round(sc),take,cp:ps?null:{eq,f}});C.L.sort((a,b)=>b.sc-a.sc);C.L.length=Math.min(3,C.L.length)}}};setTimeout(go,ps?300:0,0)};
+  C.K[kd]=1;window.cutStep&&cutStep('photo');const z=.9+Math.random()*.4,go=n=>{if(M!==m||m.k!==k||C.end||!G.ok||G.shot)return;G.shot={full:ps?0:1,at:()=>{const q=ps?at():[0,0,1];if(ps&&q)p=q;return q&&[q[0],q[1],q[2]*z,q[3],q[4]]},pi,eq,f:ps?f:null,W:480,H:400,ok:(take,b)=>{const fr=(v,o,l)=>Math.round(Math.max(12,Math.min(88,(v-o)/l*100)));C.L.push({x:ps?fr(p[0],b[0],b[2]):50,y:ps?fr(p[1],b[1],b[3]):50,kd:kn,s:ggSt(pi),k,sc:Math.round(sc),take,cp:ps?null:{eq,f}});C.L.sort((a,b)=>b.sc-a.sc);C.L.length=Math.min(3,C.L.length)}}};setTimeout(go,ps?300:0,0)};
  /* the monkey in front of the scene: a selfie from below, a head from the side, or upside down from the top */
  const shmFront=(x,q)=>{const ty=q.kd.replace(/^x/,''),c=SHF.big(q.cp.eq,q.cp.f);if(!c)return false;const R=Math.random,d=R()<.5?-1:1,j=(R()-.5)*.24,W=x.canvas.width,[X,Y,r,z]=ty==='self'?[240+d*(20+R()*50),225,j,2.5+R()*.5]:ty==='peek'?[d<0?120:360,190+R()*50,-d*(.65+R()*.3),2.4+R()*.3]:[240+d*(30+R()*60),165,Math.PI+j,2.3+R()*.3];
   /* the scene behind a selfie is a little out of focus */if(ty==='self'){const b=document.createElement('canvas');b.width=160;b.height=133;const y=b.getContext('2d');y.imageSmoothingQuality='high';y.drawImage(x.canvas,0,0,160,133);x.imageSmoothingQuality='high';x.drawImage(b,0,0,W,x.canvas.height)}
@@ -8075,6 +8075,26 @@ window.__sd={prev:d3Prev,room:d3Room,gameWarm:d3Warm,gameGo:d3Start,gameStop:d3S
  /* MATCHMAKING (user 2026-12-11 21:20): outside Claude, "התחל משחק" waits 30 s (from the first player's press) for real online players in the same arena; whoever joins shares the time left; then the match starts with them and bots fill up to 4. Regular match rules (trophies, streak, missions). */
  const MMQ={q:null,off:0,t:null};
  const mmCall=(fn,o)=>{const me=sbId();return sbF('rpc/'+fn,{method:'POST',body:JSON.stringify({p_id:me.id,p_tok:me.tok,...o})})};
+ /* CUT REPORT (Shelly 2026-12-29, hidden): a match that the phone closed by itself leaves its note on the phone; the next opening sends it. Only what the card listed: mini-game, seconds, matches since opening, versions, a script error, my id. Nothing is shown. A note marked h (the page was hidden or closed by hand) is not a cut */
+ (()=>{if(inClaude())return;const K='kofimCut',L='kofimCuts',get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},put=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
+  const old=get(K);let N=null,LS=[],lm=null,mc=0,k0=-1,t0=0,er='',en=0;
+  const ios=()=>{const u=navigator.userAgent,m=/Version\/([\d.]+)/.exec(u)||/Chrome\/(\d+)/.exec(u);return(/iPhone|iPad|Android/.exec(u)||['PC'])[0]+' '+(m?m[1]:'?')};
+  const beat=()=>{const on=M&&M.games&&!$('match').hidden;if(!on){if(N){N=null;lm=null;er='';put(K,null)}return}
+   if(M!==lm){lm=M;mc++;k0=-1;N={}}
+   if(M.k!==k0||!t0&&inPlay){if(M.k!==k0)LS=[];k0=M.k;t0=inPlay?performance.now():0}
+   const g=M.games[M.k];N={g:g?g.id:'end',n:M.k+1,p:inPlay?1:0,s:t0?Math.round((performance.now()-t0)/1000):-1,m:mc,sun:M.sunSet&&g&&M.sunSet.has(g.id)?1:0,v:FR_V,ua:ios(),er,l:LS,h:document.hidden?1:0};put(K,JSON.stringify(N))};
+  const err=m=>{if(en>4||!N)return;en++;er=String(m||'').replace(/https?:\/\/\S*\//g,'').slice(0,160);beat()};
+  addEventListener('error',e=>{if(e.message)err(e.message+' '+(e.filename||'').split(/[?#]/)[0].split('/').pop()+':'+e.lineno+':'+e.colno)});
+  addEventListener('unhandledrejection',e=>{const r=e.reason;err('promise '+(r&&r.message||r))});
+  /* the last steps, written at once: bad = a small failure (SHB), photo = a shame photo is taken, done = my game is over, end = its photos are read, saved = my result goes out, watch = I watch another player */
+  window.cutStep=w=>{if(!N||M!==lm)return;const n=t0?Math.round((performance.now()-t0)/100)/10:-1,q=LS[LS.length-1];if(q&&q[0]===w&&n-q[1]<1)return;LS=[...LS,[w,n]].slice(-10);N.l=LS;put(K,JSON.stringify(N))};
+  const hid=h=>{if(N){N.h=h;put(K,JSON.stringify(N))}};
+  addEventListener('pagehide',()=>hid(1));addEventListener('pageshow',()=>hid(0));document.addEventListener('visibilitychange',()=>hid(document.hidden?1:0));
+  setInterval(beat,4000);
+  const send=()=>{let q=null;try{q=JSON.parse(get(L)||'null')}catch(e){}if(!q||!q.w||!q.l||!state.name)return;mmCall('kofim_lb_put',{p_k:'cut',p_d:{l:q.l}}).then(ok=>{if(ok===true){const z=JSON.parse(get(L)||'null');if(z){z.w=0;put(L,JSON.stringify(z))}}}).catch(()=>{})};
+  /* another tab that still plays goes on writing its note: then it is no cut */
+  setTimeout(()=>{if(old&&(N||get(K)===old)){try{const o=JSON.parse(old);if(!o.h){let q=null;try{q=JSON.parse(get(L)||'null')}catch(e){}q=q&&q.l?q:{l:[]};delete o.h;o.at=Date.now();q.l=[o,...q.l].slice(0,10);q.w=1;put(L,JSON.stringify(q))}}catch(e){}if(!N)put(K,null)}setTimeout(send,8000)},7000);
+ })();
  const mmAk=()=>{const t=state.trophies||0;return 'a'+arenaOf(t)+'l'+(leagueOf(t)||0)+(inGalaxy(t)?'x':'')+'v'+FR_V+'g'+GAMES.length};
  /* the search is the players' screen itself (Shelly 2026-12-28): four frames with whole monkeys, me first, then whoever joined; a frame changes only when its player does */
  const mmOpen=async()=>{SFX.click&&SFX.click();const mA=arenaOf(state.trophies||0),mL=leagueOf(state.trophies||0)||0;const d=dBox(),me=sbId().id;let st=null,gone=false,launched=false;
