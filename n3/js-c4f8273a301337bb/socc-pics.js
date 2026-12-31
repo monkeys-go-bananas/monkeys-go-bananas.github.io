@@ -1,0 +1,20 @@
+/* the pictures of the new look of the car soccer: SCO orders them ahead (behind the explanation screen), SCN hands them to the game. L = the four outfits */
+const SB=[-3.3,-2.9,3.3,5.2],SN=['hippo','croc','bush0','bush1','bush2','pad0','pad1','torch','fans'];let ST=null;
+window.SCX=()=>{if(!ST)return;const o=ST;ST=null;o.off=1;for(const m of o.mk)for(const k in m)if(m[k].S)drop(m[k]);o.im={}};
+const drop=t=>{t.off=1;for(const s of t.S){const i=s.im;s.im=null;i&&(i.close?i.close():i.width=i.height=0)}t.S=[];t.T={}};
+window.SCO=(L,sun)=>{SCX();if(window.TRY){TRY.at={};TRY.t0=performance.now()}const D=Math.min((window.TRY&&TRY.sharp)||1.5,devicePixelRatio||1),S=Math.max(Math.sqrt(innerWidth*innerHeight/233280),innerWidth/960,innerHeight/540),o=ST={sun,mk:[{},{},{},{}],im:{},W:[],mate:1+Math.floor(Math.random()*3),kt:sun?[0,1,2,3].map(i=>i?['jeep','car'][Math.floor(Math.random()*2)]:'car'):null};
+ for(const n of SN){const m=o.im[n]=new Image();PIC.set(m,'img/socc/'+(sun?'sun':'day')+'/'+n+'.webp');o.W.push(m.decode().catch(()=>{}))}
+ /* directions: a full turn has 144 slots; every ready picture takes the slots nearest to it (as in the race). o.mk[monkey][kind of car] = {T,S} */
+ const ND=144,every=(st,t=()=>1)=>Array.from({length:ND/st},(_,i)=>i*st).filter(t),far=(a,b)=>{const d=Math.abs(a-b)%ND;return Math.min(d,ND-d)};
+ const get=(i,kd,k,...P)=>{const m=o.mk[i][kd]||(o.mk[i][kd]={T:{},S:[]}),{back,feet,hand,hand2,gloves,...r}=L[i],z=kd==='jeep'?1.3:1;
+  const q={...r,hand:'sc_car',hand2:'sw_grip',jeep:kd==='jeep'?1:0,car:i===0||i===o.mate?'#2f86ff':'#22b35e'};
+  const mk=()=>MK.prepSheet(q,{K:S*D*9.2*z*1.1,box:SB,pit:.85,cols:8,/* the kit keeps an answer and gives it again, but these pictures are closed when they are on the chip */nth:window.__nth=(window.__nth||0)+1,cells:P.flatMap(([,sl,f])=>sl.map(n=>{const th=n/ND*2*Math.PI;return['socc_drive',0,th,{...f,th}]}))});o.W.push(mk().then(v=>{if(window.TRY)TRY.at[i+kd+k]=performance.now()-TRY.t0|0;const N=P.reduce((a,p)=>a+p[1].length,0),p=v.o.pic,s={im:p,cols:8,rows:Math.ceil(N/8),n:N,box:SB,keep:k==='a',re:()=>mk().then(v=>{s.im=v.o.pic})};if(o.off||m.off){p.close?p.close():p.width=p.height=0;return}try{GFX.cut(s)}catch(e){}m.S.push(s);let c0=0;for(const[set,sl]of P){const T=m.T[set]||(m.T[set]=Array(ND).fill(null));sl.forEach((n,c)=>{for(let j=0;j<ND;j++)if(!T[j]||far(j,n)<far(j,T[j][2]))T[j]=[s,c0+c,n]});c0+=sl.length;T.n=(T.n||0)+1}}))};
+ /* the boost is a fart: the driver looks back at us with a guilty face */
+ const GF={gas:1,lid:.78,brow:-.55,smile:.15,teeth:.35},fine=(i,kd)=>{/* the others get as many directions as I do */get(i,kd,'b',['drive',every(2,n=>n%6),{}]);if(sun)get(i,kd,'c',['gas',every(3),GF])};
+ for(let i=0;i<4;i++)get(i,o.kt?o.kt[i]:'car','a',['drive',every(6),{}]);if(sun)get(0,'jeep','a',['drive',every(6),{}]);
+ o.need=o.W.length;for(let i=0;i<4;i++)fine(i,o.kt?o.kt[i]:'car');
+ /* after the choice of a car: the finer pictures of the chosen one, the other leaves the memory */
+ o.chose=kd=>{const e=kd==='jeep'?'car':'jeep',m=o.mk[0];if(m[e]){drop(m[e]);delete m[e]}if(kd==='jeep')fine(0,kd)};
+ o.want=(i,kd)=>{if(o.mk[i][kd])return;get(i,kd,'a',['drive',every(6),{}]);fine(i,kd)};if(window.TRY){let b=1;TRY.makes=()=>b;Promise.all(o.W).then(()=>{b=0})}return Promise.all(o.W)};
+window.SCN=sun=>{if(!ST||ST.sun!==sun)return null;const t=performance.now();Promise.all(ST.W.slice(0,ST.need)).then(()=>{if(window.TRY)TRY.lateMs=Math.max(1,performance.now()-t)});return ST};
+window.SCUT={"day":{"bush0":[0.064,0.195,0.942,1.0],"bush1":[0.035,0.231,0.919,0.982],"bush2":[0.0,0.16,0.93,0.964],"croc":[0.084,0.108,0.934,0.952],"fans":[0.029,0.018,0.969,0.982],"hippo":[0.066,0.108,0.916,0.952],"pad0":[0.031,0.091,0.969,0.955],"pad1":[0.031,0.0,0.969,0.966],"torch":[0.175,0.215,0.825,0.944]},"sun":{"bush0":[0.064,0.195,0.942,1.0],"bush1":[0.035,0.231,0.919,0.982],"bush2":[0.0,0.16,0.93,0.964],"croc":[0.084,0.108,0.934,0.952],"fans":[0.029,0.018,0.969,0.982],"hippo":[0.066,0.108,0.916,0.952],"pad0":[0.031,0.091,0.969,0.955],"pad1":[0.031,0.0,0.969,0.966],"torch":[0.175,0.215,0.825,0.944]}};

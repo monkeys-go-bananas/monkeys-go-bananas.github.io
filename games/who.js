@@ -1,4 +1,4 @@
-/* WHO (Shelly, 2026-12-26): which monkey is mine, and who runs away in tag. The same marks in every game that uses them:
+/* WHO (user, 2026-12-26): which monkey is mine, and who runs away in tag. The same marks in every game that uses them:
    mine = white outline + bouncing arrow in my colour, seen only on my own screen; at the start the arrow is bigger and rings close in on my monkey.
    the runner in tag = gold outline + a round gold badge with a running figure, seen by everyone.
    Everything is a picture made once and kept. Q = the graphics-card renderer (games/gfx.js) or null for the 2D canvas x. */

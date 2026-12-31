@@ -1,4 +1,4 @@
-/* funny extras shared by the monkey run (dash) and tag (Shelly, 2026-12-26): swollen / red / green / hot / big-headed monkeys, one painted stink cloud,
+/* funny extras shared by the monkey run (dash) and tag (user, 2026-12-26): swollen / red / green / hot / big-headed monkeys, one painted stink cloud,
    beans, chili pepper, and the surprises in the middle of a game: a giant chicken, giant heads, an old monkey who throws a shoe at the leader.
    Everything here only draws and makes sounds; the rules are inside dash.js and tag.js. Looks, sizes and sounds are mine. */
 (()=>{
@@ -36,7 +36,7 @@ const PICS={
   for(const[a,b,r,d]of[[-42,-8,17,1],[46,2,19,-1],[0,22,15,1],[4,-34,14,-1]]){x.beginPath();for(let i=0;i<=30;i++){const t=i/30*TAU*1.6*d,q=r*(1-i/34);x.lineTo(a+Math.cos(t)*q,b+Math.sin(t)*q*.8)}ol(x,3.6,'rgba(110,108,10,.75)')}
   x.fillStyle='rgba(255,255,220,.45)';for(const[a,b,r,s]of[[-52,-34,14,6],[-6,-60,17,6],[40,-38,13,5]]){x.beginPath();x.ellipse(a,b,r,s,-.35,0,TAU);x.fill()}}],
  fly:[16,12,8,7,x=>{x.fillStyle='#e8f6ffd0';for(const s of[-1,1]){x.beginPath();x.ellipse(s*4,-2,3.6,2,s*.6,0,TAU);x.fill()}x.fillStyle='#1d1230';x.beginPath();x.ellipse(0,1,3.4,2.6,0,0,TAU);x.fill();x.fillStyle='#ff4a4a';x.beginPath();x.arc(2.4,.2,1,0,TAU);x.fill()}],
- beans:[48,60,22,46,x=>{/* a small open tin of beans, the lid bent back (Shelly 2026-12-26 21:01: small, like an open can) */const e=(b,rx,ry)=>{x.beginPath();x.ellipse(0,b,rx,ry,0,0,TAU)};
+ beans:[48,60,22,46,x=>{/* a small open tin of beans, the lid bent back (user 2026-12-26 21:01: small, like an open can) */const e=(b,rx,ry)=>{x.beginPath();x.ellipse(0,b,rx,ry,0,0,TAU)};
   x.save();x.translate(12,-25);x.rotate(1.15);let g=x.createLinearGradient(-13,0,13,0);g.addColorStop(0,'#f6f9fc');g.addColorStop(.5,'#b4bfcc');g.addColorStop(1,'#e6ecf2');x.fillStyle=g;x.beginPath();x.ellipse(-12,0,13,6.5,0,0,TAU);x.fill();ol(x,2);x.beginPath();x.ellipse(-12,0,8.5,3.8,0,0,TAU);ol(x,1.1,'#7d8a99');x.restore();
   g=x.createLinearGradient(-14,0,14,0);g.addColorStop(0,'#8e9aa8');g.addColorStop(.3,'#f4f8fb');g.addColorStop(.65,'#b9c4d0');g.addColorStop(1,'#6f7b8a');x.fillStyle=g;x.beginPath();x.moveTo(-14,-22);x.lineTo(-14,6);x.ellipse(0,6,14,5,0,Math.PI,0,true);x.lineTo(14,-22);x.closePath();x.fill();ol(x,2.4);
   g=x.createLinearGradient(-14,0,14,0);g.addColorStop(0,'#1f5fb8');g.addColorStop(.3,'#5cb2ff');g.addColorStop(1,'#1a4a98');x.fillStyle=g;x.beginPath();x.moveTo(-13,-14);x.ellipse(0,-14,13,4.6,0,Math.PI,0,true);x.lineTo(13,3);x.ellipse(0,3,13,4.6,0,0,Math.PI);x.closePath();x.fill();
@@ -102,7 +102,7 @@ const snd={
  hot:()=>tone((a,t)=>voice(a,t,.5,'sawtooth',[[0,300],[.5,900],[1,1100]],.35,1200,2))
 };
 /* what happens in the middle of a game: k 0 chicken, 1 giant heads, 2 old monkey, -1 nothing; R = the shared random numbers of the match, so every phone has the same one. window.__fun = a fixed one for tests */
-/* surprises are OFF (Shelly 2026-12-26 21:01: not yet); true brings back the chicken, the giant heads and the shoe in dash and tag */const SURPRISES=false;
+/* surprises are OFF (user 2026-12-26 21:01: not yet); true brings back the chicken, the giant heads and the shoe in dash and tag */const SURPRISES=false;
 const pick=(a,b,R=Math.random)=>{const u=R(),k=R(),t=R(),s=R();if(window.__fun)return{sd:s,...window.__fun};return{k:SURPRISES&&u<.6?Math.floor(k*3):-1,at:a+(b-a)*t,sd:s}};
 window.FUN={look,put,mon,cloud,chicken,dizzy,old,snd,pick,FACE,OLD,THROW,HIT,OUT,setOut:f=>dst=f,warm:()=>{try{window.rotImg&&rotImg(OLD,null,45,0,1,24,1)}catch(e){}}};
 })();

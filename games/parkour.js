@@ -20,9 +20,9 @@ window.__GP['parkour']=function(c){
     if(SUN){/* hidden shaft behind the right wall: tunnel floor at 85, a short climb, the crown at 89, way back out at 90 (layout mine) */const Z=(i,a,b)=>F[i].push({x0:WW+a,x1:WW+b,sec:1,col:'#3cc8e8'});Z(SECF,-WALL,WX);Z(SECF+1,40,90);Z(SECF+2,120,170);Z(SECF+3,230,265);Z(SECF+4,300,335);Z(SECF+3,370,405);Z(SECF+4,440,475);Z(SECF+4,505,SW)}/* user: a little normal parkour first, then stones over water *//* user 2026-12-11: parkour over water, crown at the end */
     {const prev=F[TOP-1][0],cx=(prev.x0+prev.x1)/2,x0=Math.max(WALL,Math.min(WW-WALL-180,cx-90));F.push([{x0,x1:x0+180,fin:true}])}
     const p={x:WW/2+(c.room&&c.room.seat?[-60,-20,20,60][c.room.seat(0)&3]:0),h:0,vx:0,vh:0,on:0,face:1};window.__pk={p,F,get spc(){return SPC},keys:()=>keys,get secO(){return secO},get got(){return crownGot},setLava:v=>{lava=v},get lava(){return lava}};let lava=-60,scroll=0,camT=0,landH=0,broken=[],camX=WW/2-VW/2,camH=0,t=0,floor=0,ended=false,last=performance.now(),keys={},touch=new Map(),jumpHeld=false,squash=0,fx=[];
-    /* a joke's sound that comes up often plays only some of the times, the picture always (Shelly 2026-12-26): true once, then after lo..hi silent ones */
+    /* a joke's sound that comes up often plays only some of the times, the picture always (user 2026-12-26): true once, then after lo..hi silent ones */
     const JNOW=(lo,hi,k=0)=>()=>{if(k-->0)return false;k=lo+Math.floor(Math.random()*(hi-lo+1));return true};
-    /* a funny face painted on the real monkey picture (Shelly's jokes, 2026-12-26). Everything is a kept picture: painted once, then only moved. YF = mouth x, mouth y, size and neck height of every kind in the picture turned 60 degrees (104 x 162 units); in the face's own units the eyes are at -5,-17 and 9,-17 and the mouth at 0,0 */
+    /* a funny face painted on the real monkey picture (the user's jokes, 2026-12-26). Everything is a kept picture: painted once, then only moved. YF = mouth x, mouth y, size and neck height of every kind in the picture turned 60 degrees (104 x 162 units); in the face's own units the eyes are at -5,-17 and 9,-17 and the mouth at 0,0 */
     const YF={'':[69,93,1,105],chimp:[72,91,1,102],golden:[70,94,1,105],gorilla:[72,92,1.05,100],tarsier:[65,109,.8,117],baboon:[74,94,1,105],mandrill:[77,95,1,102],snowmac:[73,91,1,108],pygmy:[68,107,.8,116],proboscis:[72,98,.9,103],tamarin:[65,98,.8,114],uakari:[69,97,1,105],gelada:[71,97,1,102],howler:[71,90,1,104],gibbon:[66,98,.9,108],douc:[70,98,.9,107],liontail:[72,98,1,105],marmoset:[63,114,.7,120],ayeaye:[65,103,.85,113],orangutan:[80,86,1.15,100],goldsnub:[72,96,1,105],cyborg:[76,90,1,103]};
     const JP=(b,I='#1d1230')=>({el:(x,y,rx,ry,f,w=0,s=I,r=0)=>{b.beginPath();b.ellipse(x,y,rx,ry,r,0,6.2832);if(f){b.fillStyle=f;b.fill()}if(w){b.strokeStyle=s;b.lineWidth=w;b.stroke()}},ph:(d,f,w=0,s=I)=>{const p=new Path2D(d);if(f){b.fillStyle=f;b.fill(p)}if(w){b.strokeStyle=s;b.lineWidth=w;b.stroke(p)}}});
     const JIM=eq=>window.GFX&&(GFX.sim||GFX.im)(eq,60,0),JK=(eq,K)=>K*(GFX.PK[(eq||{}).kind]||1);
@@ -34,7 +34,7 @@ window.__GP['parkour']=function(c){
     /* the mouth (plus dx,dy in face units) on the screen */
     const JM=(eq,X,Y,k,o={},fx=1,rot=0,dx=0,dy=0)=>{const[mx,my,s,nk]=YF[(eq||{}).kind||'']||YF[''],K=o.k||1.22,c=Math.cos(o.r||0),n=Math.sin(o.r||0),u=((mx-52)+dx*s)*K,v=((my-nk)+dy*s)*K,x=(u*c-v*n)*k*fx,y=(u*n+v*c+nk-162)*k,C=Math.cos(rot),N=Math.sin(rot);return[X+x*C-y*N,Y+2*k+x*N+y*C]};
     const JPUT=(Q,pc,X,Y,k,res,fx=1,fy=1,rot=0,a=1,lit=.4)=>Q.put(Q.pic(pc,160,200,80,196,Math.max(.4,Math.min(1.7,res*k*1.1)),b=>b.drawImage(pc,-80,-196,160,200)),X,Y+2*k,k*fx,k*fy,rot,a,lit);
-    /* the flat monkey itself (Shelly 2026-12-26: a stretched picture is not enough): two kept drawings, f 0 = a pancake with arms and legs thrown to the sides and eyes popping out, f 1 = the body as a spring on the way up. The head is the player's own, with hat and glasses */
+    /* the flat monkey itself (user 2026-12-26: a stretched picture is not enough): two kept drawings, f 0 = a pancake with arms and legs thrown to the sides and eyes popping out, f 1 = the body as a spring on the way up. The head is the player's own, with hat and glasses */
     const PNC=new WeakMap(),panPic=(im,eq,f)=>{let C=PNC.get(im);if(!C)PNC.set(im,C=[]);if(C[f])return C[f];const z=1.8,cc=GFX.cvs(260*z,240*z),b=cc.getContext('2d'),{el,ph}=JP(b),I='#1d1230',q=im.width/104,[mx,my,s,nk]=YF[(eq||{}).kind||'']||YF[''];
      let fur='#7a4a24',top=fur;try{fur='#'+(GFX.fur?GFX.fur(im):0x7a4a24).toString(16).padStart(6,'0');const d=im.getContext('2d').getImageData(46*q|0,124*q|0,6*q|0||1,6*q|0||1).data;let r=0,g=0,l=0,n=0;for(let i=0;i<d.length;i+=4)if(d[i+3]>200){r+=d[i];g+=d[i+1];l+=d[i+2];n++}if(n)top=`rgb(${r/n|0},${g/n|0},${l/n|0})`;else top=fur}catch(e){top=fur}
      b.scale(z,z);b.translate(130,226);b.lineCap=b.lineJoin='round';b.imageSmoothingQuality='high';
@@ -63,8 +63,8 @@ window.__GP['parkour']=function(c){
      /* the pancake shivers; the spring shoots up, overshoots and settles */
      const w=f?1+Math.exp(-u*14)*Math.cos(u*42)*-.42:1+Math.exp(-u*13)*Math.sin(u*60)*.13,g=2-w;
      Q.put(Q.pic(pc,260,240,130,226,1.8,b=>b.drawImage(pc,-130,-226,260,240)),X,Y+1,K*g*face,K*w,0,1,.4);return 1};
-    /* a hard landing (Shelly 2026-12-26): the monkey is flat like a pancake for a moment and springs back. The two drawings are in flat.js; speed, place and jumping are untouched */
-    let shP=[0,0];const panNow=JNOW(3,5,1+Math.floor(Math.random()*3));let panT=9,panA=-9,panX=0,panH=0;const panGo=v=>{if(v<930||panR<2||t-panA<2.5||c.tut)return;panA=t;panT=0;panX=p.x;panH=p.h;window.SHM&&SHM('squash',0,0.07,()=>[shP[0],shP[1]-6*S,146*S],SG);if(!panNow())return;
+    /* a hard landing (user 2026-12-26): the monkey is flat like a pancake for a moment and springs back. The two drawings are in flat.js; speed, place and jumping are untouched */
+    let shP=[0,0];const panNow=JNOW(3,5,1+Math.floor(Math.random()*3));let panT=9,panA=-9,panX=0,panH=0;const panGo=v=>{if(v<930||panR<2||t-panA<2.5||c.tut)return;panA=t;panT=0;panX=p.x;panH=p.h;window.SHM&&(!NL||window.MKFUN)&&SHM('squash',0,0.07,()=>[shP[0],shP[1]-6*S,146*S],SG);if(!panNow())return;
      try{const a=__K.sac();if(!a)return;const T=a.currentTime+.005,O=__K.OUT(a),n=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();n.buffer=__K.noiseBuf(a);f.type='lowpass';f.frequency.setValueAtTime(1500,T);f.frequency.exponentialRampToValueAtTime(180,T+.13);g.gain.setValueAtTime(.9,T);g.gain.exponentialRampToValueAtTime(.001,T+.15);n.connect(f).connect(g).connect(O);n.start(T,Math.random()*.5);n.stop(T+.16);
       const o=a.createOscillator(),w=a.createOscillator(),wg=a.createGain(),h=a.createGain(),B=T+.25;o.type='triangle';o.frequency.setValueAtTime(130,B);o.frequency.exponentialRampToValueAtTime(420,B+.32);w.frequency.value=24;wg.gain.value=55;w.connect(wg).connect(o.frequency);h.gain.setValueAtTime(.001,B);h.gain.exponentialRampToValueAtTime(.4,B+.02);h.gain.exponentialRampToValueAtTime(.001,B+.4);o.connect(h).connect(O);o.start(B);w.start(B);o.stop(B+.42);w.stop(B+.42)}catch(e){}};
     const PAN=[[0,1],[.045,.34],[.46,.86],[.53,1.07],[.6,1]],panQ=()=>{if(panT>=.6||!window.GFX||!SG||!SG.ok)return 1-squash*1.5;let i=1;while(PAN[i][0]<panT)i++;const[a,p0]=PAN[i-1],[b,p1]=PAN[i],u=(panT-a)/(b-a);return p0+(p1-p0)*u*u*(3-2*u)};
@@ -180,6 +180,70 @@ vec2 q=vec2(x*.012,d*.016-t*.12);float f=fb(q*1.6+fb(q*2.3+t*.10)*1.3),cr=net(q*
      if(SUN){const lyU=(OY-lava*S)/S;if(lyU<VH+90){Q.world(S,0,0);const a=Math.max(0,lyU-90);Q.area('lava',0,a,VW,VH-a+2,{uA:[camX,lyU,0,0]},1)}}
      else if(t>3||scroll>0){Q.world(S,0,0);Q.quad(Q.C.px,0,VH-26,VW,VH-26,VW,VH+2,0,VH+2,0x000000,1,1,0,0,0x7a1c3a)}
      Q.world(S,-camX*S,OY);Q.texts()});
+    /* ---------- the new look: monkeys and scenery are ready pictures of models (game-src/ailook/kit: w/poses/parkour.js, w/props/parkour.js, tools/pprops.js, tools/tall.js). Only the drawing: rules, speeds and places are the game's own ---------- */
+    const NL=!!window.MK&&!!window.PKN&&PKN(SUN),ND=15.5,NBX={p:[-4.6,-2,4.6,.3],fin:[-5.4,-2.4,5.4,1.4],pad:[-4.6,-.5,4.6,.5],spring:[-.5,-.95,.5,.1],pole:[-.95,0,.95,12]};if(NL)panR=2;
+    /* the mark of my own monkey (user 2026-12-29: a white outline looks odd on the new figures): a soft light in my colour behind it, part of my picture, made once; each cell alone, so that no light runs into the next one */
+    const nMark=(im,px,cols,rows)=>{const w=im.width,h=im.height,cw=w/cols,ch=h/rows,c=GFX.cvs(w,h),z=c.getContext('2d'),n=parseInt(MYC.slice(1),16),li=q=>'rgb('+[16,8,0].map(k=>Math.round((n>>k&255)+(255-(n>>k&255))*q)).join()+')';for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){const X=Math.round(i*cw),Y=Math.round(j*ch),W2=Math.round((i+1)*cw)-X,H2=Math.round((j+1)*ch)-Y;z.save();z.beginPath();z.rect(X,Y,W2,H2);z.clip();/* the picture itself stands outside, only its light falls into the cell */z.shadowOffsetX=w*2;for(const[r,q,m]of[[6.5,.12,3],[1.8,.55,2]]){z.shadowBlur=px*r;z.shadowColor=li(q);for(let k=0;k<m;k++)z.drawImage(im,X,Y,W2,H2,X-w*2,Y,W2,H2)}z.restore()}z.drawImage(im,0,0);return c};
+    const nT=(o,k)=>o[k]&&SG.big('pk'+o.i+k,'1',()=>{if(!o.i)return nMark(o[k].im,2.4*S*SG.D,o[k].cols,o[k].rows);o[k].im.keep=1;return o[k].im});
+    const nPic=n=>{const im=NL.im[n],b=NBX[n]||NBX.p;if(!im||!im.complete||!im.naturalWidth)return null;const w=(b[2]-b[0])*20,h=(b[3]-b[1])*20;return SG.pic('pk'+n,w,h,-b[0]*20,b[3]*20,Math.min(1.5,S*SG.D*1.1),q=>q.drawImage(im,b[0]*20,-b[3]*20,w,h))};
+    const nP=(n,X,Y,sx=1,sy=1,rot=0,a=1)=>{const c=nPic(n);if(c)SG.put(c,X,Y,sx,sy,rot,a)};
+    /* any width from one picture: the left half from its left end, the right half from its right end. hw = where the picture's platform ends */
+    const nWide=(n,X,Y,w,hw=84,a=1)=>{const m=nPic(n);if(!m)return;/* the two halves meet in the middle of a board or a stud, so the join doesn't show */const g=n==='pad'?11.5:SUN?9.2:12,v=hw-Math.min(6,Math.max(0,Math.round((hw-w/2)/g)))*g,k=w/2/v,U=(m.U-m.u)/m.w,cut=(x0,x1,px)=>({...m,u:m.u+U*(x0+m.px),U:m.u+U*(x1+m.px),w:x1-x0,px});SG.put(cut(-m.px,-hw+v+.3,m.px-hw),X,Y,k,1,0,a);SG.put(cut(hw-v,m.w-m.px,0),X+w/2,Y,k,1,0,a)};
+    /* cell i of a sheet, feet at X,Y; D = game units for one unit of the model */
+    const nCell=(o,k,i,X,Y,D,fl,rot,a,sx=1,sy=1,up=0)=>{const s=o[k],t=nT(o,k);if(!t)return;const B=s.box,u=(i%s.cols)/s.cols,v=(i/s.cols|0)/s.rows,y=c=>-(c-up)*D*sy,x0=B[0]*D*fl*sx,x1=B[2]*D*fl*sx,y0=y(B[3]),y1=y(B[1]),c=Math.cos(rot),z=Math.sin(rot);Y-=up*D*sy;SG.quad({u,v,U:u+1/s.cols,V:v+1/s.rows},X+x0*c-y0*z,Y+x0*z+y0*c,X+x1*c-y0*z,Y+x1*z+y0*c,X+x1*c-y1*z,Y+x1*z+y1*c,X+x0*c-y1*z,Y+x0*z+y1*c,0xffffff,a,0,0,0,null,t)};
+    /* lava (sun) or the clouds that rise from below (regular): a strip 480 wide that repeats */
+    const nTide=k=>{const z=Math.min(1.5,S*SG.D*1.1),w=480,h=SUN?190:58,cc=GFX.cvs(w*z,h*z),b=cc.getContext('2d'),T=6.2832;b.scale(cc.width/w,z);const top=SUN?X=>11-5*Math.sin(X/w*T*(k?3:4)+k)-3*Math.sin(X/w*T*(k?8:7)+2):X=>{let m=0;for(let c=0;c<8;c++){const r=40+(c*7%3)*9;let q=Math.abs(X-c*60-(k?28:0))%w;q=Math.min(q,w-q)/r;if(q<1)m=Math.max(m,Math.sqrt(1-q*q)*(.62+(c*5%4)*.12))}return 32-29*m},path=d=>{b.beginPath();b.moveTo(0,h);for(let X=0;X<=w;X+=3)b.lineTo(X,top(X)+d);b.lineTo(w,h);b.closePath()};
+     const C=SUN?(k?['#ffb62e','#f4511e','#a3142a','#fff0a0','#5e0d22']:['#ff8a24','#d8321c','#7d1030','#ffd45a','#5e0d22']):(k?['#ffffff','#ffd9e2','#ff9fb4','#ffffff','#8a5a8c']:['#fbe3ee','#f2b6cc','#e58fae','#ffffff','#8a5a8c']);
+     path(0);b.fillStyle=C[4];b.fill();path(2.2);b.fillStyle=C[3];b.fill();path(6);const g=b.createLinearGradient(0,8,0,h);g.addColorStop(0,C[0]);g.addColorStop(SUN?.35:.5,C[1]);g.addColorStop(1,C[2]);b.fillStyle=g;b.fill();
+     if(SUN&&k){b.save();path(9);b.clip();b.lineCap='round';for(const[X,Y,l,q,c]of[[40,34,46,7,'#ffd95a'],[168,46,60,8,'#ffcf4a'],[310,31,40,6,'#ffe27a'],[408,52,52,8,'#ffc23a'],[95,72,58,9,'#c92a20'],[250,80,70,10,'#bf2420'],[380,92,64,10,'#b01e26'],[30,108,60,11,'#961628'],[190,122,80,12,'#8c1428']]){b.strokeStyle=c;b.lineWidth=q;b.globalAlpha=.8;b.beginPath();b.moveTo(X-l/2,Y);b.quadraticCurveTo(X,Y-q*1.3,X+l/2,Y);b.stroke()}b.restore();b.globalAlpha=1;for(const[X,Y,r]of[[100,28,6],[236,38,5],[356,46,7],[452,30,5]]){b.fillStyle='#fff0a0';b.beginPath();b.arc(X,Y,r,0,7);b.fill();b.fillStyle='#ff9a2a';b.beginPath();b.arc(X+1,Y+1.4,r*.68,0,7);b.fill()}}
+     return cc};
+    const nTideP=(k,y,o,a=1)=>{const w=480,h=SUN?190:58,t=SG.big('td'+k,S.toFixed(2),()=>nTide(k));for(let X=-(((o%w)+w)%w);X<VW;X+=w)SG.picture(t,X,y,w+.4,h,0,a)};
+    const nCrack=()=>gb('nck',64,24,0,1,b=>{b.lineJoin=b.lineCap='round';for(const[c2,lw,o]of[['#ffffffb0',1.4,1.3],['#2a1830',2.4,0]]){b.strokeStyle=c2;b.lineWidth=lw;for(let k=0;k<3;k++){const X=11+k*20+o;b.beginPath();b.moveTo(X-4,1);b.lineTo(X+3,7);b.lineTo(X-3,12);b.lineTo(X+3,20);b.moveTo(X+3,7);b.lineTo(X+8,10);b.stroke()}}});
+    /* who does what: 0 = me, 1-3 = the others */
+    const nA=[0,1,2,3].map(()=>({x:null,y:0,v:0,ph:0,air:0,sq:0})),nDance=TT=>8+(Math.floor(TT*10)%8);
+    const nMon=(m,dt,TT)=>{const[mx,my,face,sq0,,air,,al,me]=m,j=me?0:m[10],o=NL.mk[j],q=nA[j],X=mx/S+camX,Y=(my-H-camH*S)/S;if(!o||!o.mv)return;const dx=q.x==null?0:X-q.x,dy=q.x==null?0:Y-q.y;q.x=X;q.y=Y;if(Math.abs(dx)<60&&Math.abs(dy)<90){q.ph+=Math.abs(dx)/100;q.v+=((me&&!ended?-p.vh:dy/Math.max(.008,dt))-q.v)*Math.min(1,dt*(me?60:14))}
+     if(q.air&&!air)q.sq=1;q.air=air;q.sq=Math.max(0,q.sq-dt*5.5);const top=-TOP*FH,won=!air&&Math.abs(Y-top)<3&&(me?ended:1),out=me&&ended&&dqMe&&air;
+     let k='mv',i=8,sx=1,sy=1,rot=0,up=0;const pan=me&&panT>=.045&&panT<.47&&!ended;
+     if(pan&&o.fn){k='fn';i=panT<.27?(Math.floor(panT*24)&1):2;if(i===2){const u=panT-.27;sy=1+Math.exp(-u*12)*Math.cos(u*40)*.16;sx=2-sy}}
+     else if((won||me&&ended&&window.DNC&&p.on)&&o.fn){k='fn';i=nDance(TT+j*.23)}
+     else if(out&&o.fn){k='fn';i=4+(Math.floor(TT*9)&3);rot=TT*5%6.2832;up=1.7}
+     else if(air){const v=q.v;i=v<-420?10:v<-170?11:v<120?12:v<520?13:14;const f=Math.max(-.06,Math.min(.09,-v/6000));sy=1+f;sx=1-f;rot=me?Math.max(-.2,Math.min(.2,p.vx/1700)):Math.max(-.12,Math.min(.12,dx/Math.max(.008,dt)/2400));up=1.6}
+     else if(Math.abs(dx)>.15||me&&Math.abs(p.vx)>20&&!ended)i=Math.floor(q.ph*8)&7;
+     else{i=(TT*.31+j*.37)%1>.955?9:8;const b=Math.sin(TT*2.6+j)*.012;sy=1+b;sx=1-b}
+     if(!air&&!pan){const f=Math.sin(q.sq*3.14)*.15;sy-=f;sx+=f;if(me&&panT<.6&&panT>=.47){sy=2-(2-panQ());sx=2-sy}}
+     if(!air)SG.spr('soft',X,Y+1,46,9,0,0x140a2a,.42);
+     nCell(o,k,i,X,Y+1.5,ND,face<0?-1:1,rot,me?al:.92,sx,sy,up)};
+    /* every picture goes to the graphics chip in the first moments, while the screen still stands, a few in each frame */
+    let nQ=null;const nWarm=()=>{if(!nQ){nQ=[];for(const k of['mv','fn'])for(const o of NL.mk)nQ.push(()=>nT(o,k));for(const k of[0,1])nQ.push(()=>nTideP(k,VH+400,0));for(const n in NL.im)if(n!=='far')nQ.push(()=>nPic(n))}for(let n=0;n<3&&nQ.length;n++)nQ.shift()()};
+    const nDraw=()=>SG.run(W,H,dt=>{if(window.SHN&&window.MKFUN)SHN(SG,.2,pfS,pfA);window.TRY&&TRY.tick&&TRY.tick(performance.now());const Q=SG,TT=Q.t,CLF=Q.calm(),OY=H+camH*S,y0=-camH-VH,yv=VH+4,X0=camX-60,X1=camX+VW+60;if(!nQ||nQ.length)nWarm();
+     Q.ui();Q.world(S,0,0);
+     /* one tall picture of the whole way up: the bottom at the start, the top at the flag */
+     {const im=NL.im.far,ph=1500*VW/WW,u=Math.min(1,Math.max(0,camH/Math.max(1,TOP*FH-VH*.5)));if(im&&im.naturalWidth)Q.picture(Q.big('far','1',()=>{im.keep=1;return im}),0,-(ph-VH)*(1-u),VW,ph,0,1);else Q.grad(0,0,VW,VH,SUN?0x4b2f82:0x9fdcfb,SUN?0xe0605e:0xffedc2)}
+     Q.world(S,-camX*S,OY);
+     if(secO){Q.grad(WW,y0,SW,yv,0x2b3f9a,0x142a66);const wy=-(SECF*FH-22),n=24;for(let i=0;i<n;i++){const a=WW+WX+(SW-WX)*i/n,b=WW+WX+(SW-WX)*(i+1)/n,ya=wy+Math.sin(a*S/14+t*3)*3,yb=wy+Math.sin(b*S/14+t*3)*3;Q.quad(Q.C.px,a,ya,b,yb,b,y0+yv,a,y0+yv,0x3ad0f0,.92,0,0,0,0x0e5aa0);Q.line(a,ya,b,yb,3,0xe8fdff,1)}}
+     for(let k=Math.floor(camH/240);k*240<camH+VH;k++){nP('pole',7,-k*240);nP('pole',WW-7,-k*240,-1);if(secO)nP('pole',WW+SW+7,-k*240)}
+     if(secO){Q.grad(WW-WALL-3,-(SECF*FH+FH*.95),WALL+6,FH*.95,0x1c2f78,0x1c2f78);Q.grad(WW-WALL-3,-(SECF*FH+FH*.95),WALL+6,3,0x6af0ff,0x6af0ff,.8)}
+     if(SUN&&secO&&!crownGot){const cx=WW+530,cy=-(SECF+4)*FH-26+Math.sin(t*3)*3;Q.spr('glow',cx,cy,120,120,0,0x3cf0ff,.8+.2*Math.sin(t*4),1);Q.put(gb('crw2',44,44,22,28,b=>{b.lineJoin='round';b.fillStyle='#c0142a';b.beginPath();b.ellipse(0,-6,11,10,0,Math.PI,0);b.fill();b.beginPath();for(const[u,v]of[[-14,6],[-15,-5],[-11,-15],[-6,-5],[0,-19],[6,-5],[11,-15],[15,-5],[14,6]])b.lineTo(u,v);b.closePath();b.strokeStyle='#5a3206';b.lineWidth=4;b.stroke();b.fillStyle=GK.gr(b,0,-18,0,6,'#fff0a0','#ffcf2e','#d08a10');b.fill();b.lineWidth=1.2;for(const[u,v]of[[-11,-16],[0,-20],[11,-16]]){b.fillStyle='#e8feff';b.beginPath();b.arc(u,v,2.8,0,7);b.fill();b.stroke()}b.fillStyle='#1f6fff';for(const u of[-7,0,7]){b.beginPath();b.arc(u,1,2.2,0,7);b.fill()}}),cx,cy,1.15,1.15)}
+     const i0=Math.max(1,Math.floor(camH/FH)-1),i1=Math.min(TOP,Math.ceil((camH+VH)/FH)+1);
+     for(let i=i0;i<=i1;i++){const y=-i*FH;for(const q of F[i]){const bo=q.boing=Math.max(0,(q.boing||0)-dt);if(q.broken>0||q.x1<X0||q.x0>X1)continue;const w=q.x1-q.x0,X=q.x0+(q.ct>.08?Math.sin(t*90)*2:0),c=COLS.indexOf(q.col);
+       if(q.fin){Q.spr('glow',X+w/2,y-24,w*1.9,190,0,SUN?0xffc060:0xfff0b0,.55+.15*Math.sin(TT*4),1);nP('fin',X+w/2,y);
+        const fx=X+w/2+44,wv=u=>Math.sin(TT*5-u*.9)*u*.6,P=(k,a,e)=>[fx+3+k*8+(k?e*.4:0),y-78+a*9+wv(k)+(a===0?-e:a===4?e:0)];Q.line(fx,y,fx,y-82,7,0x3a2142,1);Q.line(fx,y-1,fx,y-81,4,0xffc83a,1);Q.spr('disc',fx,y-84,13,13,0,0x3a2142,1);Q.spr('disc',fx,y-84,9.500,9.500,0,0xffc83a,1);
+        for(let k=0;k<6;k++)Q.quad(Q.C.px,...P(k,0,2.2),...P(k+1,0,2.2),...P(k+1,4,2.2),...P(k,4,2.2),0x3a2142,1);for(let a=0;a<4;a++)for(let k=0;k<6;k++){const s=1-.13*Math.max(0,Math.sin(TT*5-k*.9+1)),v=(a+k)%2?[62,44,86]:[255,252,240];Q.quad(Q.C.px,...P(k,a,0),...P(k+1,a,0),...P(k+1,a+1,0),...P(k,a+1,0),(v[0]*s|0)<<16|(v[1]*s|0)<<8|(v[2]*s|0),1)}continue}
+       nWide((q.crack?'c':'p')+(c<0?3:c),X,y,w);
+       if(q.crack){Q.put(nCrack(),X+(w-64)/2,y,1,1,0,1);if(q.ct>.02&&!CLF&&Math.random()<.4)Q.add({k:'chunk',x:X+Math.random()*w,y:y+16,vx:0,vy:20,g:700,s:5,d:.5,c:SUN?0x8d7f97:0xa08a78})}
+       if(q.spring){const u=bo/.3,ex=u>0?Math.sin(u*9)*8*u+7*u:0,n=w>100?3:2;Q.spr('glow',X+w/2,y-12,w*1.4,58,0,0x5affa0,.28+.1*Math.sin(TT*5)+u*.5,1);for(let k=0;k<n;k++)nP('spring',X+w*(k+.75)/(n+.5),y-12-ex,1,(13+ex)/17);nWide('pad',X+5,y-13-ex,w-10)}}
+      if(i%5===0&&i&&i<TOP)Q.label(String(i),WALL+22,y-10,16,'#ffd23f',4)}
+     window.LIFE&&LIFE('parkour',Q,{F,FH,p,i0,i1,near:(x,y)=>gM.some(m=>Math.hypot(m[0]/S+camX-x,(m[1]-OY)/S-y)<50)},dt);
+     Q.parts(0);
+     let me=null;for(const m of gM){if(m[8])me=m;else nMon(m,dt,TT)}if(me){nMon(me,dt,TT);const X=me[0]/S+camX,Y=(me[1]-OY)/S;WHO.arrow(Q,x,MYC,X,Y-76,.86,TT,WHO.ease(t-1.8),Y-32);if(!ended&&!CLF&&me[5]&&p.vh>300&&Math.random()<dt*24)Q.add({k:'glow',l:0,x:X+Q.rn(-10,10),y:Y,vx:0,vy:60,s:16,s1:3,d:.35,c:0xffffff,a:.6,add:1})}gM=[];
+     for(const f of fx)if(!f.txt){const a=Math.max(0,Math.min(1,f.life*3));f.rock?Q.spr('chunk',f.x,-f.h,9,9,f.life*9,SUN?0x8d7f97:0xa08a78,a):Q.spr('puff',f.x,-f.h,20,20,0,0xffffff,a*.8)}
+     if(!CLF){gP-=dt;if(gP<0){gP=SUN?.16:.4;const X=camX+Math.random()*VW;SUN?Q.add({k:'glow',x:X,y:y0+yv,vx:Q.rn(-16,16),vy:-Q.rn(60,150),s:Q.rn(5,10),s1:2,d:3,c:0xffb04a,a:.95,add:1}):Q.add({k:'glow',x:X,y:y0+Math.random()*yv,vx:Q.rn(-14,14),vy:Q.rn(-16,-4),s:7,s1:4,d:3,c:0xffffff,a:.7,fade:1})}}
+     if(SUN){const ly=OY-lava*S;if(ly<H+90*S&&!CLF&&Math.random()<dt*8)Q.add({k:'fire',ramp:1,x:camX+Math.random()*VW,y:-lava+6,vx:Q.rn(-30,30),vy:-Q.rn(120,260),g:420,s:Q.rn(9,20),s1:3,d:.9,a:1})}
+     Q.parts();Q.world(S,0,0);
+     if(SUN){const L=(OY-lava*S)/S;if(L<VH+60){Q.grad(0,L-70,VW,72,0xff7a2a,0xff7a2a,.0);Q.quad(Q.C.px,0,L-64,VW,L-64,VW,L+8,0,L+8,0x000000,1,1,0,0,0x8a3010);nTideP(0,L-15,camX+TT*26,1);nTideP(1,L-5+Math.sin(TT*1.6)*2,camX-TT*38+130);if(L+184<VH)Q.grad(0,L+184,VW,VH-L-182,0xa3142a,0x6a0c22)}}
+     else if(t>2.2||scroll>0){const u=Math.min(1,(t-2.2)*1.4)*(scroll>0?1:.8);nTideP(0,VH-50*u,TT*14,1);nTideP(1,VH-34*u+Math.sin(TT*1.4)*2,-TT*20+90,1)}
+     Q.world(S,-camX*S,OY);Q.texts();
+     /* the height bar, drawn by the chip so that the plain 2D canvas stays empty in play */Q.world(1,0,0);const bh=H-BTN-20,hb=bh*Math.min(1,p.h/(TOP*FH)),lb=bh*Math.max(0,Math.min(1,(SUN?lava:camH)/(TOP*FH)));Q.grad(W-8,10,4,bh,0xffffff,0xffffff,.13);Q.grad(W-8,H-BTN-10-hb,4,hb,0xffd23f,0xffd23f);Q.grad(W-10,H-BTN-10-lb,8,3,0xff5d1f,0xff5d1f)});
     c.und&&c.und(()=>{const u=[],a=(x,y,r)=>u.push([x,y,r]);a(SX(p.x),SY(p.h+24),28*S);rivals.forEach((r,j)=>{const q=c.room&&j<c.room.n&&SPC.see(j+1)||rivalAt(r,bclk);if(q&&q.x!=null&&q.h!=null)a(SX(q.x),SY(q.h+24),28*S)});return u});const frame=now=>{if(!c.alive()){off();if(SG)SG.free();return}const dt=c.fdt((now-last)/1000);last=now;if(A.clientWidth>0&&A.clientHeight>0&&(A.clientWidth!==A._fw||A.clientHeight!==A._fh))fit();/* height too: a stale canvas height stretched the picture, so touches and joysticks were off (user) */
      if(!ended){t+=dt+c.sk();const k=PIN=input(),ground=p.on!==null,MAXV=340,acc=ground?1500:900;
       if(k.l){p.vx-=acc*dt;p.face=-1}if(k.r){p.vx+=acc*dt;p.face=1}
@@ -241,7 +305,7 @@ vec2 q=vec2(x*.012,d*.016-t*.12);float f=fb(q*1.6+fb(q*2.3+t*.10)*1.3),cr=net(q*
       if(!OLD&&f.rock)f.vh-=600*dt;if(f.txt){x.fillStyle='#ffd23f';x.font=`700 ${22*S}px GalG,GalSans,sans-serif`;x.textAlign='center';x.fillText(f.txt,SX(f.x),SY(f.h))}else if(OLD){x.fillStyle=f.rock?'#d8d2ee':'#fff';if(f.rock){f.vh-=600*dt;x.fillRect(SX(f.x)-3*S,SY(f.h)-3*S,6*S,6*S)}else{x.beginPath();x.arc(SX(f.x),SY(f.h),3*S,0,7);x.fill()}}x.globalAlpha=1}
      fx=fx.filter(f=>f.life>0);
      // lava: solid bubbling red covering everything below its surface
-     if(!OLD)gDraw();
+     if(!OLD)NL?nDraw():gDraw();
      {const ly=SY(lava),bot=H-BTN;if(OLD&&SUN&&ly<bot+20){const surf=xx=>ly+Math.sin(xx/26+t*3.2)*5*S+Math.sin(xx/11-t*5)*2*S;
       const gl=x.createLinearGradient(0,ly-40*S,0,ly);gl.addColorStop(0,'#ff3b1f00');gl.addColorStop(1,'#ff3b1f88');x.fillStyle=gl;x.fillRect(0,ly-40*S,W,48*S);
       x.save();x.beginPath();x.moveTo(0,bot);for(let xx=0;xx<=W+8;xx+=6)x.lineTo(xx,surf(xx));x.lineTo(W,bot);x.closePath();
@@ -254,7 +318,7 @@ vec2 q=vec2(x*.012,d*.016-t*.12);float f=fb(q*1.6+fb(q*2.3+t*.10)*1.3),cr=net(q*
        if(ph>.85){x.strokeStyle='#ffd23f';x.lineWidth=2*S;x.beginPath();x.arc(bx,surf(bx),(ph-.85)*60*S,Math.PI,0);x.stroke()}}
       x.globalAlpha=1;x.restore()}}
      // height bar on the right
-     x.fillStyle='#ffffff22';x.fillRect(W-8,10,4,H-BTN-20);x.fillStyle='#ffd23f';const hb=(H-BTN-20)*Math.min(1,p.h/(TOP*FH));x.fillRect(W-8,H-BTN-10-hb,4,hb);x.fillStyle='#ff5d1f';const lb=(H-BTN-20)*Math.max(0,Math.min(1,(SUN?lava:camH)/(TOP*FH)));x.fillRect(W-10,H-BTN-10-lb,8,3);
+     if(OLD||!NL){x.fillStyle='#ffffff22';x.fillRect(W-8,10,4,H-BTN-20);x.fillStyle='#ffd23f';const hb=(H-BTN-20)*Math.min(1,p.h/(TOP*FH));x.fillRect(W-8,H-BTN-10-hb,4,hb);x.fillStyle='#ff5d1f';const lb=(H-BTN-20)*Math.max(0,Math.min(1,(SUN?lava:camH)/(TOP*FH)));x.fillRect(W-10,H-BTN-10-lb,8,3)}
      SPC.tick(dt);requestAnimationFrame(frame)};
     requestAnimationFrame(frame)};
 })();

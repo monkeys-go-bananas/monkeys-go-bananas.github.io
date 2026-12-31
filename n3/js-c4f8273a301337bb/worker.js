@@ -1,0 +1,4 @@
+/* makes the monkeys' pictures away from the page, so no screen stutters while it works. One job at a time, first come first served */
+import'./sprites.js';
+let q=[],on=0,z=0;const go=async()=>{if(on)return;on=1;while(q.length){const j=q.shift();try{globalThis.HQ=j.hq;if(j.part==='geo'){const g=MK.shapes(j.q,'@'+j.hq);postMessage({id:j.id,o:g,r:null});continue}const o=[],up=(k,c)=>{o.push([k,c.transferToImageBitmap()])};let r=null;if(j.part==='pic')up('pic',MK.pic(...j.a));else if(j.part==='sheet'){const g=MK.sheetG(j.q,j.o);let v;do v=g.next();while(!v.done);up('pic',v.value.c);r={cw:v.value.cw,ch:v.value.ch,pts:v.value.pts,box:v.value.box}}else r=MK.bake(j.q,j.K,j.guns,up,j.part);postMessage({id:j.id,o,r},o.map(x=>x[1]))}catch(e){postMessage({id:j.id,err:String(e&&e.stack||e)})}await new Promise(r=>setTimeout(r,0))}on=0;clearTimeout(z);z=setTimeout(()=>{if(!on)MK.close()},900)};
+onmessage=e=>{q.push(e.data);go()};postMessage({ready:1});
