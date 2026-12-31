@@ -1952,4 +1952,6 @@ POSE.carn_wave=(B,t,f,{arm})=>{const w=Math.sin(t*6.2832);B.torso.rotation.set(-
 POSE.carn_pop=(B,t,f,{arm})=>{const w=t*2-1;B.torso.rotation.set(0,0,w*.08);B.head.rotation.set(-.05,0,-w*.14);for(const s of[-1,1])arm(s,[-.3,0,s*(1.95+.25*w*s)],-s*.5,0,[0,0,0],1.12)};
 /* hit on the head: squashed, arms thrown aside */
 POSE.carn_bonk=(B,t,f,{arm})=>{B.torso.scale.y=.86;B.torso.rotation.set(.05,0,.10);B.head.rotation.set(.10,0,.20);for(const s of[-1,1])arm(s,[-.2,0,s*1.45],s*.7,0,[0,0,0],1.05)};
+/* a villain out of the barrel: leans forward, claws up */
+POSE.carn_evil=(B,t,f,{arm})=>{const w=t*2-1;B.torso.rotation.set(.14,0,w*.07);B.head.rotation.set(.04,w*.08,-w*.10);for(const s of[-1,1])arm(s,[-.75,0,s*(1.80+.2*w*s)],-s*.95,0,[0,0,0],1.12)};
 }

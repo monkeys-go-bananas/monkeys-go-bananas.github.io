@@ -71,7 +71,7 @@ function open(T0,K){
  const coinsEl=root.querySelector('.trCoins');const coinsDraw=()=>{coinsEl.innerHTML=IC('ban')+K.fmt(st.coins|0)};coinsDraw();
  const mk=(r,eq,nm)=>({u:SP[r].u,v:SP[r].v,tu:null,tv:null,yaw:0,s:0,walk:0,mv:0,eq:eq||{},nm,role:r,emo:null,emoT:0,say:'',sayT:0,dn:null,dnT:0});
  const meM=mk(role,st.eq||{},String(st.name||'אני').slice(0,14)),oM=mk(orole,T0.oe||{},onm);oM.seen=false;
- /* ---------- the new look (n3/js-7095455338f7a944/troom-pics.js); what is not here yet keeps the old drawing ---------- */
+ /* ---------- the new look (n3/js-779c891f36b4b022/troom-pics.js); what is not here yet keeps the old drawing ---------- */
  let N3R=null;try{if(window.TRP){const a=Math.max(28,Math.min(innerWidth/22,(innerHeight-130)/12));N3R=TRP.open((role==='a'?meM:oM).eq,(role==='a'?oM:meM).eq,a*dpr)}}catch(e){console.warn('room',e);N3R=null}
  const nw=()=>N3R&&N3R.ok;let bgN=0;
  /* ---------- geometry ---------- */
