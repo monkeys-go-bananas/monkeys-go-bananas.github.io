@@ -315,6 +315,8 @@ window.__GP['race']=function(c){
     /* user 2026-12-10 (22:49): race clock now COUNTS DOWN about a minute; at 0:00 the race ends and unfinished cars rank by progress. Normal 60 s (bots finish 4 laps in ~36-40 s), sun 90 s for 6 laps (mine). Digital look like car soccer, red in the last 10 s */
     const RCAP=window.TRY&&TRY.M?400:c.sun?90:60;{const ck=document.createElement('div');/* user 2026-12-12: the centred clock covered the track on a phone; now a small clock in the top-left corner (grass) */ck.style.cssText='position:absolute;top:6px;left:6px;transform:scale(.58);transform-origin:top left;z-index:4;pointer-events:none;opacity:.92';ck.innerHTML='<span class="dclk"><span class="dgh">8:88</span><span class="dv" id="raceT">'+(c.sun?'1:30':'1:00')+'</span></span>';A.appendChild(ck)}
     if(window.TRY)TRY.rc={cars,C,stepT:(a,b)=>stepT(a,b),dir,zAt,ALT,XS,GS,NPT,WX,WY,T,WALL,SOL,BR,HM,wet,L,setT:v=>t=v,get t(){return t},near:a=>near(a)};
+    /* SOFTGRASS (user 2026-12-31): a touch of the grass hardly costs speed. The slowing grows with the time on it, and much faster far from the road, so cutting across a bend still doesn't pay. gr = time on the grass, forgotten twice as fast on the road; dp = 0 beside the road .. 1 deep in the grass */
+    const GFREE=.25,GLONG=1.1,GNEAR=.62,GDEEP=.33,GRATE=25,gDp=d=>Math.max(0,Math.min(1,(d-8.4)/3)),gCap=(g,d)=>{const m=GNEAR+(GDEEP-GNEAR)*gDp(d);return 1-(1-m)*Math.max(0,Math.min(1,((g||0)-GFREE)/(GLONG-GFREE)))};
     const step=(cr,dt)=>{cr.shield=Math.max(0,(cr.shield||0)-dt);
      if(cr.stun>0&&!parked(cr)){cr.stun-=dt;const k=cr.fly?1:Math.exp(-dt*12);cr.vx*=k;cr.vy*=k;cr.x+=cr.vx*dt;cr.y+=cr.vy*dt;cr.a+=dt*7;cr.lat=0;cr.thr=0;{const ni=near(cr)[0];if(dI(ni,0)*dI(cr.idx,0)>0||Math.abs(dI(ni,0))>30)cr.idx=ni;sidesOf(cr,cr.idx);lvl(cr,cr.idx)}return}
      if(parked(cr)){const k=Math.exp(-dt*10);cr.vx*=k;cr.vy*=k;cr.x+=cr.vx*dt;cr.y+=cr.vy*dt;cr.lat=0;cr.thr=0;return}const[ni,dist]=near(cr),off=!cr.fly&&dist>RW/2+.6,ice=iceAt(cr.x);if(cr.pi)take(cr,ni);if(off&&cr.pi===0)window.SHB&&SHB();
@@ -327,6 +329,7 @@ window.__GP['race']=function(c){
      else if(cr.done==null){cr.offT=(cr.offT||0)+dt;if(cr.offT>=2.5&&cr.safe){back(cr);return}}
      /* bot stuck guard (user 2026-12-10: bots stuck on the sun spikes): a bot slower than 3 for 1.5 s goes back to the road centre, facing forward */
      if(cr.pi!==0&&cr.done==null){if(Math.hypot(cr.vx,cr.vy)<3)cr.slowT=(cr.slowT||0)+dt;else if(!(cr.slowT>5))cr.slowT=0;if(cr.slowT>1.5){cr.slowT=0;const q=ctr(cr);cr.x=q[0];cr.y=q[1];cr.a=q[2];cr.vx=cr.vy=0;cr.lat=0;if(!cr.al)cr.din=1}}
+     cr.gr=off?Math.min(1.6,(cr.gr||0)+dt*(1+GRATE*gDp(dist))):Math.max(0,(cr.gr||0)-dt*2);
      let st=0,thr=1;
      if(cr.pi===0){[st,thr]=input(cr,dt)}else[st,thr]=drive(cr,ni,dt,ice);
      if(cr.fly)st*=.12;
@@ -335,7 +338,7 @@ window.__GP['race']=function(c){
      cr.boost=Math.max(0,(cr.boost||0)-dt);cr.eat=Math.max(0,(cr.eat||0)-dt);const bo=cr.boost>0;
      // the boost is the monkey's huge fart: green clouds puff out behind the car
      if(bo&&Math.random()<dt*40){const bx=cr.x-Math.cos(cr.a)*3,by=cr.y-Math.sin(cr.a)*3;dust.push({x:bx,y:by,vx:-Math.cos(cr.a)*6+rnd(-4,4),vy:-Math.sin(cr.a)*6+rnd(-4,4),r:rnd(1.2,2.4),life:.7,col:Math.random()<.5?'#9bc53d':'#b5a642'})}
-     const fwd=cr.vx*fx+cr.vy*fy,lat=-cr.vx*fy+cr.vy*fx,mx=MAXV*(off?.45:1)*(bo?1.2:1);
+     const fwd=cr.vx*fx+cr.vy*fy,lat=-cr.vx*fy+cr.vy*fx,mx=MAXV*(off?gCap(cr.gr,dist):1)*(bo?1.2:1);
      let nf=fwd+(thr>0?thr*28:thr*(fwd>0?60*(1-.5*ice):25))*dt+(bo&&!off?18*dt:0);if(thr>0&&nf>mx*thr)nf-=(nf-mx*thr)*dt*3;if(nf>mx)nf=mx;nf*=1-dt*(thr===0?1.2:.4);if(nf<-12)nf=-12;
      /* the red ramp of a jump throws the car, whatever its speed, so nobody falls in the middle; in the air it goes on */
      if(GS.length&&!cr.al&&cr.done==null)for(const g of GS){const d=(along(ni,cr.x,cr.y)-g.i)*ST,cs=fx*NRM[ni][0]+fy*NRM[ni][1];if(d>-g.w-10&&d<g.w&&cs>.3&&dist<7.6&&nf>-1)nf=Math.max(nf,Math.min(44,nf+130*dt));if(cr.fly&&cs>.3)nf=Math.max(nf,38)}

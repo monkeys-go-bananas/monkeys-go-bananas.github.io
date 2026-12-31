@@ -1955,3 +1955,9 @@ POSE.carn_bonk=(B,t,f,{arm})=>{B.torso.scale.y=.86;B.torso.rotation.set(.05,0,.1
 /* a villain out of the barrel: leans forward, claws up */
 POSE.carn_evil=(B,t,f,{arm})=>{const w=t*2-1;B.torso.rotation.set(.14,0,w*.07);B.head.rotation.set(.04,w*.08,-w*.10);for(const s of[-1,1])arm(s,[-.75,0,s*(1.80+.2*w*s)],-s*.95,0,[0,0,0],1.12)};
 }
+;{const S=Math.sin,C=Math.cos,PI2=6.2832;const one=B=>{if(B.hy0==null){B.hy0=B.head.position.y;B.hs0=B.head.scale.x}B.head.scale.setScalar(B.hs0);B.head.position.y=B.hy0;B.torso.scale.set(1,1,1);if(B.cape)B.cape.scale.set(1,1,1);for(const s of[-1,1]){B['arm'+s].scale.set(1,1,1);B['hand'+s].scale.set(1,1,1)}};
+/* the second build (sun). shake = both hands shake a can in front of the chest; rope = one arm twirls the lasso, the other leads; hang = lies under the hang glider, both hands on its bar */
+POSE.cannon_shake=(B,t,f,{arm})=>{one(B);const w=t*2-1;B.torso.rotation.set(-.05,.12*w,.10*w);B.head.rotation.set(-.10,-.25,-.12*w);for(const s of[-1,1]){arm(s,[-1.45-.55*w,0,s*-.26],s*.2,0,[-.3,0,0],1.3);B['leg'+s].rotation.set(-.55+.25*w*s,0,s*.32);B['shin'+s].rotation.set(1.0-.25*w*s,0,0);B['foot'+s].rotation.set(.35,0,0)}B.tail.rotation.set(-.6,.42+.2*w,.4)};
+POSE.cannon_rope=(B,t,f,{arm})=>{one(B);const w=S(t*PI2);B.torso.rotation.set(-.02,-.18,.06*w);B.head.rotation.set(-.22,-.1,0);arm(-1,[-2.3,0,-.75-.2*w],0,0,[-.2,0,.3*w],1.75);arm(1,[-1.3,0,.2],0,0,[0,0,0],1.2);for(const s of[-1,1]){B['leg'+s].rotation.set(-.35+.4*s,0,s*.25);B['shin'+s].rotation.set(.75+.2*w*s,0,0);B['foot'+s].rotation.set(.4,0,0)}B.tail.rotation.set(-.6,.42,.5)};
+POSE.cannon_hang=(B,t,f,{arm})=>{one(B);const w=S(t*PI2);B.torso.rotation.set(.06,0,.03*w);B.head.rotation.set(-.62,-.1,0);for(const s of[-1,1]){arm(s,[-2.55,0,s*.35],0,0,[-.4,0,0],1.75);B['leg'+s].rotation.set(.25+.10*w*s,0,s*.10);B['shin'+s].rotation.set(.22+.12*w*s,0,0);B['foot'+s].rotation.set(.8,0,0)}B.tail.rotation.set(-.9,.42+.2*w,.3)};
+}
