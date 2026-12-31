@@ -87,8 +87,8 @@ window.__GP['drill']=function(c){
   const homeL=()=>{L.b.style.left='84px';L.b.style.top=(A.clientHeight-84)+'px';L.b.style.opacity='.55';L.kn.style.transform='';btn.l=btn.r=btn.j=btn.d=0};
   const homeR=()=>{R.b.style.left=(A.clientWidth-84)+'px';R.b.style.top=(A.clientHeight-84)+'px';R.b.style.opacity='.55';R.kn.style.transform=''};homeL();homeR();
   A.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;e.preventDefault();const r=A.getBoundingClientRect(),px=e.clientX-r.left,py=Math.max(70,e.clientY-r.top);try{A.setPointerCapture(e.pointerId)}catch(_){}
-   if(px<A.clientWidth/2){if(LS)return;LS={id:e.pointerId,ox:px,oy:py,dx:0,dy:0};L.b.style.left=px+'px';L.b.style.top=py+'px';L.b.style.opacity='1'}
-   else{if(RS)return;RS={id:e.pointerId,ox:px,oy:py,dx:0,dy:0,mv:0};R.b.style.left=px+'px';R.b.style.top=py+'px';R.b.style.opacity='1';fireHeld=true;aimSt=RS;aH=[]}});
+   if(px<A.clientWidth/2){/* CAPTSTICK: a new finger always takes the stick */homeL();LS={id:e.pointerId,ox:px,oy:py,dx:0,dy:0};L.b.style.left=px+'px';L.b.style.top=py+'px';L.b.style.opacity='1'}
+   else{RS={id:e.pointerId,ox:px,oy:py,dx:0,dy:0,mv:0};R.b.style.left=px+'px';R.b.style.top=py+'px';R.b.style.opacity='1';fireHeld=true;aimSt=RS;aH=[]}});
   A.addEventListener('pointermove',e=>{const r=A.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;
    for(const [S_,J] of [[LS,L],[RS,R]]){if(!S_||S_.id!==e.pointerId)continue;let dx=px-S_.ox,dy=py-S_.oy;const ln=Math.hypot(dx,dy);if(ln>JR){dx*=JR/ln;dy*=JR/ln;S_.ox=px-dx;S_.oy=py-dy;J.b.style.left=S_.ox+'px';J.b.style.top=S_.oy+'px'}
     S_.dx=dx/JR;S_.dy=dy/JR;J.kn.style.transform=`translate(${dx}px,${dy}px)`;if(S_===LS){btn.r=S_.dx>.35?1:0;btn.l=S_.dx<-.35?1:0;btn.j=S_.dy<-.5?1:0;btn.d=S_.dy>.55?1:0}else if(Math.hypot(S_.dx,S_.dy)>.3){S_.mv=1;hA=Math.atan2(-S_.dy,S_.dx);aH.push([performance.now(),hA]);if(aH.length>60)aH.splice(0,20)}}});

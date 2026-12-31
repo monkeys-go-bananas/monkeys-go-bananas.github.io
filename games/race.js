@@ -257,6 +257,26 @@ window.__GP['race']=function(c){
     /* where a bot looks, and how sharp the way turns ahead */
     const aim=(cr,ni,look)=>{const A=cr.al||cr.wa,d=look*ST;if(A){if(cr.al){const s=cr.aq.s+d,p=A.at(Math.min(A.z,s)),p2=A.at(Math.min(A.z,cr.aq.s+18)),e=s>A.z?C[(A.i0+A.n+Math.round((s-A.z)/ST))%NPT]:p;return[e,Math.abs(wrA(p2[2]-A.at(cr.aq.s)[2]))]}const r=dI(A.i0,ni)*ST;if(r<-14)cr.wa=null;else if(d>r)return[A.at(A.a+Math.max(0,d-r)),0]}
      return[C[(ni+look)%NPT],Math.abs(wrA(dir((ni+Math.round(22/ST))%NPT)-dir(ni)))]},wrA=v=>Math.atan2(Math.sin(v),Math.cos(v));
+    /* BOTDRV (user 2026-12-31): the bots already have the player's car; here is a driver who is not on rails: each keeps a side of its own that drifts, cuts the inside of turns, goes round a car or a trap ahead, turns aside for a banana, holds the wheel with a hand that lags a little, and now and then brakes late and runs wide. Only the phone that runs the bots does this */
+    const DV=/*tune*/{s:[5,12,.4,.95],n:[5,10,.4,.95]}/*tune*/,strt=i=>!GS.some(g=>{const d=dI(g.i,i)*ST;return d>-g.w-6&&d<34})&&!(XS.length&&(BR(i)>.05||BR((i+Math.round(16/ST))%NPT)>.05));
+    const drive=(cr,ni,dt,ice)=>{const U=DV[SUN?'s':'n'],B=cr.B||(cr.B={o:lateral(ni,cr.x,cr.y),t:0,w:0,m:0,mt:rnd(U[0],U[1]),st:0,see:new Map(),p:rnd(0,6)}),v=Math.hypot(cr.vx,cr.vy),lk=9+Math.round(Math.sin(t+cr.wob)*2),fr=!cr.wa&&!cr.al&&!cr.fly&&strt(ni);
+     const[q,ca]=aim(cr,ni,lk),j=(ni+lk)%NPT;let qx=q[0],qy=q[1];
+     if((B.w-=dt)<=0){B.w=rnd(.9,2.4);B.t=rnd(-2.7,2.7)}
+     let o=0;if(fr){const tn=wrA(dir((ni+Math.round(26/ST))%NPT)-dir(ni));o=B.t*(1-Math.min(.7,Math.abs(tn)))+Math.max(-1,Math.min(1,tn*1.3))*3.2;
+      const my=lateral(ni,cr.x,cr.y),ah=(p,a,b)=>{const dx=p.x-cr.x,dy=p.y-cr.y,d=Math.hypot(dx,dy);return d>a&&d<b&&(dx*Math.cos(cr.a)+dy*Math.sin(cr.a))/d>.8&&zN(cr,p)?d:0},lt=p=>{const k=(ni+Math.round(Math.hypot(p.x-cr.x,p.y-cr.y)/ST))%NPT;return lateral(k,p.x,p.y)};
+      const see=(p,ch)=>{let s=B.see.get(p);if(s==null){s=Math.random()<ch;B.see.set(p,s);if(B.see.size>40)B.see.clear()}return s};
+      for(const b of boosts)if(!b.got&&ah(b,4,30)&&see(b,.6)){const l=lt(b);if(Math.abs(l)<5){o=l;break}}
+      for(const p of cars)if(p!==cr&&!parked(p)&&ah(p,3,11)&&Math.hypot(p.vx,p.vy)<v+1){const l=lateral(p.idx,p.x,p.y);if(Math.abs(l-o)<3.4)o=l+(my>l?3.6:-3.6);break}
+      for(const p of traps)if(!p.dead&&ah(p,3,24)&&see(p,.6)){const l=lt(p);if(Math.abs(l-o)<3.2)o=l+(my>l?3.8:-3.8);break}
+      o=Math.max(-4.3,Math.min(4.3,o))}
+     B.o+=(o-B.o)*Math.min(1,dt*(fr?1.9:4));if(!cr.al&&!cr.wa){qx-=NRM[j][1]*B.o;qy+=NRM[j][0]*B.o}
+     let st=wrA(Math.atan2(qy-cr.y,qx-cr.x)-cr.a);st=Math.max(-1,Math.min(1,st*2.2));
+     let thr=ca>.7-.25*ice&&v>MAXV*(.7-.1*ice)?.2:Math.min(1,cr.skill+.03+.035*Math.sin(t*.7+B.p));
+     if(cr.wa||cr.al){if(v>(cr.al&&cr.aq.h>3?43:36)&&(cr.al||dI(cr.wa.i0,ni)<14))thr=-.35}
+     if(B.m>0){B.m-=dt;st=B.h*.35;thr=1}else if((B.mt-=dt)<=0&&fr&&ca>.55&&v>30){B.mt=rnd(U[0],U[1]);B.m=rnd(U[2],U[3]);B.h=B.st}
+     /* nose against the side: back a little and turn, like a player */if(v<5&&cr.done==null&&!cr.fly){if((B.sl=(B.sl||0)+dt)>.35&&!(B.rv>0))B.rv=.75}else if(!(B.rv>0))B.sl=0;if(B.rv>0){B.rv-=dt;thr=-1;const w=wrA(ctr(cr)[2]-cr.a);st=Math.max(-1,Math.min(1,w*2))*((cr.vx*Math.cos(cr.a)+cr.vy*Math.sin(cr.a))<-1?-1:1);B.st=st;if(B.rv<=0)B.sl=-.6}
+     {const f=dI(ni,B.pi==null?ni:B.pi);if(B.pi==null||f>2||f<-20){B.pi=ni;B.pt=0}else if((B.pt+=dt)>3&&cr.done==null){B.pt=0;B.rv=B.sl=0;cr.slowT=9}}
+     B.st+=(st-B.st)*Math.min(1,dt*(cr.fly||!fr?20:10));if(cr.done)thr=.4;return[B.st,thr]};
     const take=(cr,ni)=>{for(const A of ALT){const r=dI(A.i0,ni);if(r>10&&r<24&&cr.wl!==cr.lap){cr.wl=cr.lap;cr.wa=Math.random()<.45?A:null}}};
     /* the sides: rails of a bridge and of a short way hold the car, the side of a bridge stops the others */
     const rail=(cr,nx,ny,o,lim)=>{/* o along n */cr.x-=nx*(o-lim);cr.y-=ny*(o-lim);const vn=cr.vx*nx+cr.vy*ny;if(vn>0){cr.vx-=nx*vn*1.3;cr.vy-=ny*vn*1.3;cr.vx*=.88;cr.vy*=.88;const w=wrA(Math.atan2(cr.vy,cr.vx)-cr.a);if(Math.abs(w)<1.2)cr.a+=w*.12;if(vn>6&&cr.pi===0)thud(vn);if(MNI)crash(cr,vn);if(vn>6)for(let q=0;q<5;q++)dust.push({x:cr.x+nx*1.5,y:cr.y+ny*1.5,vx:rnd(-12,12)-nx*8,vy:rnd(-12,12)-ny*8,r:.5,life:.3,col:'#ffd23f'})}};
@@ -296,7 +316,7 @@ window.__GP['race']=function(c){
     const RCAP=window.TRY&&TRY.M?400:c.sun?90:60;{const ck=document.createElement('div');/* user 2026-12-12: the centred clock covered the track on a phone; now a small clock in the top-left corner (grass) */ck.style.cssText='position:absolute;top:6px;left:6px;transform:scale(.58);transform-origin:top left;z-index:4;pointer-events:none;opacity:.92';ck.innerHTML='<span class="dclk"><span class="dgh">8:88</span><span class="dv" id="raceT">'+(c.sun?'1:30':'1:00')+'</span></span>';A.appendChild(ck)}
     if(window.TRY)TRY.rc={cars,C,stepT:(a,b)=>stepT(a,b),dir,zAt,ALT,XS,GS,NPT,WX,WY,T,WALL,SOL,BR,HM,wet,L,setT:v=>t=v,get t(){return t},near:a=>near(a)};
     const step=(cr,dt)=>{cr.shield=Math.max(0,(cr.shield||0)-dt);
-     if(cr.stun>0&&!parked(cr)){cr.stun-=dt;const k=cr.fly?1:Math.exp(-dt*12);cr.vx*=k;cr.vy*=k;cr.x+=cr.vx*dt;cr.y+=cr.vy*dt;cr.a+=dt*7;cr.lat=0;cr.thr=0;{const ni=near(cr)[0];if(dI(ni,0)*dI(cr.idx,0)>0||Math.abs(dI(ni,0))>30)cr.idx=ni;sidesOf(cr,cr.idx);lvl(cr,cr.idx)}if(cr.stun<=0&&cr.pi!==0){const q=ctr(cr);cr.a=q[2];cr.x+=(q[0]-cr.x)*.5;cr.y+=(q[1]-cr.y)*.5}return}
+     if(cr.stun>0&&!parked(cr)){cr.stun-=dt;const k=cr.fly?1:Math.exp(-dt*12);cr.vx*=k;cr.vy*=k;cr.x+=cr.vx*dt;cr.y+=cr.vy*dt;cr.a+=dt*7;cr.lat=0;cr.thr=0;{const ni=near(cr)[0];if(dI(ni,0)*dI(cr.idx,0)>0||Math.abs(dI(ni,0))>30)cr.idx=ni;sidesOf(cr,cr.idx);lvl(cr,cr.idx)}return}
      if(parked(cr)){const k=Math.exp(-dt*10);cr.vx*=k;cr.vy*=k;cr.x+=cr.vx*dt;cr.y+=cr.vy*dt;cr.lat=0;cr.thr=0;return}const[ni,dist]=near(cr),off=!cr.fly&&dist>RW/2+.6,ice=iceAt(cr.x);if(cr.pi)take(cr,ni);if(off&&cr.pi===0)window.SHB&&SHB();
      if(!cr.done){const pi=cr.idx;cr.idx=ni;{const f=(ni-pi+NPT)%NPT;if(f>0&&f<=NPT*.4)for(let k=1;k<=f;k++)cr.sec[Math.floor(((pi+k)%NPT)/(NPT/4))]=1}cr.sec[Math.floor(ni/(NPT/4))]=1;
       if(pi>NPT*.8&&ni<NPT*.2){if(cr.sec.every(Boolean)){cr.lap++;cr.sec=[0,0,0,0];cr.sec[0]=1;if(cr.pi===0){const[fx,fy]=W2(cr.x,cr.y);if(cr.lap<LAPS)FY.text(fx,fy-40,cr.lap===LAPS-1?'הקפה אחרונה!':`הקפה ${cr.lap+1}`,{c:'#fff',sz:26,d:1.3});else{FY.confetti(fx,fy-20,{n:40});FY.text(fx,fy-50,'סיום!',{sz:32,d:1.5})}}if(cr.lap>=LAPS){cr.done=t;finished.push(cr);if(LV)finished.sort((a,b)=>a.done-b.done||gsR(a.pi)-gsR(b.pi))}}}
@@ -306,10 +326,9 @@ window.__GP['race']=function(c){
      if(!off){cr.offT=0;cr.safe={i:cr.idx,lap:cr.lap,sec:cr.sec.slice()}}
      else if(cr.done==null){cr.offT=(cr.offT||0)+dt;if(cr.offT>=2.5&&cr.safe){back(cr);return}}
      /* bot stuck guard (user 2026-12-10: bots stuck on the sun spikes): a bot slower than 3 for 1.5 s goes back to the road centre, facing forward */
-     if(cr.pi!==0&&cr.done==null){if(Math.hypot(cr.vx,cr.vy)<3)cr.slowT=(cr.slowT||0)+dt;else cr.slowT=0;if(cr.slowT>1.5){cr.slowT=0;const q=ctr(cr);cr.x=q[0];cr.y=q[1];cr.a=q[2];cr.vx=cr.vy=0;cr.lat=0;if(!cr.al)cr.din=1}}
+     if(cr.pi!==0&&cr.done==null){if(Math.hypot(cr.vx,cr.vy)<3)cr.slowT=(cr.slowT||0)+dt;else if(!(cr.slowT>5))cr.slowT=0;if(cr.slowT>1.5){cr.slowT=0;const q=ctr(cr);cr.x=q[0];cr.y=q[1];cr.a=q[2];cr.vx=cr.vy=0;cr.lat=0;if(!cr.al)cr.din=1}}
      let st=0,thr=1;
-     if(cr.pi===0){[st,thr]=input(cr,dt)}else{const[q,ca]=aim(cr,ni,9+Math.round(Math.sin(t+cr.wob)*2));let da=Math.atan2(q[1]-cr.y,q[0]-cr.x)-cr.a;da=Math.atan2(Math.sin(da),Math.cos(da));st=Math.max(-1,Math.min(1,da*2.2));
-      thr=ca>.7-.25*ice&&Math.hypot(cr.vx,cr.vy)>MAXV*(.7-.1*ice)?.2:cr.skill;if(cr.wa||cr.al){const v=Math.hypot(cr.vx,cr.vy);if(v>(cr.al&&cr.aq.h>3?43:36)&&(cr.al||dI(cr.wa.i0,ni)<14))thr=-.35}if(cr.done)thr=.4}
+     if(cr.pi===0){[st,thr]=input(cr,dt)}else[st,thr]=drive(cr,ni,dt,ice);
      if(cr.fly)st*=.12;
      const sp=Math.hypot(cr.vx,cr.vy),fx=Math.cos(cr.a),fy=Math.sin(cr.a),fwd0=c2=>c2.vx*fx+c2.vy*fy;
      cr.a+=st*dt*2.6*(1-.18*ice)*(TWO&&cr.pi===0?Math.max(.55,Math.min(1,sp/12)):Math.min(1,sp/12))*(fwd0(cr)<-1?-1:1);
@@ -422,9 +441,13 @@ window.__GP['race']=function(c){
      if(cr.shield>0){x.strokeStyle=`rgba(91,192,255,${.5+.4*Math.sin(t*12)})`;x.lineWidth=.5;x.fillStyle='#5bc0ff33';x.beginPath();x.arc(cr.x,cr.y-1,5.6,0,7);x.fill();x.stroke()}};
     const place=cr=>{const prog=c2=>c2.done!=null?1e6-c2.done:c2.lap*NPT+((c2.idx-NPT+4+NPT)%NPT>NPT*.9&&c2.lap===0?-(NPT-c2.idx):c2.idx);return cars.slice().sort((a,b)=>prog(b)-prog(a)).indexOf(cr)+1};
     const /* nearer to us = on top; a honking car on top of all */ORD=()=>cars.slice().sort((a,b)=>(a.hnT>0||a.dzT>0?1:0)-(b.hnT>0||b.dzT>0?1:0)||a.y-b.y);
-    const finish=()=>{ended=true;off();const rest=cars.filter(cr=>!cr.done).sort((a,b)=>b.lap*NPT+b.idx-(a.lap*NPT+a.idx));
-     const order=[...finished.map(cr=>({pi:cr.pi,t:cr.done})),...rest.map(cr=>({pi:cr.pi,t:null,lap:cr.lap}))];const me=order.findIndex(o=>o.pi===0)+1;
-     c.stop();c.info(me===1?'ניצחת במרוץ!':`סיימת במקום ${me}`);c.after(2600,()=>c.done({order}))};
+    /* NOWAIT (user 2026-12-31). hurry(): every real player is in the finish: 1 s later all cars stand still and each car of the computer gets the time it would have had at its pace. A friend is still driving: the cars stop 10 s after the first real finisher and count by their way. The times come from the finish times and from where the cars stand, which every phone knows, so the order is the same everywhere */
+    const RUSH=10;let frz=0,est=null;const hReal=i=>!i||!!LV&&LV.real(i)&&!LV.gone(i),
+     hurry=()=>{let a=null,b=0,all=1;for(const cr of cars)if(hReal(cr.pi)){if(cr.done==null)all=0;else{a=a==null?cr.done:Math.min(a,cr.done);b=Math.max(b,cr.done)}}return a==null?null:all?{T:Math.min(b+1,Math.max(a+RUSH,b+.2)),all}:{T:a+RUSH}},
+     hEst=T=>{est={};for(const cr of cars)if(cr.done==null&&!hReal(cr.pi)){const w=Math.max(.1,Math.min(.998,(cr.lap*NPT+cr.idx)/(LAPS*NPT))),v=Math.round(T/w*100)/100;if(v<RCAP)est[cr.pi]=v}};
+    const finish=()=>{ended=true;off();const rest=cars.filter(cr=>!cr.done).sort((a,b)=>est&&(est[a.pi]||est[b.pi])?(est[a.pi]||1e9)-(est[b.pi]||1e9)||gsR(a.pi)-gsR(b.pi):b.lap*NPT+b.idx-(a.lap*NPT+a.idx));
+     const order=[...finished.map(cr=>({pi:cr.pi,t:cr.done})),...rest.map(cr=>est&&est[cr.pi]?{pi:cr.pi,t:est[cr.pi]}:{pi:cr.pi,t:null,lap:cr.lap})];const me=order.findIndex(o=>o.pi===0)+1;
+     c.stop();c.info(me===1?'ניצחת במרוץ!':`סיימת במקום ${me}`);c.after(1800,()=>c.done({order}))};
     /* ---------- the same picture drawn by the graphics card (games/gfx.js); map, lights, buttons and stick stay on the 2D canvas ---------- */
     const GND=`float h(vec2 p){p=fract(p*vec2(.1031,.1130));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*7.13);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
 `,GND0=GND+`void main(){vec2 p=vT*uR.zw+uR.xy;vec3 c=texture(uT,vT).rgb;float mx=max(c.r,max(c.g,c.b)),mn=min(c.r,min(c.g,c.b)),gr=smoothstep(.12,.3,(mx-mn)/max(mx,.01));
@@ -572,7 +595,7 @@ o=vec4(c*mix(.965+.05*n(p*2.1)+.03*n(p*7.),.95+.1*n(p*.4),m),m);}`,
      if(light<LT){const ph=light<1.2?0:1;light+=dt+c.sk();if(light>=LT)t=light-LT;const nph=light<1.2?0:light<LT?1:2;if(nph!==ph||light===dt){if(nph<2)SFX.pluck(nph?440:330,.35);else{SFX.pluck(660,.5);SFX.pluck(880,.5);window.JU&&JU.vib('go')}}c.info(`מסלול: ${T.name} · מתכוננים…`)}
      else if(!ended){t+=dt+c.sk();const CL=c.clk(dt);/* live friend (user 2026-12-11): car 1 drives where the friend really drives; back to the bot if nothing comes for 4 s */const m0=cars[0];if(c.room&&!(LV&&LV.host))c.room.pos({x:m0.x,y:m0.y,a:m0.a,vx:m0.vx,vy:m0.vy,l:m0.lap,i:m0.idx,d:m0.done==null?-1:m0.done,b:m0.boost>0?1:0,sh:m0.shield>0?1:0,st:m0.stun>0?1:0});if(LV&&LV.host){const st=q=>({x:+q.x.toFixed(2),y:+q.y.toFixed(2),a:+q.a.toFixed(3),vx:+q.vx.toFixed(2),vy:+q.vy.toFixed(2),l:q.lap,i:q.idx,d:q.done==null?-1:q.done,b:q.boost>0?1:0,sh:q.shield>0?1:0,st:q.stun>0?1:0});const B={};for(const q of cars)if(q.pi&&!LV.real(q.pi))B[gsR(q.pi)]=st(q);c.room.pos({...st(m0),B})}
       const GRS=[0,1,2,3].map(i=>{if(!i||!c.room||!netR(cars[i]))return null;const g=LV?LV.now(i):c.room.ghost(i);return g&&g.age<4000?g:null});
-      for(let k=0;k<2;k++)cars.forEach(cr=>{if(!GRS[cr.pi])stepT(cr,dt/2)});
+      const hu=hurry();if(hu&&t>=hu.T)frz=1;if(frz)for(const cr of cars)if(!GRS[cr.pi])cr.vx=cr.vy=0;for(let k=0;k<2;k++)cars.forEach(cr=>{if(!GRS[cr.pi]&&!frz)stepT(cr,dt/2)});
       for(const cr of cars){const GR=GRS[cr.pi];if(!GR)continue;/* user 2026-12-22: every car is shown where it is now (state + its speed x its real age), so missiles, traps and bumps fit what everyone sees */{const ex=Math.min(.5,GR.ago||0);let ga=GR.a;if(cr.nA!=null&&GR.ago!=null){/* turning cars: follow the turn */if(cr.nAt!==GR.a){cr.nW=Math.max(-4,Math.min(4,Math.atan2(Math.sin(GR.a-cr.nA),Math.cos(GR.a-cr.nA))/.1));cr.nA=GR.a;cr.nAt=GR.a}ga+=(cr.nW||0)*Math.min(.25,ex)}else{cr.nA=GR.a;cr.nAt=GR.a}const w=(ga-GR.a)/2,cw=Math.cos(w),sw=Math.sin(w),vx=GR.vx*cw-GR.vy*sw,vy=GR.vx*sw+GR.vy*cw,tx=GR.x+vx*ex,ty=GR.y+vy*ex;if(Math.hypot(tx-cr.x,ty-cr.y)>14){cr.x=tx;cr.y=ty;cr.a=ga}else{const kk=1-Math.exp(-12*dt);cr.x+=vx*dt;cr.y+=vy*dt;cr.x+=(tx-cr.x)*kk;cr.y+=(ty-cr.y)*kk;cr.a+=Math.atan2(Math.sin(ga-cr.a),Math.cos(ga-cr.a))*kk}cr.shield=GR.sh?Math.max(cr.shield,.2):0;cr.stun=GR.st?Math.max(cr.stun,.1):0}cr.vx=GR.vx;cr.vy=GR.vy;cr.lap=Math.round(GR.l);cr.idx=Math.round(GR.i);cr.boost=GR.b?.1:0;cr.z=zAt(cr.x,cr.y,cr.idx).z;cr.din=1;if(GR.d>=0&&cr.done==null){cr.done=GR.d;finished.push(cr);finished.sort((a,b)=>a.done-b.done||gsR(a.pi)-gsR(b.pi))}}
       for(let i=0;i<4;i++)for(let j=i+1;j<4;j++){const a=cars[i],b=cars[j];if(parked(a)||parked(b))continue;const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);if(d<4&&d>0&&zN(a,b)){const p=(4-d)/2,ux=dx/d,uy=dy/d;a.x-=ux*p;a.y-=uy*p;b.x+=ux*p;b.y+=uy*p;
        const rv=(b.vx-a.vx)*ux+(b.vy-a.vy)*uy;if(MNI&&d<4.2)bumped(a,b,ux,uy,rv);if(rv<0){a.vx+=ux*rv*.5;a.vy+=uy*rv*.5;b.vx-=ux*rv*.5;b.vy-=uy*rv*.5}}}
@@ -588,11 +611,11 @@ o=vec4(c*mix(.965+.05*n(p*2.1)+.03*n(p*7.),.95+.1*n(p*.4),m),m);}`,
        if(cr.itemT<-1.5||cars.some(o=>o!==cr&&!parked(o)&&(()=>{const dx=o.x-cr.x,dy=o.y-cr.y,d=Math.hypot(dx,dy);return d<45&&d>3&&(dx*fx+dy*fy)/d>.97})()))useItem(cr)}}
       boosts=boosts.filter(b=>!b.got&&b.life>0);
       const me=cars[0];if(me.done==null&&t>LT){const pl=place(me);if(me.lap!==ovLap){ovLap=me.lap;ovWorst=pl}ovWorst=Math.max(ovWorst,pl);if(ovWorst===cars.length&&pl===1&&!SUN&&window.unlockAch)unlockAch('race_overtake');if(SUN&&window.unlockAch){const pg=c2=>c2.lap*NPT+c2.idx;if(cars.every(o=>o===me||(o.done==null&&pg(me)-pg(o)>=NPT/2)))unlockAch('race_sun_lap')}}
-      if(c.live)for(const cr of cars){const z=wGet(cr)||cr;c.live(`<span class="shl">הקפה</span><span class="shk">${z.done!=null?'🏁':Math.min(LAPS,z.lap+1)+'/'+LAPS}</span>`,cr.pi)}/* user 2026-12-10: lap count on each player card */c.info(me.done!=null?`סיימת! מחכים לשאר…`:t<3?`מסלול: ${T.name}`:me.boost>0?'הקוף אכל בננה… פלוץ טורבו!':`מסלול ${T.name} · הקפה ${Math.min(LAPS,me.lap+1)}/${LAPS} · מקום ${place(me)}`);
+      if(c.live)for(const cr of cars){const z=wGet(cr)||cr;c.live(`<span class="shl">הקפה</span><span class="shk">${z.done!=null?'🏁':Math.min(LAPS,z.lap+1)+'/'+LAPS}</span>`,cr.pi)}/* user 2026-12-10: lap count on each player card */c.info(me.done!=null?`סיימת!`:t<3?`מסלול: ${T.name}`:me.boost>0?'הקוף אכל בננה… פלוץ טורבו!':`מסלול ${T.name} · הקפה ${Math.min(LAPS,me.lap+1)}/${LAPS} · מקום ${place(me)}`);
       if(SND.ac&&!(NL&&sN++%4)){const me=cars[0],sp=Math.hypot(me.vx,me.vy);setEng(SND.me,sp,me.thr||0);const bs=cars.slice(1).reduce((a,c2)=>a+Math.hypot(c2.vx,c2.vy),0)/3;setEng(SND.bots,bs,.7);
        sTo(SND.scr.gain,Math.min(1.4,Math.max(0,Math.abs(me.lat||0)-2.5)*.25),SND.ac.currentTime,.03)}
-      {const e=document.getElementById('raceT'),L=Math.max(0,Math.ceil(RCAP-CL)),v=`${Math.floor(L/60)}:${String(L%60).padStart(2,'0')}`;nCkL=L;const kc=NL&&performance.now()-nCkT<400;if(e&&e._hd!==kc){e._hd=kc;e.parentNode.parentNode.style.visibility=kc?'hidden':''}if(e&&!kc&&e.textContent!==v){setT(e,v);e.parentNode.classList.toggle('low',L<=10)}}
-      if(finished.length>=3||CL>RCAP){if(!LV)finish();else{if(!fGr)fGr=t;if(t-fGr>1.5+wD()&&!ended)finish()}}}
+      {const e=document.getElementById('raceT'),L=Math.max(0,Math.ceil(hu&&!hu.all?Math.min(RCAP-CL,hu.T-t):RCAP-CL)),v=`${Math.floor(L/60)}:${String(L%60).padStart(2,'0')}`;nCkL=L;const kc=NL&&performance.now()-nCkT<400;if(e&&e._hd!==kc){e._hd=kc;e.parentNode.parentNode.style.visibility=kc?'hidden':''}if(e&&!kc&&e.textContent!==v){setT(e,v);e.parentNode.classList.toggle('low',L<=10)}}
+      if(finished.length<3&&hu&&frz&&(!LV||t>hu.T+1.2)){if(hu.all)hEst(hu.T);finish()}else if(finished.length>=3||CL>RCAP){if(!LV)finish();else{if(!fGr)fGr=t;if(t-fGr>1.5+wD()&&!ended)finish()}}}
      for(const sk of skids)sk.life-=dt;skids=skids.filter(s=>s.life>0).slice(-400);for(const d of dust){d.x+=d.vx*dt;d.y+=d.vy*dt;d.life-=dt;d.r+=dt*2}dust=dust.filter(d=>d.life>0);
      wRec();const wBack=wSwap();camUp(dt);const G2=!!(SG&&SG.ok&&gDraw(dt)),nH=NL&&G2&&!joy;if(!NL||nOver(nH&&light>=LT+.9?0:1)){x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,cv.width,cv.height)}if(!G2){if(!bg)bgMk();{const vx=-OX/S,vy=-OY/S;x.drawImage(bg,(vx+GM)*BK,(vy+GM)*BK,W/S*BK,H/S*BK,0,0,cv.width,cv.height)}x.setTransform(dpr*S,0,0,dpr*S,dpr*OX,dpr*OY);
      for(const sk of skids){x.globalAlpha=Math.min(.5,sk.life/3);x.fillStyle='#1d2340';x.save();x.translate(sk.x,sk.y);x.rotate(sk.a);x.fillRect(-1.7,-1.9,.8,.5);x.fillRect(-1.7,1.4,.8,.5);x.restore()}x.globalAlpha=1;

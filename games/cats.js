@@ -38,6 +38,7 @@ window.__GP['cats']=function(c){const __K=c.KX||window.__KX,VW=c.view||null;cons
     const t0=performance.now();
     const tick=()=>{if(won)return;const left=Math.ceil(LIMIT-(performance.now()-t0)/1000);c.left(left);c.info(nBig?`נמצאו ${found()} מתוך ${N}`:`נמצאו ${found()} מתוך ${N} · נשארו ${Math.max(0,left)} שנ׳`);
      if(left<=0){won=true;c.info(`הזמן נגמר · נמצאו ${found()} מתוך ${N}`);c.after(1200,()=>c.done({found:found(),n:N}))}else c.after(250,tick)};
+    c.cut(()=>{if(won)return;won=true;c.info(`הזמן נגמר · נמצאו ${found()} מתוך ${N}`);c.after(1200,()=>c.done({found:found(),n:N}))});/* NOWAIT */
     // drag (user): press on an empty cell and slide = X on every cell passed; press on an X and slide = clear the X on every cell passed
     let drag=null;const grid=c.arena.querySelector('.cg');grid.style.touchAction='none';
     grid.addEventListener('touchstart',e=>{if(e.cancelable&&!(window.MSR&&MSR.off.tap))e.preventDefault()},{passive:false});

@@ -1925,3 +1925,31 @@ POSE24.tr_sit = (B, t, f, { arm }) => {
   }
   B.tail.rotation.set(0, 0.42, 0.55 + 0.06 * b);
 };
+import{T as cv_T,ITEM as cv_ITEM,put as cv_put,G as cv_G}from"../monkey.js";import{POSE as cv_POSE}from"../m16.js";import{cap as cv_cap,tor as cv_tor,U as cv_U}from"../sdf.js";
+{const T=cv_T,ITEM=cv_ITEM,put=cv_put,G=cv_G,POSE=cv_POSE,cap=cv_cap,tor=cv_tor,U=cv_U;
+/* poses of the mini-game balloons (the monkeys' carnival): only its thread writes here. POSE.carn_name=(B,t,f,{arm,reach})=>{...} ; t = 0..1 */
+
+/* the great mallet of the strong man: handle along y, the head strikes to the front (z) */
+ITEM.carn_mallet=({grip})=>{put(grip,'cmH',cap([0,-.75,0],[0,2.0,0],.12,.10),[-.25,-1,-.25,.25,2.2,.25],.045,'#c98a44',{o:.05,t:{k:'wood',on:'round',x:.4,y:.6,c:'#8a4a1c'}});put(grip,'cmE',cap([0,-.80,0],[0,-.70,0],.17),[-.3,-1.1,-.3,.3,-.4,.3],.04,'#ffbe2e',{g:.6,o:.045});
+ const g=G(grip,0,2.0,0);g.rotation.x=Math.PI/2;put(g,'cmA',cyl(.56,.62,.10),[-.75,-.85,-.75,.75,.85,.75],.05,'#e8323f',{g:.4,m:.01,o:.06});for(const s of[-1,1]){put(G(g,0,s*.52,0),'cmB',cyl(.62,.10,.05),[-.8,-.3,-.8,.8,.3,.8],.045,'#ffc62e',{g:.6,o:.05});put(G(g,0,s*.70,0),'cmC',cyl(.50,.05,.04),[-.7,-.25,-.7,.7,.25,.7],.045,'#fff3dc',{no:1})}};
+const cyl=(r,h,k)=>(x,y,z)=>{const a=Math.hypot(x,z)-r+k,b=Math.abs(y)-h+k;return Math.hypot(Math.max(a,0),Math.max(b,0))+Math.min(Math.max(a,b),0)-k};
+const V=(...a)=>new T.Vector3(...a),mix=(a,b,t)=>a+(b-a)*t;
+/* both hands on the handle: p = place of the upper hand, rx = lean of the mallet (0 up, 1.57 to the front) */
+const two=(B,reach,p,rx,rz=0,one)=>{for(const o of B.held||[]){o.position.set(...p);o.rotation.set(rx,0,rz);B.root.updateMatrixWorld(true);reach(o.sd,o.w1.getWorldPosition(V()));if(!one)reach(-o.sd,o.localToWorld(V(-.02,-.46,0)))}};
+const legs=(B,L)=>{for(const s of[-1,1]){const q=L[s>0?1:0];B['leg'+s].rotation.set(q[0],0,s*q[2]);B['shin'+s].rotation.set(q[1],0,0);B['foot'+s].rotation.set(q[3]||0,s*.3,0)}};
+const held=(n,f)=>{POSE[n]=f;f.held=1};
+held('carn_walk',(B,t,f,{arm,reach})=>{const a=t*6.2832,S=Math.sin;B.hips.position.y=B.hy+.05*Math.abs(S(a));B.torso.rotation.set(.06,0,S(a)*.07);B.head.rotation.set(-.08,.0,-S(a)*.06);legs(B,[-1,1].map(s=>{const v=S(a)*s;return[-v*.62-.05,.15+.8*Math.max(0,S(a+(s>0?-1.25:1.89))),.1,-.05]}));arm(-1,[-S(a)*.6,0,-.55],.5,0);two(B,reach,[.88,1.55,.80],-.95+S(a*2)*.05,-.12,1);B.tail.rotation.set(0,.42+S(a)*.2,.2)});
+/* 0 = the mallet in front, 1 = far behind the head */
+held('carn_up',(B,t,f,{reach})=>{B.hips.position.y=B.hy-.05+.12*t;B.torso.rotation.set(mix(.12,-.22,t),0,0);B.head.rotation.set(mix(.05,-.18,t),0,0);legs(B,[[mix(-.35,.25,t),mix(.4,.3,t),.22],[mix(-.25,-.75,t),mix(.3,.7,t),.22]]);two(B,reach,[.12,mix(1.45,3.10,t),mix(1.0,.25,t)],mix(.25,-1.15,t));B.tail.rotation.set(-.2*t,.42,.3)});
+/* 0 = coming down, 1 = on the pad */
+held('carn_hit',(B,t,f,{reach})=>{B.hips.position.y=B.hy-.05-.16*t;B.torso.rotation.set(mix(.15,.62,t),0,0);B.head.rotation.set(mix(0,-.35,t),0,0);legs(B,[[mix(-.1,.35,t),mix(.2,.35,t),.24],[mix(-.8,-1.0,t),mix(.6,1.0,t),.24]]);two(B,reach,[.10,mix(2.65,1.42,t),mix(1.05,1.30,t)],mix(.45,1.02,t));B.tail.rotation.set(-.5*t,.42,.4)});
+held('carn_yes',(B,t,f,{arm,reach})=>{const w=t*2-1;B.hips.position.y=B.hy+.12;B.torso.rotation.set(-.08,0,w*.14);B.head.rotation.set(-.16,0,-w*.12);arm(-1,[-.3,0,-2.45],-.4,0,[0,0,0],1.4);two(B,reach,[1.25,2.75,.45],-.1,-.30+w*.25,1);legs(B,[[-.5+.4*w,.9,.3],[-.5-.4*w,.9,.3]])});
+/* it hit its own foot: it hops on the other one */
+held('carn_ouch',(B,t,f,{arm,reach})=>{B.hips.position.y=B.hy+.15+.45*Math.sin(t*3.14159);B.torso.rotation.set(-.12,0,.12);B.head.rotation.set(-.30,-.35,.10);legs(B,[[-.05,.15,.10],[-1.25,.55,.30]]);arm(-1,[-.5,0,-2.35],1.5,0,[0,0,0],1.25);two(B,reach,[.95,1.15,1.15],1.25,-.2,1);B.tail.rotation.set(0,.42,.5)});
+/* the host behind his counter: one hand waves, the other lies on the counter */
+POSE.carn_wave=(B,t,f,{arm})=>{const w=Math.sin(t*6.2832);B.torso.rotation.set(-.03,.10,.05+.03*w);B.head.rotation.set(-.08,.06,-.12-.05*w);arm(1,[-.35,0,2.35+.28*w],-.35,0,[0,0,w*.3],1.45);arm(-1,[-.55,0,-.95],1.2,0,[0,0,0],1.1)};
+/* out of the barrel: both hands up, making fun */
+POSE.carn_pop=(B,t,f,{arm})=>{const w=t*2-1;B.torso.rotation.set(0,0,w*.08);B.head.rotation.set(-.05,0,-w*.14);for(const s of[-1,1])arm(s,[-.3,0,s*(1.95+.25*w*s)],-s*.5,0,[0,0,0],1.12)};
+/* hit on the head: squashed, arms thrown aside */
+POSE.carn_bonk=(B,t,f,{arm})=>{B.torso.scale.y=.86;B.torso.rotation.set(.05,0,.10);B.head.rotation.set(.10,0,.20);for(const s of[-1,1])arm(s,[-.2,0,s*1.45],s*.7,0,[0,0,0],1.05)};
+}

@@ -80,18 +80,21 @@ window.__GP['capt']=function(c){
  if(PH){const b=document.createElement('div'),k=document.createElement('div');b.style.cssText='position:absolute;width:104px;height:104px;margin:-52px 0 0 -52px;border-radius:50%;background:#ffffff26;border:2px solid #ffffff70;pointer-events:none;z-index:5';
   k.style.cssText='position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:#ffffffcc';b.appendChild(k);A.appendChild(b);stk.b=b;stk.k=k;
   const j=document.createElement('div');j.style.cssText='position:absolute;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#ffe58a,#f5a623);border:3px solid #fff;box-shadow:0 4px 0 #b86d00;pointer-events:none;z-index:5;display:flex;align-items:center;justify-content:center;font:900 15px GalG,GalSans,system-ui;color:#7a3c00';/* user 2026-12-21 22:41: just an up arrow, no text */j.innerHTML='<svg viewBox="0 0 24 24" width="40" height="40" aria-hidden="true"><path d="M12 3L3 13h6v8h6v-8h6z" fill="#fff" stroke="#7a3c00" stroke-width="2" stroke-linejoin="round"/></svg>';A.appendChild(j);jb.b=j}
- let LS=null,JS=null;const JR=46;
+ let LS=null,JS=null;const JR=46,FG=new Map();/* CAPTSTICK: the fingers that are down now and where */
  const homeS=()=>{if(!stk.b)return;stk.b.style.left='84px';stk.b.style.top=(A.clientHeight-84)+'px';stk.b.style.opacity='.55';stk.k.style.transform='';stick.l=stick.r=stick.j=stick.d=0};
  const homeJ=()=>{if(!jb.b)return;jb.b.style.left=(A.clientWidth-78)+'px';jb.b.style.top=(A.clientHeight-78)+'px';jb.b.style.opacity='.8'};
+ const grab=(id,px,py)=>{LS={id,ox:px,oy:py};stk.b.style.left=px+'px';stk.b.style.top=Math.max(70,py)+'px';stk.b.style.opacity='1'};
+ /* the wheel was lost or won: the stick starts afresh. A thumb that still steers becomes the stick at once, with no need to lift it */
+ const freshCtl=cap=>{if(!PH)return;LS=JS=null;jbtn=0;steerT.l=steerT.r=0;steerTap=0;homeS();if(jb.b){jb.b.style.opacity='.8';jb.b.style.transform=''}if(cap)return;const w=A.clientWidth/2;for(const[id,q]of FG)if(q[0]<w)grab(id,q[0],q[1])};
  const showCtl=on=>{if(stk.b)stk.b.style.display=on?'':'none';if(jb.b)jb.b.style.display=on?'':'none'};
  if(PH){homeS();homeJ();
-  A.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;e.preventDefault();const r=A.getBoundingClientRect(),px=e.clientX-r.left,py=Math.max(70,e.clientY-r.top);try{A.setPointerCapture(e.pointerId)}catch(_){}
+  A.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;e.preventDefault();const r=A.getBoundingClientRect(),px=e.clientX-r.left,py=Math.max(70,e.clientY-r.top);try{A.setPointerCapture(e.pointerId)}catch(_){}FG.delete(e.pointerId);FG.set(e.pointerId,[px,py]);
    if(P[0].cap){const s=px<r.width/2?'l':'r';steerT[s]=e.pointerId;steerTap+=s==='l'?-1:1;return}
-   if(px<r.width/2){if(LS)return;LS={id:e.pointerId,ox:px,oy:py};stk.b.style.left=px+'px';stk.b.style.top=py+'px';stk.b.style.opacity='1'}
+   if(px<r.width/2){/* a new finger always takes the stick: an old one whose end never came can't hold it */homeS();grab(e.pointerId,px,py)}
    else{JS=e.pointerId;jbtn=1;jb.b.style.opacity='1';jb.b.style.transform='scale(.92)'}});
-  A.addEventListener('pointermove',e=>{if(!LS||LS.id!==e.pointerId)return;const r=A.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;let dx=px-LS.ox,dy=0;/* user 2026-12-21 22:08: the stick only moves left/right; jump is the button on the right */if(Math.abs(dx)>JR){dx=Math.sign(dx)*JR;LS.ox=px-dx;stk.b.style.left=LS.ox+'px'}
+  A.addEventListener('pointermove',e=>{const q=FG.get(e.pointerId);if(!q&&(!LS||LS.id!==e.pointerId))return;const r=A.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;if(q){q[0]=px;q[1]=py}if(!LS||LS.id!==e.pointerId)return;let dx=px-LS.ox,dy=0;/* user 2026-12-21 22:08: the stick only moves left/right; jump is the button on the right */if(Math.abs(dx)>JR){dx=Math.sign(dx)*JR;LS.ox=px-dx;stk.b.style.left=LS.ox+'px'}
    stk.k.style.transform=`translate(${dx}px,${dy}px)`;const nx=dx/JR,ny=dy/JR;stick.r=nx>.35?1:0;stick.l=nx<-.35?1:0;stick.d=0;stick.j=0});
-  const up=e=>{if(LS&&LS.id===e.pointerId){LS=null;homeS()}if(JS===e.pointerId){JS=null;jbtn=0;if(jb.b){jb.b.style.opacity='.8';jb.b.style.transform=''}}if(steerT.l===e.pointerId)steerT.l=0;if(steerT.r===e.pointerId)steerT.r=0};
+  const up=e=>{FG.delete(e.pointerId);if(LS&&LS.id===e.pointerId){LS=null;homeS()}if(JS===e.pointerId){JS=null;jbtn=0;if(jb.b){jb.b.style.opacity='.8';jb.b.style.transform=''}}if(steerT.l===e.pointerId)steerT.l=0;if(steerT.r===e.pointerId)steerT.r=0};
   A.addEventListener('pointerup',up);A.addEventListener('pointercancel',up);A.addEventListener('lostpointercapture',up);A.style.touchAction='none'}
  else{/* computer: the mouse can also steer (left / right half) */
   cv.addEventListener('pointerdown',e=>{if(!P[0].cap||e.button!==0)return;const r=A.getBoundingClientRect(),s=e.clientX-r.left<r.width/2?'l':'r';steerT[s]=1;steerTap+=s==='l'?-1:1});
@@ -102,7 +105,7 @@ window.__GP['capt']=function(c){
  const fmt=t=>{t=Math.max(0,Math.floor(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
  const say=(txt,col,w)=>{toast={txt,col:col||'#fff',t:1.2,w:w||0}};
  const floorOf=e=>{let b=0;for(let i=0;i<5;i++)if(e.h>=POLY[i][1][1]-30)b=i;return b};
- const toStart=e=>{e.cap=false;e.x=STARTX[gs(e.pi)&3];e.h=0;e.on=0;e.vx=0;e.vh=0;e.stun=0;e.imm=1.2;e.face=-1;e.drop=0};
+ const toStart=e=>{e.cap=false;e.x=STARTX[gs(e.pi)&3];e.h=0;e.on=0;e.vx=0;e.vh=0;e.stun=0;e.imm=1.2;e.face=-1;e.drop=0;e.fly=null};
     /* a joke's sound that comes up often plays only some of the times, the picture always (user 2026-12-26): true once, then after lo..hi silent ones */
     const JNOW=(lo,hi,k=0)=>()=>{if(k-->0)return false;k=lo+Math.floor(Math.random()*(hi-lo+1));return true};
     /* one short recorded sound kept inside this file (the user's jokes, 2026-12-26): opened once at the start of the game */
@@ -125,12 +128,12 @@ window.__GP['capt']=function(c){
  const oBarf=(e,px,py)=>{if(e.bf==null||e.bf<BF0||e.bf>BF1)return;const f=e.face,u=Math.min(1,(e.bf-BF0)/.2);x.lineCap='round';for(const[c2,w]of[['#2f7a14',9],['#7fdc2e',6]]){x.strokeStyle=c2;x.lineWidth=w*S1;x.beginPath();x.moveTo(px+f*12*S1,py-26*S1);x.quadraticCurveTo(px+f*(12+22*u)*S1,py-28*S1,px+f*(12+24*u)*S1,py-26*(1-u)*S1);x.stroke()}},
   oPud=()=>{for(const p of PUD){x.save();x.globalAlpha=Math.min(1,(3.2-p.t)/.7);x.translate(LX(p.x),LY(p.h));x.scale(S1*p.s,S1*Math.min(1,p.s));pudArt(x);x.restore()}};
  /* captain changes (the host decides who gets the wheel; everyone applies) */
- const applyCap=(s,q,why)=>{const old=capE();capQ=q;capChgT=T;if(old&&(s<0||gs(old.pi)!==s)){if(own(old))toStart(old);else old.cap=false;if(why!=='kr')barf(old);if(old.pi===0){KR=null;say(why==='kr'?'🔱':why==='crash'?'💥':'💨');showCtl(true)}}
+ const applyCap=(s,q,why)=>{const old=capE();capQ=q;capChgT=T;if(old&&(s<0||gs(old.pi)!==s)){if(own(old))toStart(old);else old.cap=false;if(why!=='kr')barf(old);if(old.pi===0){KR=null;say(why==='kr'?'🔱':why==='crash'?'💥':'💨');showCtl(true);freshCtl(0)}}
   capS=s;capRun=0;const ne=capE();if(ne){/* user 2026-12-21 21:03: everyone else on the top floor is thrown to the start of the floor below */
    shake=Math.max(shake,.45);/* user 2026-12-21 22:44: a shake throws everyone on the last floor AND the one before it; they really fly through the air (no teleport) to the start of the floor before the last one */
    for(const o of P){if(o===ne||o.cap||!own(o))continue;if(o.on===4||o.on===3||(o.on<0&&o.h>=430)){const tx=150+rnd(-12,12);o.fly={x0:o.x,h0:o.h,tx,t:0,T:.42+Math.abs(tx-o.x)/3000};o.on=-1;o.vx=0;o.vh=0;o.face=Math.sign(tx-o.x)||-1;o.stun=0;o.imm=o.fly.T+.9;o.kb=o.fly.T;fx.push({k:'poof',x:o.x,h:o.h+20,t:0});if(o.pi===0)say('💨')}}
    ne.cap=true;ne.x=500;ne.h=CAPY;ne.on=5;ne.vx=0;ne.vh=0;prot=2.5;if(ne.pi===0){AC.term=0;AC.steady=0;AC.wh=0;AC.inWh=false;if(++AC.n>=3)ua('capt_climb3')}/* #4: a new captain gets 2.5 s with no rock hits */
-   if(ne.pi===0){say('',ne.col,1);showCtl(false);homeS();jbtn=0;stick.l=stick.r=stick.j=stick.d=0}else say('',ne.col,1);SFX.pop&&SFX.pop()}
+   if(ne.pi===0){say('',ne.col,1);showCtl(false);freshCtl(1);jbtn=0;stick.l=stick.r=stick.j=stick.d=0}else say('',ne.col,1);SFX.pop&&SFX.pop()}
   else if(why==='crash'){shake=.5;SFX.boom&&SFX.boom();if(!(old&&old.pi===0))say('💥')}};
  const grant=s=>{if(s===capS||ended)return;const q=capQ+1;applyCap(s,q,'new');if(LV)LV.msg('cp',{s,q,x:Math.round(ship.x),y:Math.round(ship.y)})};
  const claim=e=>{if(e.clT>0)return;e.clT=.35;const s=gs(e.pi);if(HOST)grant(s);else LV.msg('cl',{s})};

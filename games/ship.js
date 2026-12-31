@@ -75,6 +75,7 @@ window.__GP['ship']=function(c){const VW=c.view||null,K0=c.KX||window.__KX,mhead
      while(foes.length<L.n&&tries++<4000){const bx=rnd(30,W-30),by=rnd(40,H*.48);if(foes.every(f=>Math.hypot(f.bx-bx,f.by-by)>54)) /* user: x2 gorillas */{const ty=foes.length<n2?2:1,hp=ty===2?(L.hp||2):1;foes.push({bx,by,x:bx,y:-40-Math.random()*120,ty,hp,max:hp,t3:ty===2&&hp>=3,ph:Math.random()*6,tt:rnd(1.5,L.th[1]),arm:0})}}
      banner={s:`שלב ${lv+1}`,life:1.6};SFX.whoosh&&SFX.whoosh()};
     const NL=LV.length;let cleared=0;
+    c.cut(()=>end('הזמן נגמר'),{f:20,o:30});/* NOWAIT */
     const end=(why,dq)=>{if(ended)return;ended=true;const tt=c.stop();if(!dq&&cleared>=NL&&!usedPow&&window.unlockAch)unlockAch(c.sun?'ship_sun_nopow':'ship_nopow');/* user 2026-12-10: whole game, no power picked up */c.info(`${why} · עברת ${cleared}/${NL} שלבים`);c.live&&c.live(SHIPL(lv+1,kills,!!dq));c.after(1500,()=>c.done({lv:cleared,k:kills,t:tt,dq:!!dq}))};
     const P=e=>{const q=toLocal(cv,e);return{x:(q.x-OX)/S,y:(q.y-OY)/S}};let grab=0;
     const W2=(wx,wy)=>[wx*S+OX,wy*S+OY];
