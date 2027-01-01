@@ -109,8 +109,8 @@ const snd={
  grumble:()=>tone((a,t)=>{for(let i=0;i<5;i++)voice(a,t+i*.19,.16,'sawtooth',[[0,120+(i%2)*46],[.4,170-(i%3)*18],[1,96]],.75,i%2?620:430,2.4)}),
  bonk:()=>tone((a,t)=>{voice(a,t,.2,'triangle',[[0,620],[1,190]],.9,480,1);voice(a,t+.02,.12,'square',[[0,210],[1,90]],.35,300,1)}),
  swell:(D=1)=>tone((a,t)=>{voice(a,t,D,'sawtooth',[[0,70],[.8,240],[1,300]],.3,520,3);for(let i=0;i<5;i++)voice(a,t+i*D/5.4,.12,'sine',[[0,150+i*36],[1,240+i*50]],.45,300,.7)}),
- whistle:()=>tone((a,t)=>{for(const[d,f]of[[0,1250],[.17,1480],[.34,1120]])voice(a,t+d,.14,'sine',[[0,f],[1,f*1.03]],.16,f,.8)}),
- hot:()=>tone((a,t)=>voice(a,t,.5,'sawtooth',[[0,300],[.5,900],[1,1100]],.35,1200,2))
+ whistle:()=>window.SND2&&SND2.play('sneak',-27)||tone((a,t)=>{for(const[d,f]of[[0,1250],[.17,1480],[.34,1120]])voice(a,t+d,.14,'sine',[[0,f],[1,f*1.03]],.16,f,.8)}),
+ hot:()=>window.SND2&&SND2.play('hot',-20)||tone((a,t)=>voice(a,t,.5,'sawtooth',[[0,300],[.5,900],[1,1100]],.35,1200,2))
 };
 /* what happens in the middle of a game: k 0 chicken, 1 giant heads, 2 old monkey, -1 nothing; R = the shared random numbers of the match, so every phone has the same one. window.__fun = a fixed one for tests */
 /* surprises are OFF (user 2026-12-26 21:01: not yet); true brings back the chicken, the giant heads and the shoe in dash and tag */const SURPRISES=false;

@@ -247,7 +247,7 @@ const NXB=[
     const camSet=()=>{const z=cam.z*S0,hw=AW/2/z,hh=AH/2/z,mx=120,TY=64/z,BY=30/z,X=hw*2>=WW+2*mx?WW/2:Math.max(hw-mx,Math.min(WW+mx-hw,cam.x)),Y=hh*2>=WH?cam.over?cam.y:WH/2:Math.max(hh-TY,Math.min(WH-hh+BY,cam.y));S=z;OX=AW/2-X*z;OY=AH/2-Y*z;if(BIG){cam.x=X;cam.y=Y}};
     const camTick=dt=>{
      if(!BIG||secR){S=S0;OX=AW/2-480*S;OY=AH/2-270*S;cam.on=0;return}
-     if(intro>0){intro=Math.max(0,intro-dt);const u=INT-intro;
+     if(intro>0){intro=Math.max(0,intro-dt);CDN.tick(intro,.8);const u=INT-intro;
       if(u<IN0){cam.x=H.x;cam.y=H.y-20;cam.z=1.45-.12*(u/IN0)}
       else{const k=(u-IN0)/IN1,e=k<.5?2*k*k:1-2*(1-k)*(1-k),p=wayAt(1-e);cam.x=p[0];cam.y=p[1];cam.z=1.33+(.82-1.33)*Math.min(1,k*4)+(k>.75?(k-.75)*4*.18:0)}
       cam.on=1;camSet();return}
@@ -270,7 +270,7 @@ const NXB=[
      const D0=FLD[j*FW+i];for(let n=0;n<400;n++){const c0=FLD[j*FW+i];if(c0<FG*1.5)return H;if(D0-c0>=l)break;let m=c0,q=null;for(let a=-1;a<2;a++)for(let b=-1;b<2;b++){const I=i+a,J=j+b;if(I<0||J<0||I>=FW||J>=FH)continue;const d=FLD[J*FW+I]+(a&&b?.01:0);if(d<m){m=d;q=[I,J]}}if(!q)break;[i,j]=q}return{x:(i+.5)*FG,y:(j+.5)*FG}};
     /* a small round button: the whole course at once, until the next touch */
     let ovB=null;if(BIG&&!c.view){ovB=document.createElement('button');ovB.type='button';ovB.className='golfOv';ovB.setAttribute('aria-label','כל המסלול');ovB.innerHTML='<svg viewBox="0 0 48 48" width="100%" height="100%"><circle cx="24" cy="24" r="21" fill="#ff9a2e" stroke="#5a1c10" stroke-width="3.4"/><path d="M6.500 20a18 18 0 0 1 35 0q-17-9-35 0z" fill="#ffd98a" opacity=".75"/><path d="M11 17l8-3 10 4 8-3v17l-8 3-10-4-8 3z" fill="#fff6dc" stroke="#5a1c10" stroke-width="2.600" stroke-linejoin="round"/><path d="M19 14v17M29 18v17" stroke="#5a1c10" stroke-width="2"/><path d="M14 28q5-7 9-3t10-4" stroke="#e2342a" stroke-width="2.600" stroke-dasharray="3.500 2.600" fill="none" stroke-linecap="round"/></svg>';
-     ovB.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();if(intro>0){intro=0;return}if(ended||secR)return;cam.over=cam.over?0:1;SFX.click()});A.append(ovB)}
+     ovB.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();if(intro>0){intro=0;CDN.go();return}if(ended||secR)return;cam.over=cam.over?0:1;SFX.click('tick')});A.append(ovB)}
     const pt=e=>{const q=toLocal(cv,e);return{x:q.x/S0,y:q.y/S0}};
     cv.onpointerdown=e=>{e.preventDefault();if(intro>0){intro=0;return}if(!ready())return;cam.over=0;try{cv.setPointerCapture(e.pointerId)}catch(_){}start=pt(e);aim={x:0,y:0}};
     cv.onpointermove=e=>{if(!start)return;const p=pt(e);let dx=p.x-start.x,dy=p.y-start.y;const L=Math.hypot(dx,dy),MX=170;if(L>MX){dx*=MX/L;dy*=MX/L}aim={x:dx,y:dy}};
