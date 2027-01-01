@@ -177,7 +177,7 @@ window.__GP['reef']=function(c){const __K=c.KX||window.__KX,VW=c.view||null;cons
     const nFLOOR=`vec3 sm(float k,vec2 q){float h=k<.5?512.:k<1.5?128.:32.,y0=k<.5?0.:k<1.5?512.:640.;float bd=step(7.,abs(q.x));return texture(uT,vec2(clamp(fract(q.x/14.+.5),.0008,.9992),(y0+bd*672.+clamp((1.-fract(q.y/8.))*h,.5,h-.5))/1344.)).rgb;}
 void main(){vec2 p=uR.xy+vT*uR.zw;float s=max(.4,p.y-uA.z)/4.32,zr=uA.y/s;vec2 q=vec2((p.x-uC.w)/s,zr-${(4.2+BK).toFixed(2)}+uA.x);float l=clamp(log2(64.*zr*zr/(4.32*uA.y*uA.w))*.5,0.,1.999),k=floor(l);
 float e=smoothstep(.25,.9,l-k);vec3 c=e<.01?sm(k,q):e>.99?sm(k+1.,q):mix(sm(k,q),sm(k+1.,q),e);float fog=clamp((zr-9.)/48.,0.,1.);fog=1.-pow(1.-fog,1.7);if(fog<.92){vec2 m=q*vec2(1.05,.9)+vec2(0.,uTm*.25);float w=1.-abs(sin(m.x+uTm*1.1+sin(m.y*1.3+uTm*.77)*1.4)+sin(m.y*1.1-uTm*.88+m.x*.5))*.5,w2=w*w;c+=uC.rgb*w2*w2*w*(1.-fog);}o=vec4(mix(c,uB.rgb,fog),1.);}`;
-    if(window.GFX&&GFX.on&&GFX.SKY&&!(window.STG&&STG().gl0))SG=GFX.make({A,cv,calm:()=>!!(window.STG&&!STG().fx),amb:SUN?[.52,.48,.48]:[.47,.5,.52],progs:{...(NL?{floor:nFLOOR}:{}),
+    if(window.GFX&&GFX.on&&GFX.SKY&&!(window.STG&&STG().gl0))SG=GFX.make({glow:1,A,cv,calm:()=>!!(window.STG&&!STG().fx),amb:SUN?[.52,.48,.48]:[.47,.5,.52],progs:{...(NL?{floor:nFLOOR}:{}),
      /* the whole sea in one go: water above the horizon, sand in perspective below. uA = distance, F, horizon, sideways sway; uB = far water colour, uC = deep tint + sun */
      reef:GFX.NZ+`void main(){vec2 p=vT*uR.zw;float hy=uA.z,t=uTm;vec3 far=uB.rgb,c;float rx=(vT.x-.5)*uR.z/uR.w;
 float ray=0.;for(int i=0;i<3;i++){float k=float(i);float a=(rx-(-.55+k*.5)+sin(t*.21+k*2.)*.12)/(.18+vT.y*.9);ray+=smoothstep(.75,.95,n(vec2(a*3.4+k*9.,t*.16+k)))*(1.-vT.y*1.15);}

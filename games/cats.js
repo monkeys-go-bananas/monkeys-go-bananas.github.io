@@ -59,13 +59,13 @@ window.__GP['cats']=function(c){const __K=c.KX||window.__KX,VW=c.view||null;cons
      check()});
     /* ---------- the board, the monkeys and the jungle drawn by the graphics card (games/gfx.js); the cells stay page elements (touch, tutorial) and show themselves again without a graphics card ---------- */
     const A=c.arena,SUN=!!c.sun,cv=document.createElement('canvas');cv.width=cv.height=2;cv.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none';A.insertBefore(cv,A.firstChild);const gBox=A.lastElementChild;gBox.style.zIndex=1;
-    if(window.GFX&&GFX.on&&GFX.SKY&&!(window.STG&&STG().gl0))SG=GFX.make({A,cv,calm:()=>!!(window.STG&&!STG().fx),amb:SUN?[.52,.48,.45]:[.5,.5,.5]});
+    if(window.GFX&&GFX.on&&GFX.SKY&&!(window.STG&&STG().gl0))SG=GFX.make({still:1,A,cv,calm:()=>!!(window.STG&&!STG().fx),amb:SUN?[.52,.48,.45]:[.5,.5,.5]});
     const gOn=()=>!!(SG&&SG.ok),gb=(k,w,h,px,py,fn)=>SG.pic(k,w,h,px,py,SG.D*1.1,fn),GK=window.GFX&&GFX.P;let gW=0,gH=0,gN=0,gB=null,gHide=0,gBusy=2,gLast=performance.now(),gOdd=0,gWin=0;const gT=new Float32Array(N*N).fill(9),gP=new Uint8Array(N*N),gBad=new Float32Array(N*N);
     const gCss=on=>{if(gHide===on)return;gHide=on;cells.forEach((el,i)=>{el.style.background=on?'transparent':pal[reg[Math.floor(i/N)][i%N]];el.style.borderColor=on?'transparent':'';el.style.boxShadow=on?'none':''});if(on&&!document.getElementById('gCatCss')){const s=document.createElement('style');s.id='gCatCss';s.textContent='.gcat .cc::after{display:none}.gcat .cc svg{opacity:0!important;animation:none}.gcat .cc{animation:none!important}.gcat .cg{background:none!important;border-color:transparent!important;box-shadow:none!important}';document.head.appendChild(s)}gBox.classList.toggle('gcat',!!on)};
     /* ---------- the new look (H4N = its pictures, ordered by h4-pics.js). Only the drawing changes; without the pictures the old drawing stays ---------- */
     const NW=window.H4N&&SG?H4N('cats',SUN):null,nOn=()=>!!(NW&&NW.ok),nHd=()=>nOn()&&NW.mk.head;
     const NC={'#ffad5c':'#ff9a35','#6fa8ff':'#3f8cf5','#7ad98b':'#45c263','#ffe066':'#ffd02e','#ff9ec4':'#ff6fa8','#b9a6ff':'#9a78f5','#9ee6e0':'#35cfc8','#d8c3a5':'#c79a6a'};
-    const nBack=()=>{const z=Math.min(1.6,SG.D),w=gW,h=gH,c=GFX.cvs(w*z,h*z),b=c.getContext('2d'),k=Math.max(h/900,w/2160);b.imageSmoothingQuality='high';b.scale(z,z);b.drawImage(NW.im.bg,(w-2160*k)/2,(h-900*k)/2,2160*k,900*k);return c};
+    const nBack=()=>{const z=Math.min(1.6,SG.D),w=gW,h=gH,c=GFX.cvs(w*z,h*z),b=c.getContext('2d'),k=Math.max(h/900,w/2160);b.imageSmoothingQuality='high';b.scale(z,z);b.drawImage(NW.im.bg,(w-2160*k)/2,(h-900*k)/2,2160*k,900*k);if(GFX.eX)GFX.eX.f(b,NW.im.bg,(w-2160*k)/2,(h-900*k)/2,2160*k,900*k,h);return c};
     /* the board once: the cut hedge around it, every colour area = one thick glossy tile */
     const nBoard=()=>{const s=gB.s,m=s*.12,z=Math.min(2.4,SG.D*1.05),cc=GFX.cvs((s+m*2)*z,(s+m*2)*z),b=cc.getContext('2d'),e=s/N;b.imageSmoothingQuality='high';b.scale(z,z);b.translate(m,m);
      b.save();b.shadowColor='rgba(12,8,40,.55)';b.shadowBlur=14*z;b.shadowOffsetX=3*z;b.shadowOffsetY=6*z;b.fillStyle='#173a2c';b.beginPath();b.roundRect(-s*.045,-s*.045,s*1.09,s*1.09,s*.05);b.fill();b.restore();
@@ -138,7 +138,7 @@ window.__GP['cats']=function(c){const __K=c.KX||window.__KX,VW=c.view||null;cons
      Q.put(exPic(e,f,im),X+dx*z,Y+dy*z,z*sx,zy*sy,r,1,.3);
      if(e===7&&f){const[ey,dx0,,s]=EXF[exEq.kind||'']||EXF[''],a=.12+r,sp=exSpin(),t7=Math.min(1,u)*14,d7=Math.max(9.5*s,dx0);for(const q of[-1,1]){const lx=q*d7,ly=ey-45;Q.put(sp,X+dx*z+(lx*Math.cos(a)-ly*Math.sin(a))*z,Y+dy*z+(lx*Math.sin(a)+ly*Math.cos(a))*z,z*s,z*s,q*t7,1,.3)}}
      return true},EXS=new Uint8Array(N*N);
-    const gDraw=()=>SG.run(gW,gH,dt=>{const Q=SG,TT=Q.t,CLF=Q.calm(),W=gW,H=gH,{x:X0,y:Y0,s}=gB,e=s/N;Q.ui();Q.picture(Q.big('bk',W+'x'+H+nOn(),nOn()?nBack:gBack),0,0,W,H,nOn()?0:.8);
+    const gDraw=()=>SG.run(gW,gH,dt=>{const Q=SG,TT=Q.t,CLF=Q.calm(),W=gW,H=gH,{x:X0,y:Y0,s}=gB,e=s/N;Q.ui();Q.scene('bk',W+'x'+H+nOn(),nOn()?nBack:gBack,0,0,W,H,nOn()?0:.8);
      if(window.LIFE&&nOn())LIFE('cats',Q,{W,H,SUN},dt);
      if(!nOn())for(let i=0;i<4;i++)Q.spr('ray',W*(.12+.25*i)+Math.sin(TT*.15+i)*12,H*.42,W*.12,H*1.2,.42,SUN?0xffc070:0xe8ffc8,.13+.04*Math.sin(TT*.5+i*2),1);if(!nOn())Q.spr('glow',W/2,H/2,s*1.9,s*1.9,0,SUN?0xffb060:0xd8ffb0,.24,1);
      {const m=nOn()?s*.12:26;Q.picture(Q.big('bd',[W,H,s,nOn()].join(),nOn()?nBoard:gBoard),X0-m,Y0-m,s+m*2,s+m*2,nOn()?0:.55)}

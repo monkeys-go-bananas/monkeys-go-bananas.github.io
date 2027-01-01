@@ -155,7 +155,8 @@ function make(o){
   const ix=new Uint16Array(MAXQ*6);for(let i=0;i<MAXQ;i++)ix.set([i*4,i*4+1,i*4+2,i*4,i*4+2,i*4+3],i*6);ibo=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ibo);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,ix,gl.STATIC_DRAW);
   atT=tex(atC);atDirty=false;outT=tex(o.out());lmT=null;lmF=gl.createFramebuffer();K=0;cw=0;TX.clear();miT=null;mkMap=new Map();mkN=0;gl.disable(gl.DEPTH_TEST);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
   /* every program is used once on nothing, so none is made ready in the middle of the game */gl.bindTexture(gl.TEXTURE_2D,atT);gl.viewport(0,0,1,1);for(const p of[prog,gprog,pprog,wprog]){gl.useProgram(p.p);if(p.u.uQ)gl.uniform2f(p.u.uQ,1,1);for(const b of[0,1]){if(b)gl.enable(gl.BLEND);else gl.disable(gl.BLEND);gl.drawElements(gl.TRIANGLES,6,gl.UNSIGNED_SHORT,0)}}};
- let szW=0,szH=0,szS=0;const size=(AW,AH,S)=>{const cap=GQ.cap(api.q),d=Math.min(cap,devicePixelRatio||1),w=Math.round(AW*d),h=Math.round(AH*d);if(w===cw&&h===ch)return;const less=cw&&AW===szW&&AH===szH&&S===szS&&d<D;szW=AW;szH=AH;szS=S;cw=g.width=w;ch=g.height=h;D=d;if(less)return;
+ /* EDGE: strips outside the arena, see gfx.js */const E={l:0,t:0,r:0,b:0};let eN=0;const edge=()=>{if(eN++%20)return;const e=window.EDGE?EDGE(A):null,l=e?e[0]:0,t=e?e[1]:0,r=e?e[2]:0,b=e?e[3]:0;if(l===E.l&&t===E.t&&r===E.r&&b===E.b)return;E.l=window.EDL=l;E.t=window.EDT=t;E.r=window.EDR=r;E.b=window.EDB=b;window.EDV&&EDV(A,E);const z=g.style;z.inset='auto';z.left=-l+'px';z.top=-t+'px';z.width=`calc(100% + ${l+r}px)`;z.height=`calc(100% + ${t+b}px)`};
+ let szW=0,szH=0,szS=0;const size=(AW,AH,S)=>{edge();AW+=E.l+E.r;AH+=E.t+E.b;const cap=GQ.cap(api.q),d=Math.min(cap,devicePixelRatio||1),w=Math.round(AW*d),h=Math.round(AH*d);if(w===cw&&h===ch)return;const less=cw&&AW===szW&&AH===szH&&S===szS&&d<D;szW=AW;szH=AH;szS=S;cw=g.width=w;ch=g.height=h;D=d;if(less)return;
   if(lmT)gl.deleteTexture(lmT);lw=Math.max(8,Math.round(AW/6));lh=Math.max(8,Math.round(AH/6));lmT=tex(null,lw,lh);gl.bindFramebuffer(gl.FRAMEBUFFER,lmF);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,lmT,0);gl.bindFramebuffer(gl.FRAMEBUFFER,null);
   const k=Math.min(2,Math.max(1,S*d),(gl.getParameter(gl.MAX_TEXTURE_SIZE)||4096)/W);if(!K||Math.abs(k-K)>.12){K=k;const p=paint(K);if(gT){gl.deleteTexture(gT);gl.deleteTexture(oT)}gT=tex(p.gc);oT=tex(p.oc);p.gc.width=p.gc.height=p.oc.width=p.oc.height=0;
    if(mkT)gl.deleteTexture(mkT);const c=Math.min(400,Math.ceil(58.8*K*(window.MKR||1))),r=Math.ceil(c*162/104);mkCv=cvs(c,r);mkCols=Math.floor(MKS/(c+2));mkRows=Math.floor(MKS/(r+2));mkT=window.MK?tex(null,4,4):tex(null,MKS,MKS);mkMap=new Map();mkN=0;if(window.MK)mkBake()}
@@ -306,7 +307,7 @@ function make(o){
   /* too slow for 3 s in a row: draw fewer pixels, and in the end go back to the old drawing */
   if(raw>0&&raw<400){GQ.tick(raw);if(window.PHONE&&!window.__shKeep){slow=slow*.98+Math.min(raw,90)*.02;/* a few single stops are not a slow phone, see game-src/calmdrop */okT+=raw;if(okT>4000&&slow>47&&api.q<2){okT=0;slow=0;api.q++}}}
   if(window.TRY){TRY.lastDraw=now;TRY.tick&&TRY.tick(now,api.stat.ms,WV.length,TRY.up);TRY.up=0}sc=s;shs=s.shots;size(s.AW,s.AH,s.S);if(gunsLeft.size)gunsIn();if(atDirty){gl.bindTexture(gl.TEXTURE_2D,atT);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,atC);atDirty=false}
-  upd(s,dt);nq=0;bat=[];cur=null;const see0=p=>!(p.i&&o.hid(p,me)),seen=p=>see0(p)&&!(!p.i&&window.DNC&&!window.MK&&DNC.out),VW=s.AW/s.S,VH=s.AH/s.S,vx0=-s.OX/s.S,vy0=-s.OY/s.S,on=(x,y,r)=>x>vx0-r&&x<vx0+VW+r&&y>vy0-r&&y<vy0+VH+r;
+  upd(s,dt);nq=0;bat=[];cur=null;const see0=p=>!(p.i&&o.hid(p,me)),seen=p=>see0(p)&&!(!p.i&&window.DNC&&!window.MK&&DNC.out),VW=(s.AW+E.l+E.r)/s.S,VH=(s.AH+E.t+E.b)/s.S,vx0=(-s.OX-E.l)/s.S,vy0=(-s.OY-E.t)/s.S,on=(x,y,r)=>x>vx0-r&&x<vx0+VW+r&&y>vy0-r&&y<vy0+VH+r;
   /* 1. light map (small): every light adds up here, so many lights cost the same as one */
   world(s);useT(atT,1);const lt1=(x,y,r,c,a)=>{if(on(x,y,r))spr('glow',x,y,r*2,r*2,0,c,Math.min(1,a),1)};
   for(const l of LI){const k=1-l.t/l.d;lt1(l.x,l.y,l.r,l.c,l.a*k*k)}
@@ -315,7 +316,7 @@ function make(o){
   for(const p of P)if(!p.dead&&seen(p)&&p.sh>0)lt1(p.x,p.y,80,0x3090ff,.22);
   /* 2. ground */
   const gq=(t,x,y,w,h,px)=>{useT(t,2,{h:[1/px[0],1/px[1]]});quad(FULL,x,y,x+w,y,x+w,y+h,x,y+h,0xffffff,1);cur=null};
-  {const OW=W+2*GM,OH=H+2*GM,e=1.5,st=(x0,y0,x1,y1)=>{x0=Math.max(x0,vx0-24);y0=Math.max(y0,vy0-24);x1=Math.min(x1,vx0+VW+24);y1=Math.min(y1,vy0+VH+24);if(x1<=x0||y1<=y0)return;useT(outT,2,{h:[1/(OW*s.S),1/(OH*s.S)]});quad({u:(x0+GM)/OW,v:(y0+GM)/OH,U:(x1+GM)/OW,V:(y1+GM)/OH},x0,y0,x1,y0,x1,y1,x0,y1,0xffffff,1);cur=null};if(window.NOSAVE)gq(outT,-GM,-GM,OW,OH,[OW*s.S,OH*s.S]);else{st(-GM,-GM,W+GM,e);st(-GM,H-e,W+GM,H+GM);st(-GM,e,e,H-e);st(W-e,e,W+GM,H-e)}}gq(gT,0,0,W,H,[W*s.S,H*s.S]);
+  {const OW=W+2*GM,OH=H+2*GM,e=1.5,MI=(cx,cy)=>{const x=-GM+cx*OW,y=-GM+cy*OH;useT(outT,2,{h:[1/(OW*s.S),1/(OH*s.S)]});quad({u:cx?1:0,v:cy?1:0,U:cx?0:1,V:cy?0:1},x,y,x+OW,y,x+OW,y+OH,x,y+OH,0xffffff,1);cur=null},st=(x0,y0,x1,y1)=>{x0=Math.max(x0,vx0-24);y0=Math.max(y0,vy0-24);x1=Math.min(x1,vx0+VW+24);y1=Math.min(y1,vy0+VH+24);if(x1<=x0||y1<=y0)return;useT(outT,2,{h:[1/(OW*s.S),1/(OH*s.S)]});quad({u:(x0+GM)/OW,v:(y0+GM)/OH,U:(x1+GM)/OW,V:(y1+GM)/OH},x0,y0,x1,y0,x1,y1,x0,y1,0xffffff,1);cur=null};{const a=vx0<-GM?-1:vx0+VW>W+GM?1:0,b=vy0<-GM?-1:vy0+VH>H+GM?1:0;if(a)MI(a,0);if(b)MI(0,b);if(a&&b)MI(a,b)}if(window.NOSAVE)gq(outT,-GM,-GM,OW,OH,[OW*s.S,OH*s.S]);else{st(-GM,-GM,W+GM,e);st(-GM,H-e,W+GM,H+GM);st(-GM,e,e,H-e);st(W-e,e,W+GM,H-e)}}gq(gT,0,0,W,H,[W*s.S,H*s.S]);
   for(const b of water)if(on(b[0]+b[2]/2,b[1]+b[3]/2,Math.max(b[2],b[3]))){useT(atT,3,{r:b});quad(FULL,b[0],b[1],b[0]+b[2],b[1],b[0]+b[2],b[1]+b[3],b[0],b[1]+b[3],0xffffff,1);cur=null}
   /* the stream: a few glints drift along the rivers, nothing else of them is drawn during the match */
   if(FLOW){useT(atT);for(const f of FLOW.o){const L=f.L,n=L.length-1,s=(f.s+tt*f.v)%n,i=s|0,u=s-i,a=L[i],b=L[i+1],dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy)||1,e=f.f*a[2],px=a[0]+dx*u-dy/d*e,py=a[1]+dy*u+dx/d*e+5;if(!on(px,py,20)||o.map.onb(px,py)>-14)continue;const k=.5+.5*Math.sin(tt*1.7+f.s);if(FLOW.glow)spr('glow',px,py,20+10*k,15+7*k,0,FLOW.c,.35+.4*k,1);else spr('soft',px,py,26,3.6,Math.atan2(dy,dx),FLOW.c,.25+.5*k)}}
@@ -374,17 +375,17 @@ function make(o){
 
   /* ---------- send to the graphics card ---------- */
   gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,vbo);gl.bufferData(gl.ARRAY_BUFFER,buf.byteLength,gl.DYNAMIC_DRAW);gl.bufferSubData(gl.ARRAY_BUFFER,0,F,0,nq*24);
-  const sxy=[2/s.AW,-2/s.AH,-1,1];let pr=null,calls=0;gl.activeTexture(gl.TEXTURE0);
+  const eW=s.AW+E.l+E.r,eH=s.AH+E.t+E.b,sxy=[2/eW,-2/eH,-1+2*E.l/eW,1-2*E.t/eH];let pr=null,calls=0;gl.activeTexture(gl.TEXTURE0);
   gl.bindFramebuffer(gl.FRAMEBUFFER,lmF);gl.viewport(0,0,lw,lh);const am=window.MAPR&&MAPR.T&&MAPR.T.am||(SUN?[.525,.485,.435]:[.475,.465,.455]);gl.clearColor(am[0],am[1],am[2],1);gl.clear(gl.COLOR_BUFFER_BIT);
   let scr=false,shotTo=null;const toScreen=()=>{scr=true;gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,cw,ch);if(shotTo)shotTo();gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,lmT);gl.activeTexture(gl.TEXTURE0)};
   gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,atT);gl.activeTexture(gl.TEXTURE0);
   const all=()=>{for(const b of bat){if(shotTo&&b.kind===1)continue;if(b.kind!==1&&!scr)toScreen();if(!b.n)continue;const want=b.kind===2?(!window.NOSAVE&&!WV.length?(SUN?sprog:pprog):gprog):b.kind===3?wprog:prog;
-   if(pr!==want){pr=want;gl.useProgram(pr.p);gl.uniform4fv(pr.u.uV,b.kind===1?[2/s.AW,-2/s.AH,-1,1]:sxy);if(pr.u.uT)gl.uniform1i(pr.u.uT,0);if(pr.u.uM)gl.uniform1i(pr.u.uM,1);
-    if(b.kind===2&&want===gprog){const w=new Float32Array(12);WV.forEach((q,i)=>{const k=q.t/q.d;w.set([q.x*s.S+s.OX+shx,q.y*s.S+s.OY+shy,q.r*2.6*(1-(1-k)*(1-k))*s.S,(1-k)*9],i*4)});gl.uniform4fv(pr.u.uW,w);gl.uniform2f(pr.u.uQ,s.AW,s.AH);gl.uniform2f(pr.u.uH,SUN?.42:0,tt)}
-    if(b.kind===2&&want===sprog){gl.uniform2f(pr.u.uQ,s.AW,s.AH);gl.uniform2f(pr.u.uH,.42,tt)}
+   if(pr!==want){pr=want;gl.useProgram(pr.p);gl.uniform4fv(pr.u.uV,sxy);if(pr.u.uT)gl.uniform1i(pr.u.uT,0);if(pr.u.uM)gl.uniform1i(pr.u.uM,1);
+    if(b.kind===2&&want===gprog){const w=new Float32Array(12);WV.forEach((q,i)=>{const k=q.t/q.d;w.set([q.x*s.S+s.OX+shx+E.l,q.y*s.S+s.OY+shy+E.t,q.r*2.6*(1-(1-k)*(1-k))*s.S,(1-k)*9],i*4)});gl.uniform4fv(pr.u.uW,w);gl.uniform2f(pr.u.uQ,eW,eH);gl.uniform2f(pr.u.uH,SUN?.42:0,tt)}
+    if(b.kind===2&&want===sprog){gl.uniform2f(pr.u.uQ,eW,eH);gl.uniform2f(pr.u.uH,.42,tt)}
     if(b.kind===3)gl.uniform1f(pr.u.uTm,tt)}
    if(b.kind===2){gl.disable(gl.BLEND);if(pr!==pprog)gl.uniform2f(pr.u.uH2_,b.ex.h[0],b.ex.h[1])}else gl.enable(gl.BLEND);if(b.kind===3)gl.uniform4f(pr.u.uR,b.ex.r[0],b.ex.r[1],b.ex.r[2],b.ex.r[3]);
-   gl.bindTexture(gl.TEXTURE_2D,b.t);gl.drawElements(gl.TRIANGLES,b.n*6,gl.UNSIGNED_SHORT,b.s*12);calls++}};all();if(api.shot){const q=api.shot;api.shot=null;GSNAP(gl,q,s.AW,s.AH)}
+   gl.bindTexture(gl.TEXTURE_2D,b.t);gl.drawElements(gl.TRIANGLES,b.n*6,gl.UNSIGNED_SHORT,b.s*12);calls++}};all();if(api.shot){const q=api.shot;api.shot=null;GSNAP(gl,q,s.AW,s.AH,E)}
   if(fno%120===0)for(const [k,t] of TX)if(fno-t.f>300){gl.deleteTexture(t.t);TX.delete(k)}
   api.stat={n:api.stat.n+1,ms:api.stat.ms+performance.now()-now,quads:nq,calls}};
 

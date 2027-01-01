@@ -250,11 +250,11 @@ window.__GP['capt']=function(c){
  /* the air and the sea behind the ship, seen beside it and through its windows; a giant swims slowly from window to window */
  const NLAMP=[[165,100],[540,100],[800,112],[180,250],[650,262],[300,408],[690,410],[270,556],[540,562],[395,790],[605,790]];
  /* what is behind the ship (sky, the giant, the open sea) is painted only where it can be seen: beside the ship and in its windows. NGAP = these places in the ship's own units: x, y, w, h */
- const NGAP=[[-3000,-3000,2505,3010],[-3000,5,2475,900],[496,-3000,2504,3010],[592,5,2400,900],[-497,-3000,995,2148],[-335,-765,150,130],[175,-765,150,130],[-396,-579,162,121],[169,-579,131,124],[-143,-429,129,121],[205,-429,148,119],[-296,-279,162,121],[157,-279,134,119],[-243,-129,129,121],[17,-129,176,121]];
+ const NGAP=[[-3000,-3000,2505,3010],[-3000,5,2475,900],[496,-3000,2504,3010],[592,5,2400,900],[-497,-3000,995,2148],[-335,-765,150,130],[175,-765,150,130],[-396,-579,162,121],[169,-579,131,124],[-143,-429,129,121],[205,-429,148,119],[-296,-279,162,121],[157,-279,134,119],[-243,-129,129,121],[17,-129,176,121],/* under the hull, seen when the ship leans */[494,30,99,900],[-526,140,1021,880]];
  const nBack=G=>{const s=S1,hz=H-(330-camH)*s,px=-(camX-500)*s,a=tilt*.45*PI/180,c=Math.cos(a),n=Math.sin(a),ox=W/2+(500-camX)*s,oy=H+camH*s,sk=nBig('sky'),fr=nBig('far'),wv=nWv();if(!sk||!fr||!wv)return;
   /* the screen's corners in the ship's units */
-  let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const[u,v]of[[0,0],[W,0],[0,H],[W,H]]){const X=u-ox,Y=v-oy,p=(c*X+n*Y)/s,q=(c*Y-n*X)/s;x0=Math.min(x0,p);x1=Math.max(x1,p);y0=Math.min(y0,q);y1=Math.max(y1,q)}
-  const w=Math.max(W*1.12,1220*s),b=NX.big,k=34*s,FX=W/2+px*.25+Math.sin(G.t*.13-.6)*Math.max(330*s,W*.3)+b[0]*k,FY=hz+60*s+Math.sin(G.t*.9)*7*s-b[3]*k,fw=(b[2]-b[0])*k,fh=(b[3]-b[1])*k,uB=[c*s,n*s,ox,oy];
+  let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;const E=G.E||{l:0,t:0,r:0,b:0};for(const[u,v]of[[-E.l,-E.t],[W+E.r,-E.t],[-E.l,H+E.b],[W+E.r,H+E.b]]){const X=u-ox,Y=v-oy,p=(c*X+n*Y)/s,q=(c*Y-n*X)/s;x0=Math.min(x0,p);x1=Math.max(x1,p);y0=Math.min(y0,q);y1=Math.max(y1,q)}
+  const w=Math.max((W+2*Math.max(E.l,E.r))*1.12,1220*s),b=NX.big,k=34*s,FX=W/2+px*.25+Math.sin(G.t*.13-.6)*Math.max(330*s,W*.3)+b[0]*k,FY=hz+60*s+Math.sin(G.t*.9)*7*s-b[3]*k,fw=(b[2]-b[0])*k,fh=(b[3]-b[1])*k,uB=[c*s,n*s,ox,oy];
   G.world(s,ox,oy,a);const L=[];for(const[gx,gy,gw,gh]of NGAP){const X=Math.max(gx,x0),Y=Math.max(gy,y0),w=Math.min(gx+gw,x1)-X,h=Math.min(gy+gh,y1)-Y;if(w>0&&h>0){const ty=[Y,Y+h].flatMap(v=>[n*s*X+c*s*v+oy,n*s*(X+w)+c*s*v+oy]);L.push([X,Y,w,h,Math.min(...ty),Math.max(...ty)])}}
   for(const q of L)if(q[4]<hz)G.area('nsky',q[0],q[1],q[2],q[3],{t:sk,w:fr,uA:[W/2-w/2+px*.05,hz,w,w*700/1100],uB,uC:[FX,FY,fw,fh]});
   for(const q of L)if(q[5]>hz-18*s)G.area('nside',q[0],q[1],q[2],q[3],{t:wv,uA:[hz,s,0,0],uB},1)};
@@ -273,10 +273,10 @@ if(a.a<.99&&r>0.)a+=vec4(mix(vec3(${NC2[0].join()}),vec3(${NC2[1].map(z=>z.toFix
  const NHULL=nRows([[63,.875,118,.75,2,5,[1,1,1],0],[29,.734,78,.6,0,6,[.83,.91,.96],0]],'');
  /* crests that break: a burst of foam and a few drops that run on with the wave */
  const nCrest=(G,O,cx0,S,dt)=>{if(Math.random()<dt*7){const px=cx0-O+rnd(.05,1.05)*W/S,py=cyF(px+O)+rnd(-150,150);for(let i=0;i<3;i++)G.add({k:'puff',x:px+rnd(-5,5),y:py+rnd(-24,24),vx:-95,vy:rnd(-8,8),dr:.6,s:5,s1:rnd(20,32),d:rnd(.6,1),c:0xffffff,a:.75,l:1});for(let i=0;i<4;i++)G.add({k:'disc',x:px,y:py+rnd(-20,20),vx:rnd(-190,-110),vy:rnd(-30,30),dr:1.2,s:rnd(3,5.5),s1:1,d:rnd(.35,.6),c:0xffffff,a:.95})}};
- let nSp=0;const nShipIn=G=>{const t=nBig('tower');if(t)G.picture(t,-570,-950,1235,1100);if(!G.calm())NLAMP.forEach(([a,h],i)=>{const f=1+.10*Math.sin(G.t*7+i*2)+.07*Math.sin(G.t*17+i);if(h>camH-40&&h<camH+VHW+40)G.spr('glow',a-500,-h+3,62*f,62*f,0,SUN?0x6affd0:0xffc050,.5,1)});
+ let nSp=0;const nShipIn=G=>{const t=nBig('tower');if(t){G.noE=1;G.picture(t,-570,-950,1235,1100);G.noE=0}if(!G.calm())NLAMP.forEach(([a,h],i)=>{const f=1+.10*Math.sin(G.t*7+i*2)+.07*Math.sin(G.t*17+i);if(h>camH-40&&h<camH+VHW+40)G.spr('glow',a-500,-h+3,62*f,62*f,0,SUN?0x6affd0:0xffc050,.5,1)});
   /* now and then a wave slaps the ship and throws up spray */
   if(camH<60&&!G.calm()&&(nSp-=1/30)<0){nSp=.35+Math.random()*.5;const X=camX-500+(Math.random()-.5)*W/S1;if(X>-540&&X<560)for(let i=0;i<9;i++)G.add({k:i<3?'puff':'disc',x:X+(Math.random()-.5)*26,y:38,vx:-60+(Math.random()-.5)*150,vy:-90-Math.random()*(i<3?40:170),g:420,dr:.6,s:i<3?14:3+Math.random()*4,s1:i<3?34:2,d:.5+Math.random()*.35,c:0xffffff,a:i<3?.6:.95})}
-  if(window.LIFE&&!KR&&!CV()&&camH<40)LIFE('capt',G,{cx:camX-500,vw:W/S1,v:SUN?'#2f8f90':'#8fd0e8'},1/30);const v=nWv();if(v&&camH<40)G.area('nhull',-900,6,1600,196,{t:v,uA:[0,1,0,0],uB:[1,0,0,0]},1)};
+  if(window.LIFE&&!KR&&!CV()&&camH<40)LIFE('capt',G,{cx:camX-500,vw:W/S1,v:SUN?'#2f8f90':'#8fd0e8'},1/30);const v=nWv();if(v&&camH<40)G.area('nhull',-1200,6,2400,196,{t:v,uA:[0,1,0,0],uB:[1,0,0,0]},1)};
  const nWheel=(G,ce)=>{const wy=-(CAPY+38);if(ce)return;const p=1+.05*Math.sin(G.t*5);nS('post',0,-(CAPY+14),6);G.spr('glow',0,wy,110*p,110*p,0,0xffd23f,.8,1);nS('wheel',0,wy,17,p,p,Math.sin(G.t*1.5)*.6);nS('sign',0,-(CAPY+82)+Math.sin(T*3)*4,14)};
  /* ---- from above ---- */
  const nRock=(G,px,py,r,v,wet)=>{if(wet){const p=(G.t*.55+v*.27+px*.01)%1;G.spr('disc',px,py,r*2.6,r*2.6,0,0xffffff,.55);G.spr('ring',px,py,r*(2.4+p*1.2),r*(2.4+p*1.2),0,0xffffff,.8*(1-p))}nS('rk'+(v&3),px,py,20,r/20/1.05,r/20/1.05)};
@@ -502,7 +502,7 @@ o=vec4(c,1.);}`.replace(/N(SH|MD|DP|SA|GR|G2)\b/g,(m,k)=>'vec3('+NC[{SH:'sh',MD:
    if(Math.abs(tilt)>3){const a=tilt*.45*PI/180;x.save();x.translate(W-70,H*.42);x.fillStyle='#0b2a44aa';x.beginPath();x.arc(0,-6,32,PI,TAU);x.lineTo(32,4);x.lineTo(-32,4);x.fill();x.strokeStyle='#fff';x.lineWidth=3;x.globalAlpha=.95;x.beginPath();x.arc(0,0,24,PI+.2,TAU-.2);x.stroke();x.rotate(a);x.strokeStyle='#ffd23f';x.lineWidth=4;x.beginPath();x.moveTo(0,0);x.lineTo(0,-22);x.stroke();x.restore();}}
   if(puT>0&&!me.cap)txt(`${puK==='f'?'⚡':'🐌'} ${Math.ceil(puT)}`,W-64,H-24,Math.min(26,W*.032),puK==='f'?'#ffe066':'#9fd8ff');
   if(toast&&!N2){const u=1.2-toast.t,sc=u<.18?.4+u/.18*.8:1.2-Math.min(.2,(u-.18)*.8);x.globalAlpha=Math.min(1,toast.t*3);if(toast.w){const R0=Math.min(17,H*.045)*sc,wy=TOP+16;x.save();x.strokeStyle=toast.col;x.lineWidth=3;x.shadowColor=toast.col;x.shadowBlur=8;x.beginPath();x.arc(W/2,wy,R0*1.45,0,7);x.stroke();x.restore();wheel(W/2,wy,R0,u*6,false)}else{x.save();x.translate(W/2,H*.45);x.scale(sc,sc);toast.gb?ballDraw(0,0,Math.min(36,H*.09)/17,-u,1):txt(toast.txt,0,0,Math.min(72,H*.18),'#fff');x.restore()}x.globalAlpha=1}
-  if(phase==='cd'){x.fillStyle='#0b0826aa';x.fillRect(0,H*.3,W,H*.3);txt('מרוץ הקברניט',W/2,H*.43,Math.min(44,H*.1),'#fff');}};
+  if(phase==='cd'){x.fillStyle='#0b0826aa';EDBAR(x,0,H*.3,W,H*.3);txt('מרוץ הקברניט',W/2,H*.43,Math.min(44,H*.1),'#fff');}};
  /* ---------- the same pictures drawn by the graphics card (games/gfx.js); clock, small window and texts stay on the 2D canvas ---------- */
  const SEAS=`float cy(float v){return 200.*sin(5.23598775e-4*v+uB.x)+60.*sin(1.57079633e-3*v+uB.y);}
 void main(){vec2 q=uR.xy+vT*uR.zw;float t=uTm;vec3 c;vec3 l=texture(uM,vL).rgb*2.;
@@ -522,7 +522,7 @@ c=c*min(l,vec3(1.7))+max(l-1.1,0.)*.12;o=vec4(c,1.);}`;
  /* the sea seen from the side, behind the wall */
  const SIDE=`void main(){float y=vT.y*uR.w,z=9./(y+5.);vec2 p=vec2((vT.x*uR.z-uA.w)*z*.09,z*26.+uTm*.35);float n=net(p*1.1,uTm*1.2),k=clamp(y/uR.w,0.,1.);
 vec3 c=mix(uB.rgb,uA.rgb,pow(k,.45));c+=(n*.3+.2*net(p.yx*2.1,uTm))*mix(uC.rgb,vec3(.5,.8,.9),k)*(1.-k*.5);float s=exp(-pow((vT.x-uC.w)*uR.z/(26.+y*.55),2.));c+=uC.rgb*s*(.08+n*.4);c*=min(1.,.84/max(max(c.r,c.g),c.b));o=vec4(c,1.);}`;
- if(window.GFX&&GFX.on&&!(window.STG&&STG().gl0))SG=GFX.make({A,cv,calm:()=>!!(window.STG&&!STG().fx),progs:NL?{sea:SEAS,nsea:NSEA,nside:NSIDE,nsky:NSKY,nhull:NHULL}:{sea:SEAS,side:SIDE}});if(SG)SG.me=()=>!P[0].cap&&[W/2+(P[0].x-camX)*S1,H-(P[0].h+38-camH)*S1,113*S1,P[0].face,24];
+ if(window.GFX&&GFX.on&&!(window.STG&&STG().gl0))SG=GFX.make({glow:1,A,cv,calm:()=>!!(window.STG&&!STG().fx),progs:NL?{sea:SEAS,nsea:NSEA,nside:NSIDE,nsky:NSKY,nhull:NHULL}:{sea:SEAS,side:SIDE}});if(SG)SG.me=()=>!P[0].cap&&[W/2+(P[0].x-camX)*S1,H-(P[0].h+38-camH)*S1,113*S1,P[0].face,24];
  let GB=0,gN=0;const bake=(key,w,h,px,py,res,fn,ttl)=>SG.pic(key,w,h,px,py,res,g=>{const sv=x;x=g;GB=1;try{fn()}finally{x=sv;GB=0}},ttl);
  const LAMP=[[420,110],[760,262],[330,412],[800,560],[160,730],[840,730]],PORT=[[300,90],[500,250],[800,392],[680,550]],hash=i=>Math.abs(Math.sin(i*12.9898+4.1)*43758.5)%1;
  /* the painted tower with soft shadows under the floors, once */

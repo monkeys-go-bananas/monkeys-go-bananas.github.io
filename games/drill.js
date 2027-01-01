@@ -380,7 +380,7 @@ const wPaint=(x,k,u)=>{const OL='#2a170a';x.save();x.scale(u,u);x.lineJoin='roun
    else if(k==='sp'){x.fillStyle='#ffd23f';x.strokeStyle='#a87a10';x.lineWidth=1.2*S;x.beginPath();x.moveTo(-10*S,-3*S);x.quadraticCurveTo(0,11*S,11*S,-4*S);x.quadraticCurveTo(0,4*S,-10*S,-3*S);x.fill();x.stroke();x.shadowBlur=0;x.font=`${10*S}px system-ui`;x.textAlign='center';x.fillText('⚡',0,-8*S)}
    else{x.fillStyle='#8fe0ff';x.strokeStyle='#2a6a9a';x.lineWidth=1.6*S;x.beginPath();x.moveTo(0,-12*S);x.lineTo(10*S,-7*S);x.lineTo(9*S,4*S);x.quadraticCurveTo(5*S,10*S,0,13*S);x.quadraticCurveTo(-5*S,10*S,-9*S,4*S);x.lineTo(-10*S,-7*S);x.closePath();x.fill();x.stroke();x.fillStyle='#ffffffaa';x.fillRect(-2*S,-7*S,4*S,14*S)}};
  /* ---------- the same arena drawn by the graphics card (games/gfx.js); aim lines, weapon box, small map and texts stay on the 2D canvas ---------- */
- if(window.GFX&&GFX.on&&!(window.STG&&STG().gl0))SG=GFX.make({A,cv,calm:()=>!!(window.STG&&!STG().fx)});if(SG)SG.me=()=>!P[0].dead&&[SX(P[0].x),SY(P[0].h+38),108*S,P[0].face,24];
+ if(window.GFX&&GFX.on&&!(window.STG&&STG().gl0))SG=GFX.make({glow:1,A,cv,calm:()=>!!(window.STG&&!STG().fx)});if(SG)SG.me=()=>!P[0].dead&&[SX(P[0].x),SY(P[0].h+38),108*S,P[0].face,24];
  const bake=(key,w,h,px,py,res,fn,ttl)=>SG.pic(key,w,h,px,py,res,g=>{const sv=x;x=g;try{fn()}finally{x=sv}},ttl);
  /* shading painted once onto the map picture: light from the top left, soft shadow under every floor */
  const worldGL=()=>{const c2=GFX.cvs(WCv.width,WCv.height),g=c2.getContext('2d'),k=c2.width/(WCW/S),X=v=>v-WX0,Y=h=>WH1-h;g.setTransform(k,0,0,k,0,0);
@@ -406,10 +406,10 @@ const wPaint=(x,k,u)=>{const OL='#2a170a';x.save();x.scale(u,u);x.lineJoin='roun
   if(!(MK==='grav'&&gi===1))for(let i=0;i<6;i++){const z=.5+.5*hs(i),w=(190+150*hs(i+9))*z,n=W+w*2,u=((hs(i+20)*n+tt*7*z-camX*.1*z*S)%n+n)%n-w;G.spr('cloud',u,H*(.06+hs(i+3)*.34)+camH*.06*S,w,w*.4,0,MK==='port'?0xd8a8f0:gi===2?0xffd8a0:0xffffff,MK==='port'?.35:.7)}
   /* far cliffs, falling water, mist */
   G.picture(far,-camX*pf*S-460*S,camH*pf*S,FCW,FCH,.9,1,D.far);
-  for(let k=1;k<9;k+=3){const wx=(k*420-camX*pf+133)*S,top=H-(310+((k*73)%140)-camH*pf)*S;if(wx<-60||wx>W+60)continue;for(let j=0;j<11;j++){const u=(tt*(.5+.12*(j%3))+j*.21)%1;G.spr('streak',wx+(hs(j+k)-.5)*20*S,top+u*(H-top+40),70*S,5*S,PI/2,0xffffff,.65*Math.min(1,u*8),1)}for(let j=0;j<4;j++)G.spr('puff',wx+Math.sin(tt+j*2)*22*S,H-20*S-j*16*S,(110+24*Math.sin(tt*1.7+j))*S,70*S,j+tt*.2,0xffffff,.3)}
+  for(let k=1;k<9;k+=3){const wx=(k*420-camX*pf+133)*S,top=H-(310+((k*73)%140)-camH*pf)*S;if(wx<-60-EDL||wx>W+60+EDR)continue;for(let j=0;j<11;j++){const u=(tt*(.5+.12*(j%3))+j*.21)%1;G.spr('streak',wx+(hs(j+k)-.5)*20*S,top+u*(H-top+40),70*S,5*S,PI/2,0xffffff,.65*Math.min(1,u*8),1)}for(let j=0;j<4;j++)G.spr('puff',wx+Math.sin(tt+j*2)*22*S,H-20*S-j*16*S,(110+24*Math.sin(tt*1.7+j))*S,70*S,j+tt*.2,0xffffff,.3)}
   G.grad(0,H*.45,W,H*.55,D.b,D.b,0);{const q=G.C.ray;G.quad({u:q.u,v:q.V,U:q.U,V:q.v},-W*.3,H*.35,W*1.3,H*.35,W*1.3,H,-W*.3,H,D.b,.5)}
   G.world(S,-camX*S,H+camH*S);G.picture(wt,WX0,-WH1,WCW/S,WCH/S,1);
-  const vx0=camX-60,vx1=camX+VWW+60,vis=(a,h)=>a>vx0&&a<vx1&&h>camH-80&&h<camH+VWH+80;
+  const vx0=camX-60-EDL/S,vx1=camX+VWW+60+EDR/S,vis=(a,h)=>a>vx0&&a<vx1&&h>camH-80&&h<camH+VWH+80;
   /* weather of each map */
   if(!G.calm()&&Math.random()<dt*(ICE||MK==='grav'?14:5)){const a=camX+Math.random()*VWW*1.1,top=-(camH+VWH+20);if(ICE)G.add({k:Math.random()<.4?'flake':'disc',x:a,y:top,vx:rnd(-40,-5),vy:rnd(50,110),s:rnd(3,9),d:rnd(4,6),c:0xffffff,a:.85,vr:rnd(-1,1),l:1});
    else if(MK==='jungle')G.add({k:'leaf',x:a,y:top,vx:rnd(-50,-10),vy:rnd(40,75),s:rnd(8,13),d:7,c:[0x6cc04a,0x9ad05a,0xe0b04a][Math.floor(Math.random()*3)],a:.9,r:Math.random()*6,vr:rnd(-2,2),l:1});
@@ -480,28 +480,28 @@ const wPaint=(x,k,u)=>{const OL='#2a170a';x.save();x.scale(u,u);x.lineJoin='roun
   nArm(o,0,sx-c*rc*.6,sy-z*rc*.6,D,arms?ra:.9*fa+(fa<0?PI:0),fa)};
  /* sky, the giant and the hills */
  let nSk=0,nSp=0;const nBack=(G,tt,dt)=>{const zz=S,by=H+camH*S;G.world(1,0,0);
-  const par=(X,p,m)=>(X-camX*p)*S,sky=(n,a)=>{const s=nBig(n);if(!s)return;const w=Math.max(W*1.10,H*1.10*1100/520),h=w*520/1100,u=Math.max(0,Math.min(1,(camX+KOX)/Math.max(1,WW+2*KOX-VWW)));G.picture(s,-(w-W)*u,-(h-H)*(.6-.4*Math.min(1,Math.max(0,camH/500))),w,h,0,a)};
+  const par=(X,p,m)=>(X-camX*p)*S,sky=(n,a)=>{const s=nBig(n);if(!s)return;const w=Math.max((W+EDL+EDR)*1.10,(H+EDT+EDB)*1.10*1100/520),h=w*520/1100,u=Math.max(0,Math.min(1,(camX+KOX)/Math.max(1,WW+2*KOX-VWW)));G.picture(s,-EDL-(w-W-EDL-EDR)*u,-EDT-(h-H-EDT-EDB)*(.6-.4*Math.min(1,Math.max(0,camH/500))),w,h,0,a)};
   if(MK==='grav'){if(nSk!==gi){nSp=nSk;nSk=gi;nBack.f=0}nBack.f=Math.min(1,(nBack.f==null?1:nBack.f)+dt*1.6);if(nBack.f<1)sky('sky'+nSp,1);sky('sky'+nSk,nBack.f)}else sky('sky',1);
   const TN=MK==='grav'?[0xffffff,0x9a96d8,0xffb088][gi]:0xffffff,cl=ICE?0xfff0fa:MK==='port'?0xd89af0:gi===2?0xffd0a0:0xffffff,B=BT[MK].big;
   if(!(MK==='grav'&&gi===1))for(let i=0;i<4;i++){const z=.5+.5*hs(i),w=(170+130*hs(i+9))*z,n=W+w*2,u=((hs(i+20)*n+tt*7*z-camX*.08*z*S)%n+n)%n-w;G.spr('cloud',u,H*(.08+hs(i+3)*.30)+camH*.05*S,w,w*.4,0,cl,MK==='port'?.28:.55)}
   /* the hills stand at .3 of the way, the giant between them at .16 */
-  const hill=(n,X,k,p,up)=>{const b=BT[MK].h0,x=par(X,p),y=H+(camH*p+up)*S;if(x>-9*k*S&&x<W+9*k*S)nS(n,x,y,k,S,S,0,1,TN)};
+  const hill=(n,X,k,p,up)=>{const b=BT[MK].h0,x=par(X,p),y=H+(camH*p+up)*S;if(x>-9*k*S-EDL&&x<W+9*k*S+EDR)nS(n,x,y,k,S,S,0,1,TN)};
   for(let i=0;i<5;i++)hill(i%2?'hw1':'hw0',-160+i*(SUN?410:350),13+hs(i)*3,.22,18);
   {const f=nBig('far');if(f){const fl=MK==='grav',k=VWH*(fl?.036:.046),x=par((WW-VWW)/2*.15+VWW*(fl?.40:.5),.15)+(fl?Math.sin(tt*.35)*26*S:0),y=H+(camH*.15+(fl?-VWH*.02+Math.sin(tt*.9)*7:14))*S;G.picture(f,x+B[0]*k*S,y-B[3]*k*S,(B[2]-B[0])*k*S,(B[3]-B[1])*k*S,0,1,TN)}}
   for(let i=0;i<5;i++)hill(i%2?'hw0':'hw1',-20+i*(SUN?520:440),10+hs(i+4)*3,.36,50);
   /* far under the lowest floor: a repeating strip, seen when the picture goes down with the monkey */
-  {const f=nBig('deep'),k=.9*S,w=1100*k,h=430*k,y=H+(camH*.5+20)*S;if(f&&y<H){let u=(((tt*3-camX*.42)*S)%w+w)%w-w;for(;u<W;u+=w)if(u+w>0)G.picture(f,u,y,w+.6,h,0,1,TN);if(y+h<H+1){const c={jungle:0x3f8052,port:0x3a1c80,ice:0x6a94d8,grav:0x469fae}[MK];G.quad(G.C.px,0,y+h-1,W,y+h-1,W,H,0,H,c,1)}}}
+  {const f=nBig('deep'),k=.9*S,w=1100*k,h=430*k,y=H+(camH*.5+20)*S;if(f&&y<H){let u=(((tt*3-camX*.42)*S)%w+w)%w-w;for(;u<W+EDR;u+=w)if(u+w>-EDL)G.picture(f,u,y,w+.6,h,0,1,TN);if(y+h<H+1){const c={jungle:0x3f8052,port:0x3a1c80,ice:0x6a94d8,grav:0x469fae}[MK];G.quad(G.C.px,0,y+h-1,W,y+h-1,W,H,0,H,c,1)}}}
   /* the abyss: the air thickens under the lowest floor */
   const mc=MK==='jungle'?0xfff0b8:MK==='port'?0xe070d0:ICE?0xffeaf0:[0xe6ffe4,0x5a48a8,0xffc85a][gi],q=G.C.ray,m0=by+10*S;if(m0<H+60)G.quad({u:q.u,v:q.V,U:q.U,V:q.v},-W*.3,m0,W*1.3,m0,W*1.3,Math.max(H,m0+190*S),-W*.3,Math.max(H,m0+190*S),mc,.6)};
  /* the islands at the sides, the ladders and the floors */
- const nWorld=(G,vis)=>{const vx0=camX-90,vx1=camX+VWW+90,vy=h=>h>camH-100&&h<camH+VWH+60;
+ const nWorld=(G,vis)=>{const vx0=camX-90-EDL/S,vx1=camX+VWW+90+EDR/S,vy=h=>h>camH-100&&h<camH+VWH+60;
   for(const[X,d]of[[-215,1],[WW+215,-1]])if(X>vx0-60&&X<vx1+60)nS('sidew',X,-FH*2,18,d);
   if(MK!=='grav')for(const[L,lx]of ladders)if(lx>vx0&&lx<vx1&&vy((L+.5)*FH))nS('lad',lx,-L*FH,20,1,FH/120);
   for(let i=NF-1;i>=0;i--){if(!vy(i*FH))continue;for(const q of F[i]){const Y=-i*FH,n=Math.max(1,Math.round((q.x1-q.x0)/70)),w=(q.x1-q.x0)/n,g=i?'p':'g';for(const[X,d]of[[q.x0,1],[q.x1,-1]])if(X>vx0&&X<vx1)nS(g+'e',X,Y,20,d);for(let j=0;j<n;j++){const X=q.x0+(j+.5)*w;if(X>vx0&&X<vx1)nS(g+(hs(j*3+i*7+q.x0)<.62?0:1),X,Y,20,w/70+.004)}}}};
  /* a big picture cut at the sides (a carpet half way through a portal): X = where its 0 stands, from x0 to x1 */
  const nCut=(n,X,Y,k,x0,x1,a=1)=>{const t=nBig(n);if(!t)return;const b=nB(n),w=(b[2]-b[0])*k,L=X+b[0]*k,p=Math.max(0,(x0-L)/w),q=Math.min(1,(x1-L)/w);if(q<=p)return;SG.quad({u:p,v:0,U:q,V:1},L+p*w,Y-b[3]*k,L+q*w,Y-b[3]*k,L+q*w,Y-b[1]*k,L+p*w,Y-b[1]*k,0xffffff,a,0,0,0,null,t)};
  /* everything that moves */
- const nDyn=(G,tt)=>{const vx0=camX-160,vx1=camX+VWW+160;for(const q of DY){const X=(q.x0+q.x1)/2,Y=-q.h;if(q.x1<vx0||q.x0>vx1)continue;
+ const nDyn=(G,tt)=>{const vx0=camX-160-EDL/S,vx1=camX+VWW+160+EDR/S;for(const q of DY){const X=(q.x0+q.x1)/2,Y=-q.h;if(q.x1<vx0||q.x0>vx1)continue;
    if(q.k==='rk')nCut('rk',X,Y+1,20,-9e9,9e9);
    else if(q.k==='sl'){const f=q.st===2?4.5-q.tc:0;if(q.st===2){if(f>1.3)continue;nS('sl2',X+f*14,Y+f*f*330,20,1,1,f*.35,Math.max(0,1-f*.75))}else{const u=q.up!=null?Math.min(1,(T-q.up)/.35):1,j=q.st===1?Math.sin(tt*46+q.i)*1.6*(1.1-q.tc):0;nS(q.st===1?q.tc<.55?'sl2':'sl1':'sl0',X+j,Y+(1-u)*16,20,1,1,0,u);if(q.st===1&&Math.random()<.35)G.add({k:'chunk',x:X+rnd(-100,100),y:Y+16,vx:rnd(-20,20),vy:rnd(20,70),g:500,s:rnd(4,8),d:.6,c:0xd8f4ff,a:.9})}}
    else if(q.pt!=null){if(q.a){const x0=400,x1=3470,s=q.bk?q.x1-100:q.x0+100;nCut('mv',s,Y,20,x0,x1)}}
@@ -546,7 +546,7 @@ const wPaint=(x,k,u)=>{const OL='#2a170a';x.save();x.scale(u,u);x.lineJoin='roun
  const nDraw=dt0=>SG.run(W,H,dt=>{const G=SG,D=TH[MK==='grav'?'g'+gi:MK],tt=G.t;if(!gA)gA=D.amb.slice();for(let i=0;i<3;i++)gA[i]+=(D.amb[i]-gA[i])*Math.min(1,dt*2);G.amb=gA;
   const lite=MK==='jungle'||ICE||MK==='grav'&&!gi,GA=lite?.55:.85;if(phase==='cd')nWarm();
   nBack(G,tt,dt);G.world(S,-camX*S,H+camH*S);
-  const vx0=camX-60,vx1=camX+VWW+60,vis=(a,h)=>a>vx0&&a<vx1&&h>camH-80&&h<camH+VWH+80;
+  const vx0=camX-60-EDL/S,vx1=camX+VWW+60+EDR/S,vis=(a,h)=>a>vx0&&a<vx1&&h>camH-80&&h<camH+VWH+80;
   nWorld(G);nDyn(G,tt);
   if(window.LIFE&&!(MK==='grav'&&gi===1))LIFE('drill',G,{F,vis,v:lite?'#8aa0b0':'#6a6090',near:(x,h,r)=>shots.some(q=>Math.abs(q.x-x)<r&&Math.abs(q.h-h)<r)||P.some(e=>!(e.dead>0)&&Math.abs(e.x-x)<r*.75&&Math.abs(e.h-h)<r*.75)},dt);
   /* weather of each map */
@@ -599,7 +599,7 @@ const wPaint=(x,k,u)=>{const OL='#2a170a';x.save();x.scale(u,u);x.lineJoin='roun
   for(const p of pick){const px=SX(p.x),py=SY(p.h)-(20+Math.sin(T*4+p.x)*3)*S;x.save();x.translate(px,py);if(GLOW){x.shadowColor=p.k==='sp'?'#ffe066':'#8fe0ff';x.shadowBlur=12}
    pickD(p.k);x.restore()}
   /* monkeys */
-  for(const e of P){if(e.dead>0)continue;const px=SX(e.x),py=SY(e.h);if(px<-80||px>W+80||py<-120||py>H+80)continue;
+  for(const e of P){if(e.dead>0)continue;const px=SX(e.x),py=SY(e.h);if(px<-80-EDL||px>W+80+EDR||py<-120||py>H+80)continue;
    if(e.fall){x.strokeStyle='#ffffff88';x.lineWidth=2*S;x.beginPath();x.moveTo(px-8*S,py-70*S);x.lineTo(px-8*S,py-110*S);x.moveTo(px+8*S,py-70*S);x.lineTo(px+8*S,py-120*S);x.stroke()}
    if(!e.on&&!e.fall){const fl=under(e.x,e.h);if(fl){const gap=e.h-fl.h,k=Math.max(.25,1-gap/260);x.fillStyle=`rgba(0,0,0,${.28*k})`;x.beginPath();x.ellipse(px,SY(fl.h),16*S*k,4*S*k,0,0,7);x.fill()}}
    if(e.rf>0){x.save();x.globalAlpha=.55+.25*Math.sin(T*18);x.strokeStyle='#ff7a1a';x.lineWidth=3*S;x.setLineDash([5*S,5*S]);x.lineDashOffset=-T*40*S;x.beginPath();x.arc(px,py-28*S,38*S,0,7);x.stroke();x.restore()}
@@ -681,9 +681,9 @@ const wPaint=(x,k,u)=>{const OL='#2a170a';x.save();x.scale(u,u);x.lineJoin='roun
   if(!N2||!G2){const mw=Math.min(130,W*.17),mh=mw*.42,mx=10,my=Math.min(70,H*.16),sx=mw/(WW+2*KOX),sy=mh/(FH*NF+120);x.save();x.fillStyle='#0b0826aa';x.beginPath();x.roundRect(mx-4,my-4,mw+8,mh+8,6);x.fill();x.strokeStyle='#ffffff77';x.lineWidth=1.5;
    const MX=v=>mx+(v+KOX)*sx,MY=h=>my+mh-(h+40)*sy;for(const q of DY)if(q.a){x.beginPath();x.moveTo(MX(q.x0),MY(q.h));x.lineTo(MX(q.x1),MY(q.h));x.stroke()}for(let i=0;i<NF;i++)for(const q of F[i]){x.beginPath();x.moveTo(MX(q.x0),MY(i*FH));x.lineTo(MX(q.x1),MY(i*FH));x.stroke()}
    for(const e of P){if(e.dead>0)continue;x.fillStyle=e.col;x.beginPath();x.arc(MX(Math.max(-KOX,Math.min(WW+KOX,e.x))),MY(Math.max(-40,Math.min(FH*NF+80,e.h+20))),e.pi===0?4:3,0,7);x.fill();if(e.pi===0){x.strokeStyle='#fff';x.stroke()}}x.restore()}
-  if(phase==='cd'){x.fillStyle='#0b0826aa';x.fillRect(0,H*.3,W,H*.3);x.textAlign='center';x.fillStyle='#fff';x.strokeStyle='#0b0826';x.lineWidth=5;x.font=`700 ${Math.min(46,H*.1)}px GalG,GalSans,sans-serif`;const n=MP.nm;x.strokeText(n,W/2,H*.43);x.fillText(n,W/2,H*.43);
+  if(phase==='cd'){x.fillStyle='#0b0826aa';EDBAR(x,0,H*.3,W,H*.3);x.textAlign='center';x.fillStyle='#fff';x.strokeStyle='#0b0826';x.lineWidth=5;x.font=`700 ${Math.min(46,H*.1)}px GalG,GalSans,sans-serif`;const n=MP.nm;x.strokeText(n,W/2,H*.43);x.fillText(n,W/2,H*.43);
    x.font=`700 ${Math.min(20,H*.05)}px GalG,GalSans,sans-serif`;x.fillStyle='#ffd23f';const s2='העיפו את כולם מהמפה! כל העפה = הנשק הבא';x.strokeText(s2,W/2,H*.53);x.fillText(s2,W/2,H*.53)}
-  if(phase==='done'&&winner&&!window.DNC){x.fillStyle='#0b0826aa';x.fillRect(0,H*.32,W,H*.2);x.textAlign='center';x.fillStyle='#ffd23f';x.strokeStyle='#0b0826';x.lineWidth=5;x.font=`700 ${Math.min(40,H*.09)}px GalG,GalSans,sans-serif`;const t2=winner.pi===0?'ניצחת! 🏆':`${NAMES[winner.pi]} ניצח!`;x.strokeText(t2,W/2,H*.44);x.fillText(t2,W/2,H*.44)}};
+  if(phase==='done'&&winner&&!window.DNC){x.fillStyle='#0b0826aa';EDBAR(x,0,H*.32,W,H*.2);x.textAlign='center';x.fillStyle='#ffd23f';x.strokeStyle='#0b0826';x.lineWidth=5;x.font=`700 ${Math.min(40,H*.09)}px GalG,GalSans,sans-serif`;const t2=winner.pi===0?'ניצחת! 🏆':`${NAMES[winner.pi]} ניצח!`;x.strokeText(t2,W/2,H*.44);x.fillText(t2,W/2,H*.44)}};
  let nextG=1;
  const liveCards=()=>{if(!c.live)return;for(const e of P){const k=WK(e);c.live(`<span class="shl">נשק ${e.lv+1}/${NW}</span><span class="shk">💥 ${e.k}</span>`,e.pi)}};
  /* after the end: everyone in the air comes down; beside the floors = a hop to the nearest one (game-src/dancefloor) */

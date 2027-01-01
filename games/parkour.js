@@ -159,7 +159,7 @@ window.__GP['parkour']=function(c){
     let cutN=0;c.cut(()=>{cutN=1});
     A.addEventListener('pointerdown',()=>{if(SPC.on)SPC.next()});
     /* ---------- the same picture drawn by the graphics card (games/gfx.js); texts and the height bar stay on the 2D canvas. World units, y = -height ---------- */
-    if(window.GFX&&GFX.on&&GFX.SKY&&!(window.STG&&STG().gl0))SG=GFX.make({A,cv,calm:()=>!!(window.STG&&!STG().fx),amb:SUN?[.46,.40,.40]:[.44,.43,.50],progs:{lava:GFX.NZ+`void main(){vec2 p=vec2(uR.x+vT.x*uR.z,uR.y+vT.y*uR.w);float t=uTm,x=p.x+uA.x;float sf=uA.y+sin(p.x*.038+t*3.2)*5.+sin(p.x*.09-t*5.)*2.;float d=p.y-sf;if(d<0.){float g=exp(d*.035)*.75;o=vec4(vec3(1.,.36,.10)*g,0.);return;}
+    if(window.GFX&&GFX.on&&GFX.SKY&&!(window.STG&&STG().gl0))SG=GFX.make({glow:1,A,cv,calm:()=>!!(window.STG&&!STG().fx),amb:SUN?[.46,.40,.40]:[.44,.43,.50],progs:{lava:GFX.NZ+`void main(){vec2 p=vec2(uR.x+vT.x*uR.z,uR.y+vT.y*uR.w);float t=uTm,x=p.x+uA.x;float sf=uA.y+sin(p.x*.038+t*3.2)*5.+sin(p.x*.09-t*5.)*2.;float d=p.y-sf;if(d<0.){float g=exp(d*.035)*.75;o=vec4(vec3(1.,.36,.10)*g,0.);return;}
 vec2 q=vec2(x*.012,d*.016-t*.12);float f=fb(q*1.6+fb(q*2.3+t*.10)*1.3),cr=net(q*5.+f*3.,t*.7);float k=smoothstep(.30,.74,f);vec3 c=mix(vec3(1.,.62,.12),vec3(.62,.08,.02),k);c=mix(c,vec3(.24,.03,.03),smoothstep(.62,.86,f)*.8);c+=vec3(1.,.55,.12)*cr*.45;c=mix(vec3(1.,.90,.42),c,smoothstep(0.,9.,d));c*=1.-smoothstep(60.,330.,d)*.35;o=vec4(min(c,.98),1.);}`}});
     const gb=(k,w,h,px,py,fn)=>SG.pic(k,w,h,px,py,Math.max(1,S*SG.D*1.15),fn),GK=window.GFX&&GFX.P,TW=640,TH=440;let gM=[];
     const gWall=()=>{const z=Math.min(1.6,Math.max(.9,S*SG.D*.8)),cc=GFX.cvs(TW*z,TH*z),b=cc.getContext('2d'),q=GFX.seeded(51);b.scale(z,z);
@@ -219,7 +219,7 @@ vec2 q=vec2(x*.012,d*.016-t*.12);float f=fb(q*1.6+fb(q*2.3+t*.10)*1.3),cr=net(q*
      path(0);b.fillStyle=C[4];b.fill();path(2.2);b.fillStyle=C[3];b.fill();path(6);const g=b.createLinearGradient(0,8,0,h);g.addColorStop(0,C[0]);g.addColorStop(SUN?.35:.5,C[1]);g.addColorStop(1,C[2]);b.fillStyle=g;b.fill();
      if(SUN&&k){b.save();path(9);b.clip();b.lineCap='round';for(const[X,Y,l,q,c]of[[40,34,46,7,'#ffd95a'],[168,46,60,8,'#ffcf4a'],[310,31,40,6,'#ffe27a'],[408,52,52,8,'#ffc23a'],[95,72,58,9,'#c92a20'],[250,80,70,10,'#bf2420'],[380,92,64,10,'#b01e26'],[30,108,60,11,'#961628'],[190,122,80,12,'#8c1428']]){b.strokeStyle=c;b.lineWidth=q;b.globalAlpha=.8;b.beginPath();b.moveTo(X-l/2,Y);b.quadraticCurveTo(X,Y-q*1.3,X+l/2,Y);b.stroke()}b.restore();b.globalAlpha=1;for(const[X,Y,r]of[[100,28,6],[236,38,5],[356,46,7],[452,30,5]]){b.fillStyle='#fff0a0';b.beginPath();b.arc(X,Y,r,0,7);b.fill();b.fillStyle='#ff9a2a';b.beginPath();b.arc(X+1,Y+1.4,r*.68,0,7);b.fill()}}
      return cc};
-    const nTideP=(k,y,o,a=1)=>{const w=480,h=SUN?190:58,t=SG.big('td'+k,S.toFixed(2),()=>nTide(k));for(let X=-(((o%w)+w)%w);X<VW;X+=w)SG.picture(t,X,y,w+.4,h,0,a)};
+    const nTideP=(k,y,o,a=1)=>{const w=480,h=(SUN?190:58)+EDB/S*1.3,t=SG.big('td'+k,S.toFixed(2),()=>nTide(k));for(let X=-(((o%w)+w)%w)-(EDL?w:0);X<VW+EDR/S;X+=w)SG.picture(t,X,y,w+.4,h,0,a)};
     const nCrack=()=>gb('nck',64,24,0,1,b=>{b.lineJoin=b.lineCap='round';for(const[c2,lw,o]of[['#ffffffb0',1.4,1.3],['#2a1830',2.4,0]]){b.strokeStyle=c2;b.lineWidth=lw;for(let k=0;k<3;k++){const X=11+k*20+o;b.beginPath();b.moveTo(X-4,1);b.lineTo(X+3,7);b.lineTo(X-3,12);b.lineTo(X+3,20);b.moveTo(X+3,7);b.lineTo(X+8,10);b.stroke()}}});
     /* who does what: 0 = me, 1-3 = the others */
     const nA=[0,1,2,3].map(()=>({x:null,y:0,v:0,ph:0,air:0,sq:0})),nDance=TT=>8+(Math.floor(TT*10)%8);
@@ -237,10 +237,10 @@ vec2 q=vec2(x*.012,d*.016-t*.12);float f=fb(q*1.6+fb(q*2.3+t*.10)*1.3),cr=net(q*
      nCell(o,k,i,X,Y+1.5,ND,face<0?-1:1,rot,me?al:.92,sx,sy,up)};
     /* every picture goes to the graphics chip in the first moments, while the screen still stands, a few in each frame */
     let nQ=null;const nWarm=()=>{if(!nQ){nQ=[];for(const k of['mv','fn'])for(const o of NL.mk)nQ.push(()=>nT(o,k));for(const k of[0,1])nQ.push(()=>nTideP(k,VH+400,0));for(const n in NL.im)if(n!=='far')nQ.push(()=>nPic(n))}for(let n=0;n<3&&nQ.length;n++)nQ.shift()()};
-    const nDraw=()=>SG.run(W,H,dt=>{if(window.SHN&&window.MKFUN)SHN(SG,.2,pfS,pfA);window.TRY&&TRY.tick&&TRY.tick(performance.now());const Q=SG,TT=Q.t,CLF=Q.calm(),OY=H+camH*S,y0=-camH-VH,yv=VH+4,X0=camX-60,X1=camX+VW+60;if(!nQ||nQ.length)nWarm();
+    const nDraw=()=>SG.run(W,H,dt=>{if(window.SHN&&window.MKFUN)SHN(SG,.2,pfS,pfA);window.TRY&&TRY.tick&&TRY.tick(performance.now());const Q=SG,TT=Q.t,CLF=Q.calm(),OY=H+camH*S,y0=-camH-VH,yv=VH+4,X0=camX-60-EDL/S,X1=camX+VW+60+EDR/S;if(!nQ||nQ.length)nWarm();
      Q.ui();Q.world(S,0,0);
      /* one tall picture of the whole way up: the bottom at the start, the top at the flag */
-     {const im=NL.im.far,ph=1500*VW/WW,u=Math.min(1,Math.max(0,camH/Math.max(1,TOP*FH-VH*.5)));if(im&&im.naturalWidth)Q.picture(Q.big('far','1',()=>{im.keep=1;return im}),0,-(ph-VH)*(1-u),VW,ph,0,1);else Q.grad(0,0,VW,VH,SUN?0x4b2f82:0x9fdcfb,SUN?0xe0605e:0xffedc2)}
+     {const im=NL.im.far,eL=EDL/S,vw=VW+eL+EDR/S,ph=1500*vw/WW,u=Math.min(1,Math.max(0,camH/Math.max(1,TOP*FH-VH*.5)));if(im&&im.naturalWidth)Q.picture(Q.big('far','1',()=>{im.keep=1;return im}),-eL,-(ph-VH)*(1-u),vw,ph,0,1);else Q.grad(0,0,VW,VH,SUN?0x4b2f82:0x9fdcfb,SUN?0xe0605e:0xffedc2)}
      Q.world(S,-camX*S,OY);
      if(secO){Q.grad(WW,y0,SW,yv,0x2b3f9a,0x142a66);const wy=-(SECF*FH-22),n=24;for(let i=0;i<n;i++){const a=WW+WX+(SW-WX)*i/n,b=WW+WX+(SW-WX)*(i+1)/n,ya=wy+Math.sin(a*S/14+t*3)*3,yb=wy+Math.sin(b*S/14+t*3)*3;Q.quad(Q.C.px,a,ya,b,yb,b,y0+yv,a,y0+yv,0x3ad0f0,.92,0,0,0,0x0e5aa0);Q.line(a,ya,b,yb,3,0xe8fdff,1)}}
      for(let k=Math.floor(camH/240);k*240<camH+VH;k++){nP('pole',7,-k*240);nP('pole',WW-7,-k*240,-1);if(secO)nP('pole',WW+SW+7,-k*240)}

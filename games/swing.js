@@ -247,7 +247,7 @@ window.__GP['swing']=function(c){
      return GFX.SKY.replace('void main(){vec2 p=vT;',`float ray(vec2 P,float i){float r=.45+i*.12,x=uR.y*(uR.z-.06-i*.17);P-=vec2(x,.5);P=vec2(P.x*cos(r)+P.y*sin(r),P.y*cos(r)-P.x*sin(r))/vec2(uR.y*.16,1.2667);float v=P.y+.5,T=1.;if(v<0.||v>1.)return 0.;for(int k=0;k<8;k++){float w=mix(4.+float(k),30.-2.*float(k),v)/64.;T*=1.-.16*smoothstep(w+.012,w-.012,abs(P.x));}return (1.-T)*(1.-v);}
 void main(){vec2 p=vec2(vT.x*uR.x,vT.y);`).replace('uR.z/uR.w','uR.y').replace('uTm*.012','0.').replace('vec2 s=uC.xy;','vec2 s=vec2(uR.z,.13);').replace('uC.w','0.').replaceAll('uC.z',C[2]+'.').replaceAll('uA',v(C[0])).replaceAll('uB',v(C[1]))
       .replace('o=vec4(min(c,.985),1.);',`vec4 t=texture(uT,vT);c=min(c,.985)*(1.-t.a)+t.rgb*${v([...C[3],1])}.rgb;vec2 q=vec2(p.x*uR.y,p.y);${RAYS?`for(int i=0;i<3;i++)c+=${SUN?'vec3(1.,.784,.565)':'vec3(1.,.965,.816)'}*.17*ray(q,float(i));`:''}o=vec4(min(c,1.),1.);`)},RAYS=1;
-    if(window.GFX&&GFX.on&&GFX.SKY&&!(window.STG&&STG().gl0))SG=GFX.make({A,cv,calm:()=>!!(window.STG&&!STG().fx),progs:{far:gFarP(),sea:GFX.SEA},amb:SUN?[.52,.46,.42]:[.5,.5,.5]});if(SG)SG.me=()=>[(p.x-camX)*S,(p.y-44-camY)*S,135*S,p.vx<-60?-1:1,24];
+    if(window.GFX&&GFX.on&&GFX.SKY&&!(window.STG&&STG().gl0))SG=GFX.make({glow:1,A,cv,calm:()=>!!(window.STG&&!STG().fx),progs:{far:gFarP(),sea:GFX.SEA},amb:SUN?[.52,.46,.42]:[.5,.5,.5]});if(SG)SG.me=()=>[(p.x-camX)*S,(p.y-44-camY)*S,135*S,p.vx<-60?-1:1,24];
     const bake=(k,w,h,px,py,fn,z=1)=>SG.pic(k,w,h,px,py,Math.max(.5,S*SG.D*1.1*z),fn),GP=window.GFX&&GFX.P;
     const LC=SUN?[['#5a4a1c','#8f7a26','#c9a93a'],['#6a3f1a','#a8622a','#d98f3f'],['#4a5a22','#7a8a34','#a9b84a']]:[['#1c6a38','#2f9a48','#63c85a'],['#185a3a','#28884c','#4fb864'],['#2a7a34','#45a844','#86d65e']],TC=SUN?['#4a2a18','#8a5230','#b97a4a']:['#3f2a18','#6f4c2c','#9a7046'];
     /* two far rows that repeat: misty hills with trees, then darker jungle */
@@ -258,7 +258,7 @@ void main(){vec2 p=vec2(vT.x*uR.x,vT.y);`).replace('uR.z/uR.w','uR.y').replace('
       for(let i=0;i<20;i++){const X=q()*w,sd=1+(q()*1e5|0),R0=40+q()*36;wrap(()=>GP.crown(b,X,q()*24,R0,SUN?['#a8783e','#bd8c48','#d4a55c']:['#4f9f72','#62b482','#82cc98'],GFX.seeded(sd)))}
       for(let i=0;i<26;i++){const X=q()*w,sd=1+(q()*1e5|0),R0=26+q()*30;wrap(()=>GP.crown(b,X,566,R0,SUN?['#9a7038','#b08444','#c89c58']:['#48986a','#5aac7a','#78c492'],GFX.seeded(sd)))}}
      return cc};
-    const gRep=(t,sc,al,lit,col,w=1400)=>{const o=((sc%w)+w)%w;for(let X=-o;X<VW;X+=w)SG.picture(t,X,0,w,600,lit,al,col)};
+    const gRep=(t,sc,al,lit,col,w=1400)=>{const o=((sc%w)+w)%w;for(let X=-o-(o<EDL/S?w:0);X<VW+EDR/S;X+=w)SG.picture(t,X,0,w,600,lit,al,col)};
     let gPt=0;const gTr=[];
     const gRope=(x0,y0,x1,y1,w)=>{const Q=SG;Q.line(x0,y0,x1,y1,w+2.4,0x3a2410,.9);Q.line(x0,y0,x1,y1,w,0xc99a5a,1);const L=Math.hypot(x1-x0,y1-y0),ux=(x1-x0)/L,uy=(y1-y0)/L,n=Math.min(44,L/9|0);for(let i=1;i<n;i++){const u=i*L/n;Q.line(x0+ux*u-uy*w*.42,y0+uy*u+ux*w*.42,x0+ux*(u+3.4)+uy*w*.42,y0+uy*(u+3.4)-ux*w*.42,1.1,0x7a5226,.9)}Q.line(x0-uy*-w*.22,y0-ux*w*.22,x1-uy*-w*.22,y1-ux*w*.22,w*.2,0xfff0c8,.45)};
     /* arms and hands on the rope: one picture for each fur (user 2026-12-24). 0,0 = feet, the rope goes up along x=0 */
@@ -281,7 +281,7 @@ void main(){vec2 p=vec2(vT.x*uR.x,vT.y);`).replace('uR.z/uR.w','uR.y').replace('
      {const WA=VW+(LEN-VW)*FAR+4,t=Q.once('far',S.toFixed(3)+'|'+VW.toFixed(0),()=>{const f=gFar(0),z=Math.min(f.height/600,4000/WA),cc=GFX.cvs(WA*z,600*z),b=cc.getContext('2d');for(let X=0;X<WA;X+=1400)b.drawImage(f,X*z,0,1400*z,600*z);return cc},[WA/VW,VW/600,.92,0]);
       Q.world(S,-camX*FAR*S,0);Q.quad({u:0,v:1,U:1,V:0},0,0,WA,0,WA,600,0,600,0xffffff,1,0,0,0,null,t);Q.world(S,0,0)}
      gRep(Q.big('f1',S.toFixed(2),()=>gFar(1)),camX*.45,1,0,SUN?0xfff3e7:0xffffff);
-     Q.world(S,-camX*S,-camY*S);const X0=camX-140,X1=camX+VW+140,vis=a=>a>X0&&a<X1;
+     Q.world(S,-camX*S,-camY*S);const X0=camX-140-EDL/S,X1=camX+VW+140+EDR/S,vis=a=>a>X0&&a<X1;
      trunks.forEach((tr,i)=>{if(!vis(tr.x))return;const v=i%3;Q.put(bake('tk'+v,96,590,48,10,b=>{const q=GFX.seeded(v*31+5);GP.trunk(b,0,-4,560,30+v*5,TC,q);for(let k=0;k<4;k++){const y=70+q()*380,s=q()<.5?-1:1;GP.crown(b,s*(16+v*2),y,9+q()*6,LC[v],q,5)}GP.vine(b,-14,30,150+q()*160,[LC[v][0],LC[v][1],LC[v][2]],q)}),tr.x+tr.w/2,10,1,1,0,1,.9)});
      /* start and finish trees */
      [START,END].forEach((pl,i)=>{const w=pl.x1-pl.x0;if(pl.x1<X0||pl.x0>X1)return;Q.put(bake('pl'+i,w+60,300,30,40,b=>{const q=GFX.seeded(17+i);b.fillStyle=GP.gr(b,0,0,w,0,TC[2],TC[1],TC[0]);b.beginPath();b.moveTo(4,0);b.lineTo(w-4,0);b.quadraticCurveTo(w-10,120,w+8,262);b.lineTo(-8,262);b.quadraticCurveTo(10,120,4,0);b.fill();b.strokeStyle=TC[0];b.lineWidth=2.4;for(let k=0;k<16;k++){const X=12+q()*(w-24),Y=14+q()*200;b.beginPath();b.moveTo(X,Y);b.quadraticCurveTo(X+(q()-.5)*8,Y+16,X+(q()-.5)*5,Y+22+q()*20);b.stroke()}b.fillStyle='#2a1a0e';b.beginPath();b.ellipse(w*.55,96,13,18,0,0,7);b.fill();b.strokeStyle=TC[2];b.lineWidth=4;b.stroke();
@@ -319,7 +319,7 @@ void main(){vec2 p=vec2(vT.x*uR.x,vT.y);`).replace('uR.z/uR.w','uR.y').replace('
      if(hz&&hz.ph==='fire')Q.grad(0,(hz.y0-60-camY)*S,W,(hz.y1-hz.y0+120)*S,0xff5a1a,0xff5a1a,.10,1);
      Q.world(S,-camX*S,-camY*S);Q.texts()});
     /* ---------- the new look: monkeys and scenery are ready pictures of models (game-src/ailook/kit: w/poses/swing.js, w/props/swing.js, tools/props.js) ---------- */
-    let swP=1;const lite=c=>{const n=parseInt(String(c).slice(1),16);return isNaN(n)?c:'#'+[16,8,0].map(k=>{const v=n>>k&255;return Math.round(v+(255-v)*.5).toString(16).padStart(2,'0')}).join('')};
+    let swP=5;const lite=c=>{const n=parseInt(String(c).slice(1),16);return isNaN(n)?c:'#'+[16,8,0].map(k=>{const v=n>>k&255;return Math.round(v+(255-v)*.5).toString(16).padStart(2,'0')}).join('')};
     const NL=!!window.MK&&SWN(SUN),BX={"trunk0":[-4.6,-29,4.6,0.6],"trunk1":[-4.6,-29,4.6,0.6],"trunk2":[-4.6,-29,4.6,0.6],"leaf0":[-4.6,-4.2,4.6,3],"leaf1":[-4.6,-4.2,4.6,3],"leaf2":[-4.6,-4.2,4.6,3],"branch":[-4.2,-1.2,2.2,9],"start":[-7.6000000000000005,-15.2,7.6000000000000005,2.1],"end":[-8.2,-15.2,8.2,2.1],"pad":[-4.4,-1,4.4,1],"spring":[-0.62,-1.3,0.62,0.1],"stand":[-4.4,-7.4,4.4,0.4],"rock0":[-4.4,-2.2,4.4,3.4],"rock1":[-4.4,-2.2,4.4,3.4],"vine0":[-1.5,-11,1.5,0.5],"vine1":[-1.5,-11,1.5,0.5],"rope":[-0.4,-20,0.4,0]};
     /* a soft light in my colour is part of my own picture, made once, cell by cell (as in parkour; user 2026-12-30 instead of the white outline) */
     const nMark=(im,px,cols,rows)=>{const w=im.width,h=im.height,cw=w/cols,ch=h/rows,c=GFX.cvs(w,h),z=c.getContext('2d'),n=parseInt(MYC.slice(1),16),li=q=>'rgb('+[16,8,0].map(k=>Math.round((n>>k&255)+(255-(n>>k&255))*q)).join()+')';for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){const X=Math.round(i*cw),Y=Math.round(j*ch),W2=Math.round((i+1)*cw)-X,H2=Math.round((j+1)*ch)-Y;z.save();z.beginPath();z.rect(X,Y,W2,H2);z.clip();/* the picture itself stands outside, only its light falls into the cell */z.shadowOffsetX=w*2;for(const[r,q,m]of[[6.5,.12,3],[1.8,.55,2]]){z.shadowBlur=px*r;z.shadowColor=li(q);for(let k=0;k<m;k++)z.drawImage(im,X,Y,W2,H2,X-w*2,Y,W2,H2)}z.restore()}z.drawImage(im,0,0);return c};
@@ -344,7 +344,7 @@ void main(){vec2 p=vec2(vT.x*uR.x,vT.y);`).replace('uR.z/uR.w','uR.y').replace('
      nFar=(t,sc)=>{const w=2000,o=((sc%w)+w)%w,h=37/MH;for(let X=-o;X<VW;X+=w)SG.quad({u:0,v:0,U:1,V:h},X,0,X+w,0,X+w,600*h,X,600*h,0xffffff,1,0,0,0,null,t)};
     const nDraw=dt0=>SG.run(W,H,dt=>{if(intro<PA)nWarm();if(intro>=IN&&window.SHN&&!window.MK)SHN(SG,.05,pfS,pfA);const Q=SG,TT=Q.t,CLF=Q.calm(),PIC=(n,px)=>{const im=NL.im[n];return im&&im.naturalWidth?Q.big(n,'1',()=>{im.keep=1;return im}):null};Q.ui();if(OPEN)skyO(Q,PIC);else Q.world(S,0,0);
      if(!OPEN){const f=PIC('far'),m=PIC('mid');if(f)nFar(f,camX*.16);/* threads of light run down the king's fall: seven short lines */if(!CLF)for(let i=0;i<7;i++){const u=(TT*.62+i*.37)%1,a=(i/3-1)*.8,X=780-camX*.16,w=50+35*u*u;Q.line(X+a*w,404+u*112,X+a*(w+7),404+u*112+34,3.4,SUN?0xfff6b0:0xffffff,.75*Math.sin(u*3.14))}if(m)nMid(m,camX*.42)}
-     Q.world(S,-camX*S,-camY*S);const X0=camX-190,X1=camX+VW+190,vis=a=>a>X0&&a<X1;
+     Q.world(S,-camX*S,-camY*S);const X0=camX-190-EDL/S,X1=camX+VW+190+EDR/S,vis=a=>a>X0&&a<X1;
      window.LIFE&&LIFE('swing',Q,{camX,VW,SUN},dt);if(OPEN)treesO(vis);else
      trunks.forEach((tr,i)=>{if(i%3===1&&vis(tr.x)&&tr.x<END.x0-90)nP('trunk'+i%3,tr.x+tr.w/2,14,(i%4>1?1:-1)*.92,1)});
      if(vis(65))nP('start',62,START.y);if(vis(END.x0+80))nP('end',END.x0+92,END.y);
@@ -370,7 +370,7 @@ void main(){vec2 p=vec2(vT.x*uR.x,vT.y);`).replace('uR.z/uR.w','uR.y').replace('
      if(!CLF){gPt-=dt;if(gPt<0){gPt=.35;Q.add({k:'leaf',l:0,x:camX+Math.random()*VW,y:camY-10,vx:Q.rn(-30,10),vy:Q.rn(26,60),s:Q.rn(9,14),d:7,c:SUN?0xe8903a:[0x8fd04a,0xd8e070,0x5fb85a][Math.random()*3|0],a:.95,r:Math.random()*6,vr:Q.rn(-2.4,2.4)});Q.add({k:'glow',x:camX+Math.random()*VW,y:Q.rn(120,520),vx:Q.rn(-12,12),vy:Q.rn(-14,4),s:9,s1:6,d:3.4,c:0xfff2a0,a:.8,add:1,fade:1})}}
      for(let i=0;i*530<LEN;i++){const X=330+i*530+(i*197%160);if(vis(X)&&X<END.x0-160)nP('rock'+i%2,X,WATER+14,i%3?.8:-.8,.8)}
      /* the river: two rows of drawn waves that slide against each other */
-     for(const[k,y,v,h]of[[0,WATER-22,.86,1.5],[1,WATER-10,1,-1.1]]){const w=480,t=Q.big('wv'+k,S.toFixed(2),()=>nWave(k)),o=(((camX*v+TT*14*h)%w)+w)%w,Y=y+Math.sin(TT*1.3+k*2)*2;for(let X=camX-o;X<camX+VW;X+=w)Q.quad({u:0,v:0,U:1,V:1},X,Y,X+w,Y,X+w,Y+64,X,Y+64,0xffffff,1,0,0,0,null,t)}
+     for(const[k,y,v,h]of[[0,WATER-22,.86,1.5],[1,WATER-10,1,-1.1]]){const w=480,t=Q.big('wv'+k,S.toFixed(2),()=>nWave(k)),o=(((camX*v+TT*14*h)%w)+w)%w,Y=y+Math.sin(TT*1.3+k*2)*2;for(let X=camX-o-(o<EDL/S?w:0);X<camX+VW+EDR/S;X+=w)Q.quad({u:0,v:0,U:1,V:1},X,Y,X+w,Y,X+w,Y+64,X,Y+64,0xffffff,1,0,0,0,null,t);if(EDB){const b=camY+(H+EDB)/S+2;if(b>Y+62)for(let X=camX-o-(o<EDL/S?w:0);X<camX+VW+EDR/S;X+=w)Q.quad({u:0,v:.965,U:1,V:.985},X,Y+62,X+w,Y+62,X+w,b,X,b,0xffffff,1,0,0,0,null,t)}}
      if(hz&&hz.ph==='fire')Q.grad(0,(hz.y0-60-camY)*S,W,(hz.y1-hz.y0+120)*S,0xff5a1a,0xff5a1a,.10,1);
      Q.world(S,-camX*S,-camY*S);Q.texts();nUi(Q)});
     /* what stood on the plain canvas */
@@ -399,7 +399,7 @@ void main(){vec2 p=vec2(vT.x*uR.x,vT.y);`).replace('uR.z/uR.w','uR.y').replace('
      if(intro>=IN)camX+=(Math.max(0,Math.min(LEN-VW,WT.on?WT.x-VW*.5:p.x-VW*.4))-camX)*Math.min(1,dt*4);
      if(OPEN&&intro>=IN)camY+=(camYof(WT.on?WT.y:p.y)-camY)*Math.min(1,dt*5);
      const X=v=>(v-camX)*S,Y=v=>(v-camY)*S;
-     const OLD=!(SG&&SG.ok&&(NL?nDraw(dt):gDraw(dt)));const NU=!OLD&&!!NL;if(NU){if(swP)x.clearRect(0,0,W,H);swP=hz&&hz.ph==='warn'?1:0}else swP=1;if(!OLD&&!NU)x.clearRect(0,0,W,H);if(OLD){
+     const OLD=!(SG&&SG.ok&&(NL?nDraw(dt):gDraw(dt)));const NU=!OLD&&!!NL;if(NU){if(swP)x.clearRect(0,0,W,H);/* wiped 5 times, so that the empty layer goes away */swP=hz&&hz.ph==='warn'?5:swP?swP-1:0}else swP=5;if(!OLD&&!NU)x.clearRect(0,0,W,H);if(OLD){
      const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#8fd6ff');g.addColorStop(.7,'#d8f5e0');x.fillStyle=g;x.fillRect(0,0,W,H);
      {const sg=x.createRadialGradient(W*.85,H*.12,4,W*.85,H*.12,H*.5);sg.addColorStop(0,'rgba(255,252,220,.9)');sg.addColorStop(.2,'rgba(255,245,190,.45)');sg.addColorStop(1,'rgba(255,245,190,0)');x.fillStyle=sg;x.fillRect(0,0,W,H);
       x.save();x.globalAlpha=.10;x.fillStyle='#fffbe0';for(let k=0;k<5;k++){const a=1.95+k*.17+Math.sin(t*.3+k)*.02;x.beginPath();x.moveTo(W*.85,H*.12);x.lineTo(W*.85+Math.cos(a)*H*2,H*.12+Math.sin(a)*H*2);x.lineTo(W*.85+Math.cos(a+.06)*H*2,H*.12+Math.sin(a+.06)*H*2);x.fill()}x.restore()}

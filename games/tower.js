@@ -186,7 +186,7 @@ vec3 sc=mix(vec3(1.,.96,.8),vec3(1.,.62,.28),uC.z);
 c+=sc*(exp(-d*6.)*.42+exp(-d*26.)*.8+.10*exp(-d*2.2)*smoothstep(.35,.8,n(vec2(an*5.,uTm*.12))));
 vec3 cc=mix(vec3(1.),vec3(1.,.66,.5),uC.z)*(.86+.14*smoothstep(.55,.8,f));c=mix(c,cc,cl*.78);
 c=mix(c,vec3(1.,.97,.86),smoothstep(.052,.046,d)*.95);o=vec4(min(c,1.),1.);}`;
-    if(window.GFX&&GFX.on&&!(window.STG&&STG().gl0))SG=GFX.make({A:c.arena,cv,calm:()=>!!(window.STG&&!STG().fx),progs:{sky:SKY},amb:SUN?[.5,.455,.43]:[.5,.5,.5]});
+    if(window.GFX&&GFX.on&&!(window.STG&&STG().gl0))SG=GFX.make({still:1,A:c.arena,cv,calm:()=>!!(window.STG&&!STG().fx),progs:{sky:SKY},amb:SUN?[.5,.455,.43]:[.5,.5,.5]});
     if(SG){FY.burst=(px,py,q={})=>{if(!SG.ok)return FX.burst(px,py,q);const ic=q.k==='star';SG.bk=ic?['star','px']:['plank','px','px'];SG.bc=ic?[0xd8f4ff,0xffffff,0x8fcbea]:[0xc9532f,0xe0663f,0xb07a44,0xf0c090];SG.fx.burst(px,py,q)}}
     const gScene=()=>{const D=Math.min(dpr,SG.D),cc=GFX.cvs(AW*D,AH*D),b=cc.getContext('2d'),q=GFX.seeded(911+stage),X0=-OX/S-10,X1=(AW-OX)/S+10,Y1=(AH-OY)/S+10,GY=W.GY;b.setTransform(D*S,0,0,D*S,D*OX,D*OY);
      const P=SUN?{far:['#a8607a','#c9807a'],mid:['#6d5a50','#8a7048'],near:['#4d7a3a','#6f9a40'],g:['#79a83e','#3d6a2c'],lf:['#2f5a30','#4a7a38','#7a9a44']}:{far:['#8fb8d8','#b5d6e2'],mid:['#5fae7c','#8fd08e'],near:['#3f9a55','#6cc068'],g:['#6cd05c','#2f8f45'],lf:['#1f7a3c','#35a04c','#6cc658']};
@@ -240,7 +240,7 @@ c=mix(c,vec3(1.,.97,.86),smoothstep(.052,.046,d)*.95);o=vec4(min(c,1.),1.);}`;
     /* ---------- the new look (H4N = its pictures, ordered by h4-pics.js). Only the drawing changes; without the pictures the old drawing stays ---------- */
     const NW=window.H4N&&SG?H4N('tower',SUN):null,nOn=()=>!!(NW&&NW.ok&&SG.ok),nSc=(q,...a)=>{q.imageSmoothingQuality='high';q.drawImage(...a)};
     /* the background: its ground line (y=850 of 900) lies on the ground of the game; the stone foot stands exactly where the game has it */
-    const nScene=()=>{const D=Math.min(dpr,SG.D,1.6),cc=GFX.cvs(AW*D,AH*D),b=cc.getContext('2d'),gy=OY+W.GY*S,k=Math.max(gy/850*1.002,AW/2160,(AH-gy)/50);b.scale(D,D);nSc(b,NW.im.bg,(AW-2160*k)/2,gy-850*k,2160*k,900*k);const w=(W.PW+10)*S;nSc(b,NW.im.foot,OX+W.PX*S-w/2,OY+(W.PT-3.5)*S,w,42.5*S);return cc};
+    const nScene=()=>{const D=Math.min(dpr,SG.D,1.6),cc=GFX.cvs(AW*D,AH*D),b=cc.getContext('2d'),gy=OY+W.GY*S,k=Math.max(gy/850*1.002,AW/2160,(AH-gy)/50);b.scale(D,D);nSc(b,NW.im.bg,(AW-2160*k)/2,gy-850*k,2160*k,900*k);if(GFX.eX)GFX.eX.f(b,NW.im.bg,(AW-2160*k)/2,gy-850*k,2160*k,900*k,AH,26);const w=(W.PW+10)*S;nSc(b,NW.im.foot,OX+W.PX*S-w/2,OY+(W.PT-3.5)*S,w,42.5*S);return cc};
     /* a block: 3 pixels of the sheet = 1 of the game; the board is put together from two ends and a middle */
     const nBr=b=>{const v=b.vertices,hw=b._hw||(b._hw=Math.hypot(v[1].x-v[0].x,v[1].y-v[0].y)/2),hh=b._hh||(b._hh=Math.hypot(v[2].x-v[1].x,v[2].y-v[1].y)/2),i=b.ice?5:b.stone?3:b.glass?4:b.id%3,P=NW.im.parts,w=hw*2,h=hh*2;
      return hw>hh?bake('np'+Math.round(hw),w+4,h+4,hw+2,hh+2,gR(),q=>{const W0=w+4,H0=h+4,x0=-hw-2,y0=-hh-2,m=(W0-30)*3;nSc(q,P,0,268,45,54,x0,y0,15.3,H0);nSc(q,P,60+(b.id%5)*40,268,Math.min(m,300-(b.id%5)*20),54,x0+15,y0,W0-30,H0);nSc(q,P,477,268,45,54,x0+W0-15.3,y0,15.3,H0)}):bake('nb'+i,w+3.6,h+3.6,hw+1.8,hh+1.8,gR(),q=>nSc(q,P,i*66,0,64,165,-hw-1.8,-hh-1.8,w+3.6,h+3.6))};
@@ -259,7 +259,7 @@ c=mix(c,vec3(1.,.97,.86),smoothstep(.052,.046,d)*.95);o=vec4(min(c,1.),1.);}`;
      const sX=.8,sY=(OY+ (WIDE?66:90)*S)/AH;
      const NN=nOn(),NH=NN&&NW.mk.head&&!VW;if(!NN)Q.back('sky',SUN?{uA:[.36,.25,.52,0],uB:[1,.66,.42,0],uC:[sX,sY,1,0]}:{uA:[.22,.58,.95,0],uB:[.78,.93,1,0],uC:[sX,sY,0,0]},.5,3);
      Q.world(S,OX,OY);const X0=-OX/S,X1=(AW-OX)/S;
-     if(NN)Q.picture(Q.big('scene','n'+AW+'x'+AH,nScene),X0,-OY/S,AW/S,AH/S,0);else Q.picture(Q.big('scene',stage+'|'+AW,gScene),X0,-OY/S,AW/S,AH/S,.55);
+     if(NN)Q.scene('scene','n'+AW+'x'+AH,nScene,X0,-OY/S,AW/S,AH/S,0);else Q.picture(Q.big('scene',stage+'|'+AW,gScene),X0,-OY/S,AW/S,AH/S,.55);
      if(window.LIFE&&NN)LIFE('tower',Q,{X0,X1,y:W.GY-3,wx:wind?wx:0,v:SUN?'#a86a50':'#b8c890'},dt);
      /* wind: flag and streaks */
      const aw=Math.min(1,wind/(SUN?.42:.26)),ux=wind?wx/wind:0,uy=wind?wy/wind:0;

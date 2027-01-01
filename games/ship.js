@@ -123,14 +123,14 @@ vec3 c=mix(uA.rgb,uB.rgb,smoothstep(.38,.72,a));c+=uC.rgb*pow(smoothstep(.45,.9,
 float r=uR.z*.8;vec2 d=q-vec2(uR.z*.66,uR.w+r*.80);float l=length(d);vec2 g=d/r*3.5+vec2(uTm*.01,0.);float m=fb(g*2.2),e=smoothstep(r+1.,r-1.,l);vec3 gr=mix(uA.rgb*1.3,uC.rgb*.42,smoothstep(.45,.62,m));gr=mix(gr,uC.rgb*.75,uA.a*pow(smoothstep(.09,.0,abs(fb(g*3.1+4.)-.5)),2.));gr*=.55+.45*smoothstep(r*.8,r,l);
 c=mix(c,gr,e);c+=(uC.rgb*.9+.12)*(exp(-max(l-r,0.)/(r*.03))*(1.-e)*.75+e*exp(-max(r-l,0.)/(r*.018))*.6);
 o=vec4(max(c,0.),1.);}`;
-    if(window.GFX&&GFX.on&&!STG().gl0)SG=GFX.make({A,cv,calm:()=>!STG().fx,progs:{space:SPC},amb:[.5,.5,.5]});
+    if(window.GFX&&GFX.on&&!STG().gl0)SG=GFX.make({still:1,A,cv,calm:()=>!STG().fx,progs:{space:SPC},amb:[.5,.5,.5]});
     if(SG){SG.bk=['star','chunk'];SG.bc=[0xffffff,0xb79cff,0x8a7aa0,0x7fe0ff]}
     const GS=Array.from({length:70},(_,i)=>({x:Math.random(),y:Math.random(),z:.25+Math.random()*.75,p:Math.random()*6,c:[0xffffff,0xbfe0ff,0xffe6b0][i%3]}));let gvx=0,gpx=ship.x,gth=0;
     const bake=(key,w,h,px,py,res,fn,ttl)=>SG.pic(key,w,h,px,py,res,g=>{const sv=x;x=g;try{fn()}finally{x=sv}},ttl);
     const foePic=f=>{const k=f.arm>0?1:0,z=f.boss?[190,190,95,100]:[84,92,42,52];return bake(`f${f.boss?'b':f.ty}${f.t3?1:0}${k}${f.boss?0:f.hp+'/'+f.max}`,...z,S*SG.D*1.1,()=>foe({...f,x:0,y:0,ph:-t*2,arm:k,fade:0,mad:0}))};
     /* ---------- the new look (H4N = its pictures, ordered by h4-pics.js). Only the drawing changes; without the pictures the old drawing stays ---------- */
     const NW=window.H4N&&SG?H4N('ship',SUNV):null,nOn=()=>!!(NW&&NW.ok&&SG.ok&&!(window.MSR&&MSR.on&&MSR.off.old));
-    const nK=()=>Math.max(AH/900,AW/2160),nBg=()=>{const D=Math.min(SG.D,1.6),cc=GFX.cvs(AW*D,AH*D),b=cc.getContext('2d'),k=nK();b.scale(D,D);b.imageSmoothingQuality='high';b.drawImage(NW.im.bg,(AW-2160*k)/2,(AH-900*k)/2,2160*k,900*k);return cc};
+    const nK=()=>Math.max(AH/900,AW/2160),nBg=()=>{const D=Math.min(SG.D,1.6),cc=GFX.cvs(AW*D,AH*D),b=cc.getContext('2d'),k=nK();b.scale(D,D);b.imageSmoothingQuality='high';b.drawImage(NW.im.bg,(AW-2160*k)/2,(AH-900*k)/2,2160*k,900*k);if(GFX.eX)GFX.eX.f(b,NW.im.bg,(AW-2160*k)/2,(AH-900*k)/2,2160*k,900*k,AH);return cc};
     /* the planet's middle and size on the screen: the moving stars pass behind it */const nPl=()=>{const k=nK();return[(AW-2160*k)/2+(SUNV?520:1610)*k,(AH-900*k)/2+(SUNV?770:745)*k,300*k]};
     /* a part of the sheet: place in the sheet, size and foot point in the game's units */
     const nP=(key,sx,sy,sw,sh,w,h,px,py)=>SG.pic(key,w,h,px,py,S*SG.D*1.05,b=>{b.imageSmoothingQuality='high';b.drawImage(NW.im.parts,sx,sy,sw,sh,-px,-py,w,h)});
@@ -154,7 +154,7 @@ o=vec4(max(c,0.),1.);}`;
      bar(W/2-80,H-10,160,6,over>0?over/3:heat/100,over>0?(Math.floor(t*8)%2?0xff3b3b:0xff9a1f):heat>70?0xff7a1f:0x7dff9a);if(over>0)nTx(nHe('המשגר התחמם!'),over.toFixed(1),W/2,H-23,15,'#ff5a5a');
      if(banner)G.label(banner.s,W/2,H*.5-16,46,'#ffd23f',7,1,Math.min(1,banner.life*2))};
     const gDraw=dt=>SG.run(AW,AH,()=>{const MX=window.MSR&&MSR.on?MSR.off:{};if(window.MSR&&MSR.on)MSR.hook(SG);if(MX.shots){beams=[];booms=[]}const G=SG,T=G.t,CLF=G.calm();
-     const NN=nOn(),NQ=NN&&nPl();if(MX.bg){G.grad(0,0,AW,AH,SUNV?0x2a0f22:0x141034,SUNV?0x2a0f22:0x141034)}else if(NN){G.picture(G.big('nbg',AW+'x'+AH,nBg),0,0,AW,AH,0);nBub(T)}else G.back('space',SUNV?{uA:[.085,.028,.10,1],uB:[.30,.075,.15,1],uC:[.95,.42,.14,1]}:{uA:[.03,.027,.13,0],uB:[.13,.075,.36,0],uC:[.13,.45,.78,1]},.5,3);
+     const NN=nOn(),NQ=NN&&nPl();if(MX.bg){G.grad(0,0,AW,AH,SUNV?0x2a0f22:0x141034,SUNV?0x2a0f22:0x141034)}else if(NN){G.scene('nbg',AW+'x'+AH,nBg,0,0,AW,AH,0);nBub(T)}else G.back('space',SUNV?{uA:[.085,.028,.10,1],uB:[.30,.075,.15,1],uC:[.95,.42,.14,1]}:{uA:[.03,.027,.13,0],uB:[.13,.075,.36,0],uC:[.13,.45,.78,1]},.5,3);
      for(const s of MX.bg?[]:GS){s.y+=dt*s.z*s.z*.13;if(s.y>1){s.y=0;s.x=Math.random()}if(NN?s.z<.5||Math.hypot(s.x*AW-NQ[0],s.y*AH-NQ[1])<NQ[2]:Math.hypot(s.x*AW-AW*.66,s.y*AH-AH-AW*.64)<AW*.81)continue;const z=1.2+s.z*s.z*2.4,a=(.35+.65*s.z)*(.75+.25*Math.sin(T*3+s.p));if(s.z>.8&&!NN){G.spr('glow',s.x*AW,s.y*AH,z*6,z*6,0,s.c,a*.6,1);}G.spr('disc',s.x*AW,s.y*AH,z,z,0,s.c,a,1)}
      G.world(S,OX,OY);
      if(window.LIFE&&!MX.bg){G.world(1,0,0);LIFE('ship',G,{AW,AH,x:AW/2,dx:AW/2-46,v:SUNV?'#6a3040':'#3a3a7a'},dt);G.world(S,OX,OY)}

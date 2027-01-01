@@ -327,7 +327,7 @@ const NXB=[
      else if(dh<14&&spd>=520){const g=60*dt;ball.vx+=(H.x-ball.x)/dh*g*0;}};
     const rect=(r,fill)=>{x.fillStyle=fill;x.fillRect(r[0],r[1],r[2],r[3])};
     /* ---------- the same picture drawn by the graphics card (games/gfx.js); texts and the shots left stay on the 2D canvas ---------- */
-    if(window.GFX&&GFX.on&&GFX.SKY&&!(window.STG&&STG().gl0))SG=GFX.make({A,cv,calm:()=>!!(window.STG&&!STG().fx),amb:c.sun?[.53,.48,.42]:[.5,.5,.5],progs:{wat:GFX.NZ+`void main(){vec2 p=vec2(uR.x+vT.x*uR.z,uR.y+vT.y*uR.w);float a=net(p*.05+uTm*.12,uTm),b=net(p*.031-uTm*.08+4.,uTm*.8);vec3 c=mix(uA.rgb,uB.rgb,n(p*.03+uTm*.1));c+=vec3(.35,.5,.5)*(a*.35+b*.25);o=vec4(min(c,.97),1.);}`}});
+    if(window.GFX&&GFX.on&&GFX.SKY&&!(window.STG&&STG().gl0))SG=GFX.make({glow:1,A,cv,calm:()=>!!(window.STG&&!STG().fx),amb:c.sun?[.53,.48,.42]:[.5,.5,.5],progs:{wat:GFX.NZ+`void main(){vec2 p=vec2(uR.x+vT.x*uR.z,uR.y+vT.y*uR.w);float a=net(p*.05+uTm*.12,uTm),b=net(p*.031-uTm*.08+4.,uTm*.8);vec3 c=mix(uA.rgb,uB.rgb,n(p*.03+uTm*.1));c+=vec3(.35,.5,.5)*(a*.35+b*.25);o=vec4(min(c,.97),1.);}`}});
     let gQ=null;const SU=!!c.sun,gbk=(k,w,h,px,py,fn)=>SG.pic(k,w,h,px,py,Math.max(1,S0*SG.D*1.1),fn),GK=window.GFX&&GFX.P,MX0=170;
     const gGround=()=>{const z=Math.min(1.7,S0*SG.D),w=WW+MX0*2,cc=GFX.cvs(w*z,WH*z),b=cc.getContext('2d'),q=GFX.seeded(11+ci);b.scale(z,z);b.translate(MX0,0);
      const rr=(r,k,g=0)=>{b.beginPath();b.roundRect(r[0]-g,r[1]-g,r[2]+g*2,r[3]+g*2,k)};
@@ -418,7 +418,7 @@ const NXB=[
     const nBall=(X,Y,col,a,v)=>{const Q=SG;Q.spr('soft',X+3,Y+4,BR*3,BR*2.1,0,0x0a0c24,.5*a);Q.spr('disc',X,Y,BR*2.7,BR*2.7,0,0xffffff,a);nS('ball',X,Y,17.5,1,1,Math.sin(v||0)*.5,a,col);Q.spr('disc',X-2.8,Y-3.2,4.4,3.2,-.6,0xffffff,.9*a)};
     let nWk=0,nMx=0,nMy=0,nSw=0;
     const nDraw=()=>SG.run(AW,AH,dt=>{const Q=SG,TT=Q.t,CLF=Q.calm(),mc=GFX.hex(ME);Q.ui();Q.grad(0,0,AW,AH,secR?0x07122a:SU?0xff9a2e:0x3fd0ee,secR?0x07122a:SU?0xc22d3c:0x1467c4);
-     Q.world(S,OX,OY);const ver='n'+ci+'|'+S0.toFixed(3)+(secR?'s':'')+(nOK('ground')?1:0);Q.picture(Q.big('gd',ver,nGround),-MX0,0,WW+MX0*2,WH,1);
+     Q.world(S,OX,OY);const ver='n'+ci+'|'+S0.toFixed(3)+(secR?'s':'')+(nOK('ground')?1:0);{const t=Q.big('gd',ver,nGround);Q.flank(t,-MX0,0,WW+MX0*2,WH,1);Q.picture(t,-MX0,0,WW+MX0*2,WH,1)}
      if(window.LIFE&&!secR&&nOK('ground')){if(BIG&&!gQ){gQ=Object.create(Q);const f=X=>2436+(X-992)*1.2,g=Y=>540+(Y-262)*1.2;gQ.spr=(n,X,Y,a,b,...r)=>Q.spr(n,f(X),g(Y),a*1.2,b*1.2,...r);gQ.line=(a,b,c,d,w,...r)=>Q.line(f(a),g(b),f(c),g(d),w*1.2,...r)}LIFE('golf',BIG?gQ:Q,{WW:BIG?960:WW,WH:BIG?540:WH,MX:MX0,SU,bx:BIG?992+(ball.x-2436)/1.2:ball.x,by:BIG?262+(ball.y-540)/1.2:ball.y},dt)};
      if(secR){Q.area('wat',RW[0],RW[1],RW[2],RW[3],{uA:[.08,.42,.80,0],uB:[.16,.70,.90,0]},0);for(const[r,c2]of[[ISL+4,0xe9d08a],[ISL-3,0x4cc96b]])Q.spr('disc',H.x,H.y,r*2,r*2,0,c2,1);Q.label('🔱',480,140,22,'#ffd23f',0)}
      else if(!CLF){/* light runs over the water; sparks rise from the lava */for(let i=0;i<8;i++){const l=i%2,X=l?-20-((i*53)%80):WW+20+((i*47)%80),Y=BIG?(i*(l?257:331))%(WH-40)+20:l?(i*137)%520+10:(i%4?400+(i*37)%120:30+(i*41)%90),k=Math.sin(TT*1.3+i*1.9);if(k>0)Q.spr(SU?'glow':'star',X,Y,SU?44*k:16*k,SU?26*k:16*k,0,SU?0xffd060:0xffffff,.75*k,1)}}
@@ -462,8 +462,8 @@ const NXB=[
     const hud=()=>{if(ovB){const on=!(intro>0)&&!ended&&!secR&&!moving()&&!aim;if(on!==ovB._on){ovB._on=on;ovB.classList.toggle('on',on)}}
      if(!BIG||secR||intro>0||inHole||WT.on)return;const k=1/S0,x0=(960-AW*k)/2,X=(H.x*S+OX)*k+x0,Y=((H.y-24)*S+OY)*k,L=x0+44,Rr=960-x0-44,T=Math.max(44,cards()*k+36),B=AH*k-44;if(X>L-24&&X<Rr+24&&Y>T-24&&Y<B+24)return;
      const cx=480,cy=AH*k/2,dx=X-cx,dy=Y-cy,m=Math.min(dx?(dx>0?Rr-cx:L-cx)/dx:1e9,dy?(dy>0?B-cy:T-cy)/dy:1e9),px=cx+dx*m,py=cy+dy*m,a=Math.atan2(dy,dx);
-     x.save();x.translate(px,py);x.fillStyle='#fff6dc';x.strokeStyle='#5a1c10';x.lineWidth=3;x.save();x.rotate(a);x.beginPath();x.moveTo(33,0);x.lineTo(17,-12);x.lineTo(17,12);x.closePath();x.fillStyle='#ff9a2e';x.stroke();x.fill();x.restore();x.beginPath();x.arc(0,0,19,0,7);x.stroke();x.fill();
-     x.lineWidth=2.6;x.beginPath();x.moveTo(-5,11);x.lineTo(-5,-11);x.stroke();x.fillStyle='#e2342a';x.beginPath();x.moveTo(-4,-11);x.lineTo(10,-6);x.lineTo(-4,0);x.closePath();x.fill();x.restore()};
+     const sx=(px-x0)*S0,sy=py*S0,R=42*S0;PANE(SG,x,dpr,'flag',sx-R,sy-R,R*2,R*2,x=>{x.save();x.translate(sx,sy);x.scale(S0,S0);x.fillStyle='#fff6dc';x.strokeStyle='#5a1c10';x.lineWidth=3;x.save();x.rotate(a);x.beginPath();x.moveTo(33,0);x.lineTo(17,-12);x.lineTo(17,12);x.closePath();x.fillStyle='#ff9a2e';x.stroke();x.fill();x.restore();x.beginPath();x.arc(0,0,19,0,7);x.stroke();x.fill();
+     x.lineWidth=2.6;x.beginPath();x.moveTo(-5,11);x.lineTo(-5,-11);x.stroke();x.fillStyle='#e2342a';x.beginPath();x.moveTo(-4,-11);x.lineTo(10,-6);x.lineTo(-4,0);x.closePath();x.fill();x.restore()},Math.round(a*60)+'|'+S0)};
     /* the plain drawing (a phone without the graphics card's drawing): the pieces of the new courses in simple shapes */
     const oPieces=()=>{const dot=(X,Y,r,k)=>{x.fillStyle=k;x.beginPath();x.arc(X,Y,r,0,7);x.fill()};
      if(WAY){x.strokeStyle='#ffe9b055';x.lineWidth=120;x.lineCap=x.lineJoin='round';x.beginPath();WAY.forEach((p,i)=>x[i?'lineTo':'moveTo'](p[0],p[1]));x.stroke()}
