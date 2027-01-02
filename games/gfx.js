@@ -86,7 +86,9 @@ function make(o){
  const MISS={};let bornT=0,prog,prog0,SP={},PR={},vao,vbo,ibo,atT,lmT,lmF,lw=0,lh=0,cw=0,ch=0,AW=0,AH=0,gen=0;const MAXQ=3200,ST=24,buf=new ArrayBuffer(MAXQ*4*ST),F=new Float32Array(buf),U=new Uint8Array(buf);let nq=0,bat=[],cur=null;
  /* one 2048 picture sheet: the small sprites above, and every picture a game asks for (monkeys, ships, weapons, texts) */
  let fno=0,PC=new Map(),ax=2,ay=0,ash=0,full=false;
- const sheet=()=>{gl.bindTexture(gl.TEXTURE_2D,atT);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,AT,AT,0,gl.RGBA,gl.UNSIGNED_BYTE,null);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,B0.c);PC.clear();ax=2;ay=Math.max(B0.h,640)+4;ash=0;full=false};
+ const sheet=()=>{gl.bindTexture(gl.TEXTURE_2D,atT);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,AT,AT,0,gl.RGBA,gl.UNSIGNED_BYTE,null);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,B0.c);PC.clear();ax=2;ay=Math.max(B0.h,640)+4;ash=0;full=false;fxPut()};
+ /* the bank of ready-made effects lies in the sheet's empty corner, right of the small sprites */let FX=null;const fxPut=()=>{FX=null;G.t3=0;if(window.FXB&&FXB.ok()){gl.bindTexture(gl.TEXTURE_2D,atT);FXB.put(gl,1026,0);FX=FXB.cells(1026,0,AT,AT);G.t3=1}};G.FX=()=>FX;
+ /* t3: what streams out (gas, fire, smoke) leaves as pictures of three pieces, a third as often: n3(times a second) */G.n3=n=>G.t3?n/3:n;G.clip=(k,x,y,u,q)=>add({clip:k,x,y,u,d:FX[k].d,a:1,...q});
  const room=(w,h)=>{if(ax+w+2>AT){ax=2;ay+=ash+3;ash=0}if(ay+h+2>AT){full=true;return null}const r=[ax,ay];ax+=w+3;ash=Math.max(ash,h);return r};
  const upl=(c,at)=>{gl.bindTexture(gl.TEXTURE_2D,atT);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);gl.texSubImage2D(gl.TEXTURE_2D,0,at[0],at[1],gl.RGBA,gl.UNSIGNED_BYTE,c)};
  /* the sheet is full: the picture not used for the longest time (never one of this frame) gives its place, if the new one fits */
@@ -205,13 +207,13 @@ function make(o){
  G.add=q=>{if(PT.length<(calm()?160:360)){q.t=0;q.r=q.r||0;q.vr=q.vr||0;q.z=q.z||0;q.vz=q.vz||0;q.dr=q.dr||0;q.vx=q.vx||0;q.vy=q.vy||0;PT.push(q)}};const add=G.add;
  G.text=(x,y,s,c='#ffd23f',sz=22,d=.95)=>{FT.push({x,y,s,c,sz,d,t:0});if(FT.length>10)FT.shift()};
  G.shake=a=>{sh=Math.min(1,Math.max(sh,a))};
- G.boom=(x,y,r,q={})=>{const n=calm()?.5:1,gy=q.g||0;G.flash(x,y,r*4,q.lc||0xffa850,1,.55);G.flash(x,y,r*2,0xfff0c0,1,.18);add({k:'glow',x,y,s:r*3.2,s1:r*3.8,d:.16,c:0xfff2c8,a:1,add:1});
-  for(let i=0;i<14*n;i++){const a=R()*TAU,v=rn(.3,1.5)*r;add({k:'fire',ramp:1,x:x+Math.cos(a)*r*.2,y:y+Math.sin(a)*r*.2,vx:Math.cos(a)*v,vy:Math.sin(a)*v-r*.15,dr:3.6,s:r*rn(.4,.6),s1:r*rn(.8,1.1),d:rn(.28,.52),a:.95,r:R()*6,vr:rn(-2,2)})}
-  if(!q.nosmoke)for(let i=0;i<8*n;i++){const a=R()*TAU,v=rn(.2,.8)*r;add({k:'puff',x:x+Math.cos(a)*r*.25,y:y+Math.sin(a)*r*.25,vx:Math.cos(a)*v,vy:Math.sin(a)*v-r*.32,dr:2,s:r*.5,s1:r*rn(1,1.4),d:rn(.6,1.1),dl:.1,c:q.sc||(i%2?0x4a4038:0x7a6a5a),a:.4,lit:.5,r:R()*6,vr:rn(-.7,.7)})}
-  for(let i=0;i<18*n;i++){const a=R()*TAU,v=rn(2,5.5)*r;add({k:'streak',spark:1,x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:gy*.5,dr:2.4,s:r*.055,d:rn(.25,.6),c:i%3?0xffb03a:0xfff0b0,a:1,add:1})}
+ G.boom=(x,y,r,q={})=>{const n=calm()?.5:1,gy=q.g||0;G.flash(x,y,r*4,q.lc||0xffa850,1,.55);G.flash(x,y,r*2,0xfff0c0,1,.18);add({k:'glow',x,y,s:r*3.2,s1:r*3.8,d:.16,c:0xfff2c8,a:1,add:1});const B=FX;
+  if(B){const t=()=>({r:rn(-.5,.5),f:R()<.5?-1:1});G.clip('fir',x,y,r*.92,t());if(!q.nosmoke)G.clip('smo',x,y,r*.92,{...t(),dl:.1,c:q.sc||0x7a6a5a,lit:.5})}else for(let i=0;i<14*n;i++){const a=R()*TAU,v=rn(.3,1.5)*r;add({k:'fire',ramp:1,x:x+Math.cos(a)*r*.2,y:y+Math.sin(a)*r*.2,vx:Math.cos(a)*v,vy:Math.sin(a)*v-r*.15,dr:3.6,s:r*rn(.4,.6),s1:r*rn(.8,1.1),d:rn(.28,.52),a:.95,r:R()*6,vr:rn(-2,2)})}
+  if(!B&&!q.nosmoke)for(let i=0;i<8*n;i++){const a=R()*TAU,v=rn(.2,.8)*r;add({k:'puff',x:x+Math.cos(a)*r*.25,y:y+Math.sin(a)*r*.25,vx:Math.cos(a)*v,vy:Math.sin(a)*v-r*.32,dr:2,s:r*.5,s1:r*rn(1,1.4),d:rn(.6,1.1),dl:.1,c:q.sc||(i%2?0x4a4038:0x7a6a5a),a:.4,lit:.5,r:R()*6,vr:rn(-.7,.7)})}
+  for(let i=0;i<(B?12:18)*n;i++){const a=R()*TAU,v=rn(2,5.5)*r;add({k:'streak',spark:1,x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:gy*.5,dr:2.4,s:r*.055,d:rn(.25,.6),c:i%3?0xffb03a:0xfff0b0,a:1,add:1})}
   add({k:'ring',x,y,s:r*.4,s1:r*2.5,d:.34,c:q.rc||0xffcf90,a:.6,add:1});if(q.sh!==0)G.shake(q.sh||.7)};
- G.sparks=(x,y,n,c,sp=200,dir=null,wide=1,s=3)=>{for(let i=0;i<n;i++){const a=dir==null?R()*TAU:dir+rn(-wide,wide),v=rn(.4,1.2)*sp;add({k:'streak',spark:1,x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,dr:3,s:rn(.7,1.2)*s,d:rn(.15,.4),c:i%3?c:0xffffff,a:1,add:1})}};
- G.puffs=(x,y,n,c,s,q={})=>{for(let i=0;i<n;i++)add({k:'puff',x:x+rn(-s,s)*.5,y:y+rn(-s,s)*.25,vx:(q.vx||0)+rn(-1,1)*s*1.6,vy:(q.vy||0)-rn(0,1)*s*1.2,dr:2,s:s*.7,s1:s*rn(1.6,2.4),d:rn(.35,.7)*(q.d||1),c,a:q.a||.45,lit:q.lit==null?.8:q.lit,r:R()*6,vr:rn(-1,1)})};
+ G.sparks=(x,y,n,c,sp=200,dir=null,wide=1,s=3)=>{if(FX&&dir!=null&&n>5&&wide>.7){G.clip('spk',x,y,sp/190,{r:dir,f:1,c});return}for(let i=0;i<n;i++){const a=dir==null?R()*TAU:dir+rn(-wide,wide),v=rn(.4,1.2)*sp;add({k:'streak',spark:1,x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,dr:3,s:rn(.7,1.2)*s,d:rn(.15,.4),c:i%3?c:0xffffff,a:1,add:1})}};
+ G.puffs=(x,y,n,c,s,q={})=>{if(FX&&n>3){G.clip('puf',x,y,s,{vx:q.vx||0,vy:q.vy||0,dr:2,d:.7*(q.d||1),c,a:Math.min(2,(q.a||.45)/.45*(n>6?1.2:n<5?.8:1)),lit:q.lit==null?.8:q.lit,r:rn(-.4,.4),f:R()<.5?-1:1});return}for(let i=0;i<n;i++)add({k:'puff',x:x+rn(-s,s)*.5,y:y+rn(-s,s)*.25,vx:(q.vx||0)+rn(-1,1)*s*1.6,vy:(q.vy||0)-rn(0,1)*s*1.2,dr:2,s:s*.7,s1:s*rn(1.6,2.4),d:rn(.35,.7)*(q.d||1),c,a:q.a||.45,lit:q.lit==null?.8:q.lit,r:R()*6,vr:rn(-1,1)})};
  G.ring=(x,y,r,c,d=.35,a=.9)=>{add({k:'ring',x,y,s:r*.3,s1:r*2,d,c,a,add:1})};
  G.bits=(x,y,n,k,cs,sp,g2,q={})=>{for(let i=0;i<n;i++){const a=rn(-Math.PI,0),v=rn(.3,1)*sp;add({k:Array.isArray(k)?k[i%k.length]:k,x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:g2,dr:.6,s:rn(.7,1.2)*(q.s||8),ar:q.ar,d:rn(.6,1.1)*(q.d||1),c:Array.isArray(cs)?cs[i%cs.length]:cs,a:1,lit:q.lit||0,r:R()*6,vr:rn(-11,11),fy:q.fy})}};
  G.confetti=(x,y,n=44,s=5)=>{const z=s<3?s/6:1;for(let i=0;i<n;i++){const a=rn(-Math.PI,0),v=rn(80,300)*z;add({k:i%6?'px':'ban',x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:260*z,dr:1.2,s:i%6?rn(.8,1.4)*s:s*3,d:rn(1,1.9),c:i%6?[0xff3b3b,0xffd23f,0x22e06b,0x3b9bff,0xff6bd6][i%5]:0xffffff,a:1,r:R()*6,vr:rn(-9,9)})}};
@@ -221,8 +223,10 @@ function make(o){
   let n=0;for(const q of PT)if(q.t<q.d)PT[n++]=q;PT.length=n;for(let i=LI.length;i--;)if((LI[i].t+=dt)>=LI[i].d)LI.splice(i,1);for(let i=FT.length;i--;)if((FT[i].t+=dt)>FT[i].d)FT.splice(i,1);
   sh=Math.max(0,sh-dt*2.8);const m=calm()?0:sh*sh*11;shx=(R()*2-1)*m;shy=(R()*2-1)*m};
  /* layer: draw only the particles with that number (q.l), so some can sit behind the monkeys */
- G.parts=(l=0)=>{if(G.snap)return;for(const q of PT){if(q.dl>0||(q.l||0)!==l)continue;const k=q.t/q.d,s=q.s+((q.s1==null?q.s:q.s1)-q.s)*(1-(1-k)*(1-k)),a=q.a*(q.k==='puff'?Math.min(1,k*6)*(1-k):q.fade?Math.min(1,k*5)*(1-k):k<.6?1:(1-k)/.4);
+ G.parts=(l=0)=>{if(G.snap)return;for(const q of PT){if(q.dl>0||(q.l||0)!==l)continue;const k=q.t/q.d,s=q.s+((q.s1==null?q.s:q.s1)-q.s)*(1-(1-k)*(1-k)),a=q.clip?q.a:q.a*(q.k==='puff'?Math.min(1,k*6)*(1-k):q.fade?Math.min(1,k*5)*(1-k):k<.6?1:(1-k)/.4);
    if(q.z>1)spr('soft',q.x+q.z*.3,q.y+2,s*1.1,s*.55,0,0x10202a,.3*a);
+   if(q.clip){if(FX)FXB.draw(FX,spr,q,a);continue}
+   if(q.t3&&FX){const c=FX[q.k+'3'].f[0];spr(c,q.x,q.y-q.z,s*c.w,s*c.h,q.r,q.ramp?ramp(k):q.c==null?0xffffff:q.c,a,q.add||(q.ramp&&k<.45),q.lit);continue}
    if(q.spark){const v=Math.hypot(q.vx,q.vy);spr('streak',q.x-q.vx*.02,q.y-q.vy*.02,Math.max(q.s*2,v*.075),q.s*1.5,Math.atan2(q.vy,q.vx),q.c,a,1)}
    else spr(q.k,q.x,q.y-q.z,s,s*(q.ar||(q.k==='ban'?.75:q.k==='leaf'?.6:q.k==='plank'?.34:1)),q.r,q.ramp?ramp(k):q.c==null?0xffffff:q.c,a,q.add||(q.ramp&&k<.45),q.lit)}};
  G.texts=()=>{if(G.snap)return;for(const f of FT){const k=f.t/f.d;G.label(f.s,f.x,f.y-k*f.sz*1.6,f.sz,f.c,f.sz<8?f.sz*.24:5,k<.15?.6+k*3:1.05,k<.7?1:(1-k)/.3)}};
@@ -244,7 +248,7 @@ function make(o){
  G.begin=(w,h)=>{if(!G.ok)return 0;if(gl.isContextLost()){stop('lost');return 0}t0=performance.now();const raw=lt?t0-lt:16,dt=Math.min(.05,Math.max(.001,raw/1000));lt=t0;
   /* phones: too slow for 4 s = fewer pixels. Never back to the old drawing inside a game (user 2026-12-22); computers: see GQ in index.html */
   if(raw>0&&raw<400){GQ.tick(raw);if(window.PHONE&&!window.__shKeep){slow=slow*.98+Math.min(raw,90)*.02;/* a few single stops are not a slow phone, see game-src/calmdrop */okT+=raw;if(okT>4000&&slow>47&&G.q<2){okT=0;slow=0;G.q++}}}
-  AW=w;AH=h;size();if(full)sheet();G.t+=dt;adapt(raw);upd(dt);nq=0;fno++;bat=[];pre=[];cur=null;LN=[];RN=[];first=true;stackOn=!stackBad&&!window.__noStack;direct=false;G.ui();early();return dt};
+  AW=w;AH=h;size();if(full)sheet();if(!FX&&window.FXB&&FXB.ok())fxPut();G.t+=dt;adapt(raw);upd(dt);nq=0;fno++;bat=[];pre=[];cur=null;LN=[];RN=[];first=true;stackOn=!stackBad&&!window.__noStack;direct=false;G.ui();early();return dt};
  G.end=()=>{/* the light map is small: every light adds up in it, so many lights cost the same as one */
   flush();direct=true;const l0=nq,Lb={n:0};cur=Lb;G.world(W0.S,W0.OX,W0.OY,W0.r);for(const l of LI){const k=1-l.t/l.d;spr('glow',l.x,l.y,l.r*2,l.r*2,0,l.c,Math.min(1,l.a*k*k),1)}G.ui();for(const l of LN)spr('glow',l[0],l[1],l[2]*2,l[2]*2,0,l[3],Math.min(1,l[4]),1);
   gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,vbo);gl.bufferData(gl.ARRAY_BUFFER,buf.byteLength,gl.DYNAMIC_DRAW);gl.bufferSubData(gl.ARRAY_BUFFER,0,F,0,nq*24);

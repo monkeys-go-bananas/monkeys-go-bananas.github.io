@@ -44,7 +44,7 @@ window.__GP['cats']=function(c){const __K=c.KX||window.__KX,VW=c.view||null;cons
     grid.addEventListener('touchstart',e=>{if(e.cancelable&&!(window.MSR&&MSR.off.tap))e.preventDefault()},{passive:false});
     grid.addEventListener('pointermove',e=>{if(!drag||won)return;if(e.pointerType==='mouse'&&!e.buttons){drag=null;return}
      const el=document.elementFromPoint(e.clientX,e.clientY),cc=el&&el.closest&&el.closest('.cc');if(!cc||!grid.contains(cc))return;const i=+cc.dataset.i;if(drag.seen.has(i))return;drag.seen.add(i);
-     const r=Math.floor(i/N),k=i%N;if(drag.mode==='x'&&st[r][k]===0){st[r][k]=1;usedX=true;cc.innerHTML=X;SFX.click()}else if(drag.mode==='clear'&&st[r][k]===1){st[r][k]=0;cc.innerHTML='';SFX.click()}
+     const r=Math.floor(i/N),k=i%N;if(drag.mode==='x'&&st[r][k]===0){st[r][k]=1;usedX=true;cc.innerHTML=X;SFX.click(0,1)}else if(drag.mode==='clear'&&st[r][k]===1){st[r][k]=0;cc.innerHTML='';SFX.click(1,1)}
      lastI=-1});
     const endDrag=()=>{drag=null};grid.addEventListener('pointerup',endDrag);grid.addEventListener('pointercancel',endDrag);
     cells.forEach(el=>el.onpointerdown=e=>{e.preventDefault();if(won)return;const i=+el.dataset.i,r=Math.floor(i/N),k=i%N,now=performance.now();
@@ -52,7 +52,7 @@ window.__GP['cats']=function(c){const __K=c.KX||window.__KX,VW=c.view||null;cons
      const was=st[r][k];
      if(i===lastI&&now-lastT<350)st[r][k]=2;else st[r][k]=st[r][k]===0?1:0;
      drag=st[r][k]===2||was===2?null:{mode:was===0?'x':'clear',seen:new Set([i])};
-     lastI=i;lastT=now;if(st[r][k]===1)setTimeout(()=>{if(st[r][k]===1)usedX=true},380);/* an X that stays (not the first half of a double tap) */el.innerHTML=st[r][k]===2?CAT:st[r][k]===1?X:'';if(st[r][k]===2){if(sol[r]===k)SFX.monkey()}else SFX.click();
+     lastI=i;lastT=now;if(st[r][k]===1)setTimeout(()=>{if(st[r][k]===1)usedX=true},380);/* an X that stays (not the first half of a double tap) */el.innerHTML=st[r][k]===2?CAT:st[r][k]===1?X:'';if(st[r][k]===2){if(sol[r]===k)SFX.monkey()}else SFX.click(st[r][k]===0?1:0);
      if(st[r][k]===2){const q=el.getBoundingClientRect(),a=c.arena.getBoundingClientRect();if(sol[r]===k)FY.stars(q.left-a.left+q.width/2,q.top-a.top+q.height/2,{n:5,sp:90,s:4});else{window.SHB&&SHB();FY.shake(.6,grid.parentNode)}}
      if(st[r][k]===2&&sol[r]!==k){won=true;el.classList.add('bad');st[r][k]=0;const f=found();
       c.info(`נפסלת: אין קוף במשבצת הזאת · נמצאו ${f} מתוך ${N}`);c.after(1600,()=>c.done({dq:true,found:f,n:N}));return}

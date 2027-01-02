@@ -574,7 +574,7 @@ vec3 c=mix(uB.rgb,uA.rgb,pow(k,.45));c+=(n*.3+.2*net(p.yx*2.1,uTm))*mix(uC.rgb,v
    let fl=null;for(let i=5;i>=0;i--){const q=surfH(i,e.x);if(q!=null&&q<=e.h+3){fl=q;break}}if(fl!=null&&!e.cap){const gp=Math.min(1,(e.h-fl)/120);G.spr('soft',px,-fl+1,34*(1-gp*.45),9,0,0x140602,.6*(1-gp*.7))}
    if(e._on!=null&&e._on<0&&e.on>=0)G.puffs(px,py,5,0xd8b88a,11);if(e._on>=0&&e.on<0&&e.vh>100)G.puffs(px,py,3,0xd8b88a,9);e._on=e.on;
    if(e.on>=0&&Math.abs(e.vx)>90&&!e.cap){e._d=(e._d||0)-dt;if(e._d<=0){e._d=.16;G.puffs(px-Math.sign(e.vx)*10,py,1,0xd8b88a,8,{a:.35})}}
-   if(e.fly){e._d=(e._d||0)-dt;if(e._d<=0){e._d=.03;G.add({k:'puff',x:px,y:py-20,s:14,s1:34,d:.4,c:0xffffff,a:.4,r:Math.random()*6})}}
+   if(e.fly){e._d=(e._d||0)-dt;if(e._d<=0){e._d=G.t3?.09:.03;G.add({t3:G.t3,k:'puff',x:px,y:py-20,s:14,s1:34,d:.4,c:0xffffff,a:.4,r:Math.random()*6})}}
    if(e.cap){G.light(0,py-30,130,0xffd890,.4);G.spr('glow',0,py-24,120,120,0,0xffc040,.35,1)}
    if(puT>0&&!e.cap){const f=puK==='f',cc=f?0xffe066:0x7fc8ff;G.spr('glow',px,py-22,74,74,0,cc,.5,1);if(f&&Math.abs(e.vx)>60)for(let k=0;k<3;k++)G.spr('streak',px-e.face*(24+k*5),py-10-k*12,36,4,e.face>0?0:PI,cc,.8,1)}
    gMonkey(G,e,px,py,.38,e.cap?1:e.face,al);gBarf(G,e,px,py,dt);
@@ -652,7 +652,7 @@ vec3 c=mix(uB.rgb,uA.rgb,pow(k,.45));c+=(n*.3+.2*net(p.yx*2.1,uTm))*mix(uC.rgb,v
    let fl=null;for(let i=5;i>=0;i--){const q=surfH(i,e.x);if(q!=null&&q<=e.h+3){fl=q;break}}if(fl!=null&&!e.cap){const gp=Math.min(1,(e.h-fl)/120);G.spr('soft',px,-fl+1,34*(1-gp*.45),9,0,0x140602,.6*(1-gp*.7))}
    if(e._on!=null&&e._on<0&&e.on>=0)G.puffs(px,py,5,0xd8b88a,11);if(e._on>=0&&e.on<0&&e.vh>100)G.puffs(px,py,3,0xd8b88a,9);e._on=e.on;
    if(e.on>=0&&Math.abs(e.vx)>90&&!e.cap){e._d=(e._d||0)-dt;if(e._d<=0){e._d=.16;G.puffs(px-Math.sign(e.vx)*10,py,1,0xd8b88a,8,{a:.35})}}
-   if(e.fly){e._d=(e._d||0)-dt;if(e._d<=0){e._d=.03;G.add({k:'puff',x:px,y:py-20,s:14,s1:34,d:.4,c:0xffffff,a:.4,r:Math.random()*6})}}
+   if(e.fly){e._d=(e._d||0)-dt;if(e._d<=0){e._d=G.t3?.09:.03;G.add({t3:G.t3,k:'puff',x:px,y:py-20,s:14,s1:34,d:.4,c:0xffffff,a:.4,r:Math.random()*6})}}
    if(e.cap)G.spr('glow',0,py-26,130,130,0,0xffc040,.45,1);else if(e.pi===0)G.spr('glow',px,py-28,118,130,0,G.hx(e.col),.55);
    if(puT>0&&!e.cap){const f=puK==='f',cc=f?0xffe066:0x7fc8ff;G.spr('glow',px,py-22,74,74,0,cc,.5,1);if(f&&Math.abs(e.vx)>60)for(let k=0;k<3;k++)G.spr('streak',px-e.face*(24+k*5),py-10-k*12,36,4,e.face>0?0:PI,cc,.8,1)}
    nMk(G,e,px,py,al);gBarf(G,e,px,py,dt);

@@ -354,7 +354,7 @@ window.__GP['socc']=function(c){
      for(const q of gas){const k=gasS(q);G.put(bake('gas'+q.c,34,30,17,15,S*SG.D*1.2,x=>cloudArt(x,q.c)),q.x,q.y,k,k,q.r,gasA(q),.35)}
      for(const p of ORD()){const K=KS(p),z=K.sz*SZ,co=Math.cos(p.a),si=Math.sin(p.a),nw=NL&&nSet(p),pic=nw?null:gCarP(p.kt,p.tm),me2=!p.i;
       if(MNI){if(p.boN)G.light(p.x-co*16*z,p.y-si*16*z,80,0xa8f04a,.35)}
-      else if(p.boN){const L=1+.25*Math.sin(TT*55+p.i),bx=p.x-co*13*z,by=p.y-si*13*z;G.light(bx,by,120,0xff8a2a,.6);G.spr('glow',bx,by,62*L,62*L,0,0xff6a1a,.9,1);G.spr('streak',bx-co*17*L,by-si*17*L,46*L,20,p.a,0xff8a2a,1,1);G.spr('streak',bx-co*10*L,by-si*10*L,30*L,11,p.a,0xfff0b0,1,1);if(Math.random()<dt*46)G.add({k:'fire',ramp:1,l:1,x:bx,y:by,vx:p.vx*.3-co*120+G.rn(-20,20),vy:p.vy*.3-si*120+G.rn(-20,20),dr:2,s:18,s1:5,d:.3,a:.95,r:Math.random()*6})}
+      else if(p.boN){const L=1+.25*Math.sin(TT*55+p.i),bx=p.x-co*13*z,by=p.y-si*13*z;G.light(bx,by,120,0xff8a2a,.6);G.spr('glow',bx,by,62*L,62*L,0,0xff6a1a,.9,1);G.spr('streak',bx-co*17*L,by-si*17*L,46*L,20,p.a,0xff8a2a,1,1);G.spr('streak',bx-co*10*L,by-si*10*L,30*L,11,p.a,0xfff0b0,1,1);if(Math.random()<dt*G.n3(46))G.add({t3:G.t3,k:'fire',ramp:1,l:1,x:bx,y:by,vx:p.vx*.3-co*120+G.rn(-20,20),vy:p.vy*.3-si*120+G.rn(-20,20),dr:2,s:18,s1:5,d:.3,a:.95,r:Math.random()*6})}
       if(!nw)G.put(pic,p.x+3,p.y+5,z,z,p.a,.35,0,0,0);if(me2)G.spr('ring',p.x,p.y,44*z/SZ+8,44*z/SZ+8,0,0xffe066,.4,1);
       if(!nw)G.put(pic,p.x,p.y,z,z,p.a,1,.7);
       if(p.thr<0||p.rev>0)for(const o of[-4,4])G.spr('glow',p.x-(co*12.5+si*o)*z,p.y-(si*12.5-co*o)*z,13,13,0,0xff2a1a,.9,1);

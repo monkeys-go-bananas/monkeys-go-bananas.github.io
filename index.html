@@ -1946,11 +1946,11 @@ addEventListener('load',()=>set(100));/* user 2026-12-22: wait for the home monk
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/matter-js@0.19.0/build/matter.min.js"></script>
-<script defer src="games/gfx.js?v=6337672c8ef8bdaa"></script>
+<script defer src="games/fxbank.js?v=4d3f7839ac1c4ea6"></script><script defer src="games/gfx.js?v=74e35e941c18feef"></script>
 <script defer src="games/who.js?v=a7475ceb294f7588"></script>
 <script defer src="games/mini.js?v=5507c80c3f8433f4"></script><script defer src="games/fun.js?v=f66c7bb9c7c27cbe"></script>
 <script defer src="games/life.js?v=71f13b9f454ee5cd"></script>
-<script defer src="games/shoot-gl.js?v=a7b681f540fb059c"></script>
+<script defer src="games/shoot-gl.js?v=5f0aa9fb7410b9d4"></script>
 <script id="restArt">/* PICTURES OF THE GAMES IN THE NEW LOOK (user 2026-12-22 17:43): one set of drawn figures (#em-*) for the explanation screens and for the little picture of every game. window.GART.th(id) = game picture 100x100, GART.card(id,sun,phone) = explanation tiles */
 (()=>{
 const O='#22103c',LG={mk:['#b9793f','#7a4520'],fc:['#ffe3b8','#f0b77c'],go:['#6d6a86','#34314e'],gf:['#b8b3cc','#807a9c'],ba:['#ffe862','#f5a80f'],bo:['#5b6186','#191b34'],rd:['#ff7a6b','#d21f3d'],rd2:['#ffa48f','#e8364a'],gr:['#8fe85a','#2c9a34'],gn:['#3fbf55','#13702f'],bl:['#7cd0ff','#1f6fe0'],or:['#ffc04a','#f07a10'],pu:['#c79bff','#6d35d8'],wo:['#d99a55','#8f5524'],wd:['#a8683a','#5d3216'],st:['#f4f7ff','#8b95bd'],sd:['#7783ad','#3a4268'],gd:['#fff0a0','#e8970f'],wh:['#ffffff','#cfd8f2'],pk:['#ffa9d4','#ee4f96'],sk:['#4fb6ff','#c9f0ff'],nt:['#241253','#5a2c8c'],sp:['#0b0a33','#3a1f7c'],se:['#0c4f93','#27a9c9'],sa:['#f7d99a','#dba95a'],gs:['#7fdc55','#3fa63a'],ju:['#0f5b52','#3da66a'],dk:['#2b1a5e','#140a38'],lv:['#ffd23f','#f0350f'],ic:['#e8fbff','#8fd0f5'],tr:['#474b66','#2c2f47'],su:['#ff9d4a','#ffd98a']},
@@ -2154,10 +2154,10 @@ window.GQ=(()=>{let lv=0,soft=null,n=0,sum=0;const P=window.PHONE;return{get lv(
  tick(ms){n++;sum+=ms}}})();
 if(window.PHONE)document.documentElement.classList.add('phone');
 /* SPLIT LOADER (2026-12-14, checklist 17): mini-games listed in GSPLIT keep only their metadata here; their play() lives in games/<id>.js and is loaded on demand (preloaded during the match intro). */
-window.__GP=window.__GP||{};const GSPLIT=/*GS*/{"snd":"3829a45515ea87c3","cats":"6e039f14c7a8a37a","dash":"8f2d0349aeb3ecd1","tag":"da5e2c3612e87d88","troom":"4ec5b58aa64f5bbf","drill":"6e88c83c226754e2","slice":"f178ff404961c01c","balloons":"7e01ebf326a467a2","reef":"d69555b350200364","parkour":"fdb903f1e8d64a97","match3":"ab2bb9941931b38b","draw":"8ffd7a2a166e8f2b","capt":"a183ab6e6bcda4a8","race":"6d8d58b6918adeef","logs":"a3c9cec51cf5e186","golf":"c1994681b3859eac","tower":"838c32ccdc1c1c4e","rhythm":"808789ddc98796e7","swing":"2307edf42fb9fc70","socc":"5fbb91db3d6f57ab","ship":"d2ddda063c79e246","cannon":"31761eb05664fc61","shoot":"0f258ea95f2f128d"}/*GS*/,GLP={};
+window.__GP=window.__GP||{};const GSPLIT=/*GS*/{"snd":"bf0ea4cfa2c90ec1","cats":"3559782d248c13af","dash":"682cdcf0a39faa2c","tag":"7d9c2527483286e3","troom":"4ec5b58aa64f5bbf","drill":"43d88298c707ab31","slice":"f178ff404961c01c","balloons":"7e01ebf326a467a2","reef":"d69555b350200364","parkour":"a93acf380af4db4c","match3":"ab2bb9941931b38b","draw":"8ffd7a2a166e8f2b","capt":"5f6da27cb865463b","race":"6d8d58b6918adeef","logs":"a3c9cec51cf5e186","golf":"c1994681b3859eac","tower":"838c32ccdc1c1c4e","rhythm":"808789ddc98796e7","swing":"b60221a9e7089d54","socc":"f533f520ba0ef231","ship":"d2ddda063c79e246","cannon":"f0d60045cbbcdc5a","shoot":"0f258ea95f2f128d"}/*GS*/,GLP={};
 /* GFETCH: keep every game file on the phone for playing without a connection (app only) */
 addEventListener('load',()=>setTimeout(async()=>{try{if(!navigator.serviceWorker||!navigator.serviceWorker.controller||!window.caches)return;for(const id in GSPLIT){const u='games/'+id+'.js?v='+GSPLIT[id];if(await caches.match(u))continue;while(document.hidden||!document.body.classList.contains('onHome'))await new Promise(r=>setTimeout(r,4000));await fetch(u).then(r=>r.text());await new Promise(r=>setTimeout(r,300))}}catch(e){}},9000));
-const GLOAD=id=>{if(id!=='snd'&&id!=='troom')GLOAD('snd').catch(()=>{});if(!GSPLIT[id]||window.__GP[id])return Promise.resolve();return GLP[id]||(GLP[id]=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='games/'+id+'.js?v='+GSPLIT[id];sc.onload=()=>window.__GP[id]?res():(delete GLP[id],rej(new Error('bad '+id)));sc.onerror=()=>{delete GLP[id];sc.remove();rej(new Error('load '+id))};document.head.appendChild(sc)}))};
+const GLOAD=id=>{if(window.FXS&&id==='shoot')FXS.load();if(id!=='snd'&&id!=='troom')GLOAD('snd').catch(()=>{});if(!GSPLIT[id]||window.__GP[id])return Promise.resolve();return GLP[id]||(GLP[id]=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='games/'+id+'.js?v='+GSPLIT[id];sc.onload=()=>window.__GP[id]?res():(delete GLP[id],rej(new Error('bad '+id)));sc.onerror=()=>{delete GLP[id];sc.remove();rej(new Error('load '+id))};document.head.appendChild(sc)}))};
  // ---------- state (saved on this device) ----------
  const KEY='minigames.v1';
  const state={trophies:0,coins:0};
