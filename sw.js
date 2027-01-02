@@ -1,5 +1,5 @@
 // Network first: always try to get the newest game; use the saved copy only when offline.
-const V='20270102010301';const C='gal-'+V;
+const V='20270102014622';const C='gal-'+V;
 // Songs stay on the phone between app versions. The page asks for songs/x.mp3?v=<start of the file's sha-256>, so a changed song has a new address and is always fetched anew.
 const SC='gal-songs';
 // The page says 'songs-stop' when a mini-game starts: song downloads on their way stop at once.
@@ -21,7 +21,7 @@ const file=async(e,u,v)=>{const c=await caches.open(FC).catch(()=>null),m=c&&awa
     const d=u.pathname.match(/\/n3\/js-[0-9a-f]{16}\//);for(const q of await c.keys()){const w=new URL(q.url);if(d?/\/n3\/js-[0-9a-f]{16}\//.test(w.pathname)&&!w.pathname.includes(d[0]):w.pathname===u.pathname&&w.search!==u.search)await c.delete(q)}}).catch(()=>{}))}
   return res};
 self.addEventListener('install',e=>self.skipWaiting());
-self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C&&k!==SC&&k!==FC).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C&&k!==SC&&k!==FC&&k!=='gal-mk').map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
   const r=e.request;if(r.method!=='GET'||new URL(r.url).origin!==location.origin)return;
   const u=new URL(r.url),v=u.pathname.endsWith('.mp3')&&u.searchParams.get('v');if(v&&!r.headers.has('range')){e.respondWith(song(e,u,v));return}
