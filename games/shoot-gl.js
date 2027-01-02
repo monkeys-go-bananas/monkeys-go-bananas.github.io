@@ -56,10 +56,10 @@ function make(o){
   for(const [a,b] of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,a,b);return t};
 
  /* ---------- pictures: small sprites, drawn once in code ---------- */
- const AT=1024,atC=cvs(AT,AT),ax=atC.getContext('2d'),C={};let sx0=2,sy0=2,sh0=0;
- const CL=[],cellP=(k,fn)=>{const q=C[k];ax.save();ax.beginPath();ax.rect(q.x,q.y,q.w,q.h);ax.clip();ax.translate(q.x,q.y);fn(ax,q.w,q.h);ax.restore()},cell=(k,w,h,fn)=>{if(fn)CL.push([k,fn]);if(sx0+w+2>AT){sx0=2;sy0+=sh0+4;sh0=0}ax.save();ax.beginPath();ax.rect(sx0,sy0,w,h);ax.clip();ax.translate(sx0,sy0);fn&&fn(ax,w,h);ax.restore();C[k]={u:sx0/AT,v:sy0/AT,U:(sx0+w)/AT,V:(sy0+h)/AT,x:sx0,y:sy0,w,h};sx0+=w+4;sh0=Math.max(sh0,h)};
+ /* wide, high: with every weapon's own shots the sheet needs up to 1096 */const AT=1024,AV=1280,atC=cvs(AT,AV),ax=atC.getContext('2d'),C={};let sx0=2,sy0=2,sh0=0;
+ const CL=[],cellP=(k,fn)=>{const q=C[k];ax.save();ax.beginPath();ax.rect(q.x,q.y,q.w,q.h);ax.clip();ax.translate(q.x,q.y);fn(ax,q.w,q.h);ax.restore()},cell=(k,w,h,fn)=>{if(fn)CL.push([k,fn]);if(sx0+w+2>AT){sx0=2;sy0+=sh0+4;sh0=0}if(sy0+h>AV)console.error('shoot-gl: the picture sheet is full, '+k);ax.save();ax.beginPath();ax.rect(sx0,sy0,w,h);ax.clip();ax.translate(sx0,sy0);fn&&fn(ax,w,h);ax.restore();C[k]={u:sx0/AT,v:sy0/AV,U:(sx0+w)/AT,V:(sy0+h)/AV,x:sx0,y:sy0,w,h};sx0+=w+4;sh0=Math.max(sh0,h)};
  const rad=(x,r,st,cx=r,cy=r)=>{const q=x.createRadialGradient(cx,cy,0,cx,cy,r);for(const [a,c] of st)q.addColorStop(a,c);x.fillStyle=q;x.fillRect(cx-r,cy-r,r*2,r*2)};
- cell('px',8,8,x=>{x.fillStyle='#fff';x.fillRect(0,0,8,8)});{const c=C.px;c.u=c.U=(c.x+4)/AT;c.v=c.V=(c.y+4)/AT}
+ cell('px',8,8,x=>{x.fillStyle='#fff';x.fillRect(0,0,8,8)});{const c=C.px;c.u=c.U=(c.x+4)/AT;c.v=c.V=(c.y+4)/AV}
  cell('glow',128,128,x=>rad(x,64,[[0,'#fff'],[.18,'#ffffffb0'],[.45,'#ffffff40'],[.75,'#ffffff0c'],[1,'#fff0']]));
  cell('disc',96,96,x=>{x.fillStyle='#fff';x.beginPath();x.arc(48,48,46,0,7);x.fill()});
  cell('soft',96,96,x=>rad(x,48,[[0,'#fff'],[.4,'#ffffffc0'],[.75,'#ffffff40'],[1,'#fff0']]));
@@ -122,10 +122,11 @@ function make(o){
    el(84,70,34+g/2,24+g/2,c);el(84,36,29+g/2,22+g/2,c);el(53,34,10+g/2,9+g/2,c);el(115,34,10+g/2,9+g/2,c)}
   el(84,73,20,13,'#d8d8d8');el(53,34,5,4.500,'#bdbdbd');el(115,34,5,4.500,'#bdbdbd');el(84,43,19,12,'#dedede');
   for(const a of[73,95])st(`M${a-5} 25l10 9M${a+5} 25l-10 9`,4,D);st('M73 45q5-5 11 0t11 0',3.500,D);x.fillStyle='#8a8a8a';x.strokeStyle=D;x.lineWidth=2.500;x.beginPath();x.moveTo(86,46);x.quadraticCurveTo(84,60,91,60);x.quadraticCurveTo(98,59,94,46);x.fill();x.stroke()});
- const gunPad=6;for(const k in WSV){const q=WSV[k];cell('w_'+k,q.w*3+gunPad*2,(q.h||24)*3+gunPad*2)}
+ const FLK={grn:'gr',shd:'sh',bolt:'rf',hen:'ch'};for(const k in FLK){const col={gr:'#3bd16f',sh:'#4aa8ff',rf:'#ffd23f',ch:'#ff9a3c'}[FLK[k]];cell('pl_'+k,132,84,x=>{x.scale(2,2);const E=(cx,cy,w,h,c)=>{x.fillStyle=c;x.beginPath();x.ellipse(cx,cy,w/2,h/2,0,0,7);x.fill()};x.save();x.translate(35,23.5);x.scale(1,.55);rad(x,31,[[0,'#140a04'],[.45,'#140a04a0'],[.75,'#140a0440'],[1,'#140a0400']],0,0);x.restore();E(33,22,48,27,'#1d1410');E(33,19.5,46,25,col);E(33,19.5,39,20,'#2b211c');x.beginPath();x.ellipse(33,19.5,23,12.5,0,0,7);x.clip();x.globalCompositeOperation='lighter';x.globalAlpha=.55;x.translate(33,19);x.scale(1,.56);rad(x,23,[[0,col],[.4,col+'80'],[1,col+'00']],0,0)});cell('it_'+k,96,96)}
+ const gunPad=6,flkC=cvs(96,96),flkIn=(k,im)=>{const c=C['it_'+k];if(!c)return;const t=flkC.getContext('2d'),d=x=>x.drawImage(im,12,12,72,72);t.globalCompositeOperation='source-over';t.clearRect(0,0,96,96);d(t);t.globalCompositeOperation='source-in';t.fillStyle='#120a06';t.fillRect(0,0,96,96);ax.save();ax.translate(c.x,c.y);for(let i=0;i<12;i++)ax.drawImage(flkC,Math.cos(i*TAU/12)*3.6,Math.sin(i*TAU/12)*3.6);d(ax);ax.restore()};for(const k in WSV){const q=WSV[k];cell('w_'+k,q.w*3+gunPad*2,(q.h||24)*3+gunPad*2)}
  let gunsLeft=new Set(Object.keys(WSV)),atDirty=false;
- picsOn(()=>!dead,()=>{picsHeal(cv,()=>!dead,()=>api.ok);ax.setTransform(1,0,0,1,0,0);ax.clearRect(0,0,AT,AT);for(const[k,fn]of CL)cellP(k,fn);gunsLeft=new Set(Object.keys(WSV));gunsIn();atDirty=true},()=>{ax.canvas.width=ax.canvas.height=0;mkCv.width=mkCv.height=0;mkMap.clear()});
- const gunsIn=()=>{for(const k of gunsLeft){const im=WIM[k];if(!im||!im.complete||!im.naturalWidth)continue;const c=C['w_'+k];ax.drawImage(im,c.x+gunPad,c.y+gunPad,c.w-gunPad*2,c.h-gunPad*2);gunsLeft.delete(k);atDirty=true}};gunsIn();
+ picsOn(()=>!dead,()=>{picsHeal(cv,()=>!dead,()=>api.ok);ax.setTransform(1,0,0,1,0,0);ax.clearRect(0,0,AT,AV);for(const[k,fn]of CL)cellP(k,fn);gunsLeft=new Set(Object.keys(WSV));gunsIn();atDirty=true},()=>{flkC.width=flkC.height=0;ax.canvas.width=ax.canvas.height=0;mkCv.width=mkCv.height=0;mkMap.clear()});
+ const gunsIn=()=>{for(const k of gunsLeft){const im=WIM[k];if(!im||!im.complete||!im.naturalWidth)continue;const c=C['w_'+k];ax.drawImage(im,c.x+gunPad,c.y+gunPad,c.w-gunPad*2,c.h-gunPad*2);flkIn(k,im);gunsLeft.delete(k);atDirty=true}};gunsIn();
 
  /* ---------- the arena, painted once: ground (with soft shadows) and the standing things ---------- */
  const LX=.62,LY=.78,Z=window.AI?25:13;/* light comes from the top left; Z = how tall crates and rocks look */
@@ -364,7 +365,7 @@ function make(o){
   /* 3. marks and shadows */
   useT(atT);for(const d of DC)spr('scorch',d.x,d.y,d.r,d.r*.86,d.a,0xffffff,.5*Math.min(1,(22-d.t)/4,d.t*12));
   for(const e of EG){const z=e.s*(e.t<.12?.5+e.t/.24:1);spr(e.k,e.x,e.y,z,z*.72,0,0xffffff,Math.min(1,(7-e.t)/1.5),0,1)}for(const h of HN)spr('soft',h.x,h.y+3,24,9,0,0x2a1404,.4*Math.min(1,(1.6-h.t)/.3));
-  for(const it of s.items){const c=hx(IT[it.k].c);spr('soft',it.x+6,it.y+13,26,10,0,0x2a1404,.35);const u=(tt*.7+it.b)%1;spr('ring',it.x,it.y+10,18+u*34,(18+u*34)*.55,0,c,(1-u)*.7,1)}
+  for(const it of s.items){const c=hx(IT[it.k].c);spr('pl_'+{gr:'grn',sh:'shd',rf:'bolt',ch:'hen'}[it.k],it.x,it.y+14,66,42,0,0xffffff,1)}
   for(const n of s.nades){const u=Math.min(1,n.t/n.T),pu=.5+.5*Math.sin(tt*22);spr('disc',n.x1,n.y1,GR*2,GR*2,0,0xff2a1a,.10+.07*pu);for(let k=0;k<26;k++){const a=k/26*TAU+tt*.8;spr('px',n.x1+Math.cos(a)*GR,n.y1+Math.sin(a)*GR,18,3,a+Math.PI/2,0xff4a3a,.75)}spr('soft',n.x0+(n.x1-n.x0)*u,n.y0+(n.y1-n.y0)*u+10,18,8,0,0x2a1404,.45)}
   for(const p of P)if(!p.dead&&seen(p))if(window.AI){const c=p.i?0xff5a4a:0xc8ff5a;spr('soft',p.x+6,p.y+17,46,18,0,0x060c20,.6);if(!p.i){spr('glow',p.x,p.y+12,112,82,0,0xb8ff6a,.42,1);spr('disc',p.x,p.y+14,50,32,0,0xc8ff5a,.16)}spr('ring',p.x,p.y+14,window.MK?48:56,window.MK?30:36,0,c,p.i?.55:.95,1)}else spr('soft',p.x+1,p.y+16,30,11,0,0x2a1404,.5);
   /* small animals (user 2026-12-30): what lies on the ground, the shadow, and a few grains when one comes out of the ground or slides */
@@ -381,7 +382,7 @@ function make(o){
   for(const q of ord){if(q.b){useT(oT);const b=q.b;quad(q.c,b[0]-1.5,b[1]-Z-1.5,b[0]+b[2]+1.5,b[1]-Z-1.5,b[0]+b[2]+1.5,b[1]+b[3]+1.5,b[0]-1.5,b[1]+b[3]+1.5,0xffffff,1,0,1)}
    else if(q.hn){const h=q.hn,b=Math.abs(Math.sin(h.t*20)),z=h.t<.3?Math.sin(h.t/.3*Math.PI)*16:b*4;useT(atT);spr('w_hen',h.x,h.y-13-z,34*(Math.cos(h.a)<0?-1:1),34,Math.sin(h.t*20)*.16,0xffffff,Math.min(1,(1.6-h.t)/.3),0,.8)}
    else if(q.p){xf=!q.p.i&&window.DNC&&!window.MK?DNCT(q.p.x,q.p.y+16,50):null;body(q.p,1);xf=null}
-   else{useT(atT);const it=q.it,c=hx(IT[it.k].c),y=it.y-6-Math.sin(tt*3+it.b)*3,k={gr:'grn',sh:'shd',rf:'bolt',ch:'hen'}[it.k],pu=1+.05*Math.sin(tt*5+it.b);spr('glow',it.x,y,66,66,0,c,.62,1);spr('w_'+k,it.x,y,(24+4)*(k==='hen'?1.45:1.2)*pu,(24+4)*(k==='hen'?1.45:1.2)*pu,Math.sin(tt*2+it.b)*.12,0xffffff,1)}}
+   else{useT(atT);const it=q.it,c=hx(IT[it.k].c),y=it.y-6-Math.sin(tt*3+it.b)*3,k={gr:'grn',sh:'shd',rf:'bolt',ch:'hen'}[it.k],pu=1+.05*Math.sin(tt*5+it.b);spr('glow',it.x,y-9,76,92,0,c,.62,1);{const Z=32*(k==='hen'?1.95:1.7)*pu;spr('it_'+k,it.x,y-9,Z,Z,Math.sin(tt*2+it.b)*.1,0xffffff,1)}}}
   /* 5. bushes: leaves sway and part around whoever walks in (never around a hidden rival, that would give the place away) */
   useT(atT);const vis=P.filter(p=>!p.dead&&seen(p));bushes.forEach((L,i)=>{const b=bush[i];if(!on(b[0]+b[2]/2,b[1]+b[3]/2,Math.max(b[2],b[3])))return;for(const q of L){let dx=Math.sin(tt*1.4+q.p)*1.3,dy=Math.cos(tt*1.1+q.p*1.7)*.8;for(const p of vis){const ex=q.x-p.x,ey=q.y-p.y,d=Math.hypot(ex,ey)+.1;if(d<44){const f=(1-d/44)*(7+Math.min(5,Math.hypot(p.vx,p.vy)*.03));dx+=ex/d*f;dy+=ey/d*f}}q.dx=(q.dx||0)+(dx-(q.dx||0))*Math.min(1,dt*9);q.dy=(q.dy||0)+(dy-(q.dy||0))*Math.min(1,dt*9);spr(q.k,q.x+q.dx,q.y+q.dy-(q.k==='bshL'?3:0),q.s,q.s,window.AI?Math.sin(tt*1.2+q.p)*.05:q.p+Math.sin(tt*1.2+q.p)*.05,0xffffff,window.AI?1:.96,0,1)}});
   for(const p of vis)if(o.inBush(p))body(p,.55);
